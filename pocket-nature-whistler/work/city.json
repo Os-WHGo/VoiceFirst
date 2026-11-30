@@ -430,6 +430,16 @@
      "url": "https://www.panpacific.com/"
     }
    ]
+  },
+  {
+   "title": "Second reference set",
+   "text": "Aerial and ground photos gathered for this map show the ski-out and the Boneyard as bare bike-park dirt in summer, the Excalibur and Fitzsimmons terminals as roofs on columns over open platforms, low lift sheds with cedar-shingle roofs and red doors beside Excalibur, a grey ticket kiosk with a blue roof, and Crankworx's screen stage at the foot of the run beside the gondola building. Lodge colours (Carleton, Hilton, Village Inn, Mountainside, Blackcomb Lodge, St. Andrews, Village Gate House, Whistler Peak Lodge, the Fitzsimmons, Conference and Visitor Centres) follow the same set.",
+   "links": [
+    {
+     "label": "Crankworx Whistler",
+     "url": "https://www.crankworx.com/whistler/"
+    }
+   ]
   }
  ],
  "credits": [
@@ -439,18 +449,33 @@
   }
  ],
  "snowRoofs": [
+  "#3d6c9e",
+  "#3f4246",
+  "#4c5258",
   "#4e5359",
   "#4e555b",
+  "#4f555b",
   "#4f5d57",
   "#535e58",
+  "#585e64",
   "#59606a",
   "#5a5550",
   "#5a6a5e",
+  "#5c6268",
   "#5d4a3c",
   "#5d6168",
+  "#5d6268",
   "#646a70",
+  "#6a7076",
+  "#6c7278",
+  "#7a8086",
   "#7f878d",
-  "#8e969b"
+  "#80868b",
+  "#8b7a63",
+  "#a7adb2",
+  "#b9bfc3",
+  "#c9a26a",
+  "#c9cdd0"
  ],
  "visitors": {},
  "eventOnly": {

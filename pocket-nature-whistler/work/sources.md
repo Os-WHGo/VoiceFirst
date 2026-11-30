@@ -49,3 +49,13 @@ glazed gables, stone base), Sundial (ochre above red-brown floors, grey roof wit
 grey standing-seam roofs, copper awning), Pan Pacific Village Centre (beige siding, stone piers, red timber balconies),
 GLC (rentals below, glazed bar above, lift-status tower), Excalibur (white drum, maroon window band), Earls (blue patio
 umbrellas), pools of the Westin and Pan Pacific with hot tubs. Delta Hotels and COWS lie north of the plot (Main St).
+
+## Second reference set from the user (Drive folder of loose files, 30 Nov 2026; index INDICE.md)
+Viewed: aerea-verano (ski-out and Boneyard as bare dirt in summer), mapa-satelite-skiers-plaza, explanada-verano
+(Excalibur and Fitzsimmons terminals as roofs on columns, grey ticket kiosk with blue pyramid roof, paved plaza, GLC),
+explanada-verano-cola (lift sheds with cedar-shingle roofs and red doors beside Excalibur, queue corrals, wooden
+stair on the slope), crankworx-skiers-plaza (screen stage east of the gondola building, arch at the foot of the run,
+tents), carleton-lodge (taupe with blue vertical bays). The index's written descriptions were used for the other lodges
+(Hilton, Village Inn, Mountainside, Blackcomb Lodge, St. Andrews, Village Gate House, Whistler Peak Lodge, the
+Fitzsimmons, Crystal Lodge, Conference and Visitor Centres, Gateway Loop). Not copied into the page.
+- Terrain shape: work/shape.json adds the summer dirt of the ski-out (cover "sand"), snowed over in winter.

@@ -33,15 +33,36 @@ STYLE = {
     'w295034159': dict(walls=['#d4a55a'], roof=['#4f5d57'], stone='#66625d', stone_h=3.6, floors=(2, 2), trim='#8b4a36'),
     'w295034160': dict(walls=['#d4a55a'], roof=['#4f5d57'], stone='#66625d', stone_h=3.6, floors=(2, 2), trim='#8b4a36'),
     # Pan Pacific Mountainside: taupe stucco, round stone corner, pale grey roofs, tall glazed gables
-    'w147438097': dict(walls=['#cbbfa4'], roof=['#8e969b'], stone='#b2a690', stone_h=3.6, floors=(7, 7), trim='#efe6d2',
+    'w147438097': dict(walls=['#ddd3b8'], roof=['#b9bfc3'], stone='#b2a690', stone_h=3.6, floors=(7, 7), trim='#efe6d2',
                        glass='#5f727c', balcony=.6, dormer=11, gable_glass=True),
-    # Carleton Lodge: ochre with grey-blue window bays, five gables to the plaza (drawn by carleton())
-    'w50677441': dict(walls=['#d9aa55'], roof=['#4e5359'], stone='#6d5644', stone_h=4.2, floors=(6, 6), trim='#ead2a0',
-                      glass='#56707e', bays='#7f97a8', balcony=1, dormer=11, chimney=1),
-    # Sundial Boutique Hotel and neighbours: cream stucco lodges
-    'w147775790': dict(walls=['#d9c3a0'], roof=['#5a6a5e'], floors=(6, 6), stone_h=3.2),
+    # Carleton Lodge: taupe walls with blue vertical window bays, a central gable, timber entrance canopy (carleton-lodge.jpg)
+    'w50677441': dict(walls=['#bcab8e'], roof=['#4e5359'], stone='#6d5644', stone_h=4.2, floors=(6, 6), trim='#e8d9a6',
+                      glass='#56707e', bays='#4c77a6', balcony=.5, dormer=14, chimney=1),
+    # Hilton Whistler Resort: beige and red-brown, gabled roofs, balconies on every floor (hilton-whistler-resort.jpg)
+    'w147775790': dict(walls=['#d6c2a0'], roof=['#585e64'], floors=(6, 6), stone='#9c5a40', stone_h=6.2, trim='#9c5a40', rail='#7a4a36', balcony=1),
+    # Whistler Village Inn & Suites: beige with brick and orange half-timbering, dark hipped roofs, brick chimneys
+    'w146782939': dict(walls=['#dccaa6'], roof=['#4c5258'], stone='#a1573f', stone_h=3.4, floors=(4, 4), trim='#c9783a', chimney=1),
+    'w147438104': dict(walls=['#dccaa6'], roof=['#4c5258'], stone='#a1573f', stone_h=3.4, floors=(5, 5), trim='#c9783a', chimney=1),
+    # Mountainside Lodge: stone and beige stucco, orange panels under the eaves, metal roof
+    'w50677437': dict(walls=['#d9c8a6'], roof=['#6a7076'], stone='#8f8679', stone_h=3.6, floors=(5, 5), trim='#d07a3c'),
+    # Blackcomb Lodge: long, beige walls, red-brown timber balconies along the upper floors
+    'w146694524': dict(walls=['#dccdaf'], roof=['#4f555b'], floors=(4, 4), rail='#8a4a32', balcony=1, trim='#8a4a32'),
+    # St. Andrews House: beige with dark timber, grey metal roof
+    'w146693955': dict(walls=['#d8c8a8'], roof=['#7a8086'], floors=(4, 4), trim='#5a4434', rail='#5a4434'),
+    # The Village Gate House: blue-grey and beige walls, stone ground floor with shops
+    'w146693951': dict(walls=['#8796a3', '#d8c9aa'], roof=['#6a7076'], stone='#8a8175', stone_h=3.8, floors=(4, 4)),
+    # Whistler Peak Lodge (Earls below): cream walls, orange half-timbered gables, light metal roof
+    'w295176551': dict(walls=['#e6d8b8'], roof=['#a7adb2'], floors=(4, 4), trim='#c9783a', stone='#8c8378', stone_h=3.6),
+    'w146782951': dict(walls=['#e6d8b8'], roof=['#a7adb2'], floors=(5, 5), trim='#c9783a', stone='#8c8378', stone_h=3.6),
+    # The Fitzsimmons (Maxx Fish below): dark shingle roof with many dormers, timber and stone
+    'w147393389': dict(walls=['#b89a76'], roof=['#3f4246'], stone='#8a8175', stone_h=3.6, floors=(4, 4), dormer=4.5, trim='#7a4e32'),
+    # Whistler Conference Centre: dark timber and stone, big glazing, metal roof
+    'w50677436': dict(walls=['#6e5642'], roof=['#80868b'], stone='#8a8175', stone_h=2.6, floors=(3, 3), glass='#7e98a6', balcony=0),
+    # Whistler Visitor Centre: curved stone front, blue-green siding, very steep A roof
+    'w147393387': dict(walls=['#5f8784'], roof=['#4f555b'], stone='#8a8175', stone_h=2.8, floors=(1, 1), slope=1.3, balcony=0, dormer=99),
     'w147775793': dict(walls=['#d9c3a0'], roof=['#5a6a5e'], floors=(5, 5), stone_h=3.2),
-    'w295035618': dict(walls=['#e6d6b6'], roof=['#5d6168'], floors=(5, 5)),
+    # The Crystal Lodge: light walls, curved glazing on the top floor, stone base, Beacon Pub patio below
+    'w295035618': dict(walls=['#e8dcc0'], roof=['#5d6168'], floors=(5, 5), stone='#8a8175', stone_h=3.6, glass='#6f8a98'),
 }
 
 # ---------------------------------------------------------------- helpers
@@ -236,16 +257,51 @@ def carleton(m, poly, rng):
             kind = 'sit' if k < 3 else 'stand'
             m.guest(px, py, m.ground(px, py), kind, math.atan2(y-py, x-px) if k < 3 else rng.uniform(-3, 3))
 
-def excalibur(m, poly):
-    """Excalibur Gondola lower station: a raised white terminal with a dark glazed band and a red stripe."""
+def lift_terminal(m, poly, band, glass, under='#eef0ee', cabins='#3b4148'):
+    """A lift terminal as the photos show it: a roof on central columns over an open platform, white below a band of
+    windows (maroon for Excalibur, red for the Fitzsimmons Express), cabins or chairs waiting underneath."""
     base = min(m.ground(x, y) for x, y in poly.exterior.coords)
-    extrude(m, poly, base-.3, base+3.2, '#4f565c')
-    extrude(m, poly, base+3.2, base+7.6, '#eef0ee', '#d9dcdc', True)
+    c = poly.centroid; m.transform(0, 0, 0, 0)
+    rect = list(poly.minimum_rotated_rectangle.exterior.coords)
+    dx, dy = max(((b[0]-a[0], b[1]-a[1]) for a, b in zip(rect, rect[1:])), key=lambda e: math.hypot(*e))
+    L = math.hypot(dx, dy); dx, dy = dx/L, dy/L
+    for t in (-L*.22, L*.22):
+        m.block(c.x+dx*t-.5, c.y+dy*t-.5, base, 1.0, 1.0, 4.4, '#6f767c')
+    surfaces(m, poly.buffer(-.6, join_style=2), lambda x, y: base+.15, '#9aa0a4')
+    for k in range(3):                                                     # cabins on the platform
+        t = (k-1)*2.6; x, y = c.x+dx*t, c.y+dy*t
+        m.block(x-.9, y-.9, base+.2, 1.8, 1.8, 2.1, cabins, cabins)
+    extrude(m, poly, base+4.4, base+5.3, under)
+    extrude(m, poly, base+5.3, base+7.4, band, '#c9cdd0', True)
     for a, b in edges(poly):
-        L = math.dist(a, b)
-        panel(m, a, b, 0, L, base+5.5, base+7.6, '#8c3a34', .05)
-        for k in range(max(1, int(L//1.6))):
-            t = (k+.5)*L/max(1, int(L//1.6)); panel(m, a, b, t-.55, t+.55, base+5.75, base+7.35, '#2f343a', .08)
+        Le = math.dist(a, b)
+        n = max(1, int(Le//1.5))
+        for k in range(n):
+            t = (k+.5)*Le/n; panel(m, a, b, t-.5, t+.5, base+5.5, base+7.15, glass, .08)
+
+def excalibur(m, poly):
+    lift_terminal(m, poly, '#8c3a34', '#2f343a')
+
+def lift_shed(m, poly):
+    """the low lift-operations sheds beside Excalibur: grey board walls, red doors, cedar-shingle gable roof (photos)"""
+    base = min(m.ground(x, y) for x, y in poly.exterior.coords); top = base + 3.0
+    extrude(m, poly, base-.3, top, '#a9afb2')
+    rect = list(poly.minimum_rotated_rectangle.exterior.coords)
+    dx, dy = max(((b[0]-a[0], b[1]-a[1]) for a, b in zip(rect, rect[1:])), key=lambda e: math.hypot(*e))
+    L = math.hypot(dx, dy); dx, dy = dx/L, dy/L; c = poly.centroid; W = poly.area/L
+    for a, b in edges(poly):
+        Le = math.dist(a, b)
+        if Le > 6:
+            for k in range(int(Le//5)): t = (k+.5)*Le/int(Le//5); panel(m, a, b, t-.6, t+.6, base, base+2.2, '#c0392b', .06)
+        panel(m, a, b, 0, Le, top-.18, top, '#b5443a', .1)
+    h = lambda x, y: top + max(0, W*.5+.4-abs(-(x-c.x)*dy+(y-c.y)*dx))*.55
+    ridge = LineString([(c.x-2*L*dx, c.y-2*L*dy), (c.x+2*L*dx, c.y+2*L*dy)])
+    for part in split(poly.buffer(.4, join_style=2), ridge).geoms: surfaces(m, part, h, '#8b7a63', True)
+    for a, b in edges(poly):
+        seg = LineString([a, b])
+        for piece in (split(seg, ridge).geoms if seg.crosses(ridge) else [seg]):
+            q, r = list(piece.coords)[0], list(piece.coords)[-1]
+            if max(h(*q), h(*r)) > top+.05: m.face('#a9afb2', [(*q, top), (*r, top), (*r, h(*r)), (*q, h(*q))])
 
 def kiosk(m, poly, wall, roof):
     base = min(m.ground(x, y) for x, y in poly.exterior.coords); c = poly.centroid
@@ -263,19 +319,19 @@ def shelter(m, poly):
     a, b = max(zip(ring, ring[1:]+ring[:1]), key=lambda e: math.dist(*e))
     m.face('#8a6a4c', [(*a, base+.2), (*b, base+.2), (*b, base+2.3), (*a, base+2.3)])
 
-def canopy(m, poly):
+def canopy(m, poly, roof='#5d4a3c', post='#8a6a4c'):
     """open roofs on posts (the Gateway Loop's glulam roof, bus and walkway canopies)"""
     base = min(m.ground(x, y) for x, y in poly.exterior.coords); top = base + 5.2
     m.transform(0, 0, 0, 0)
     ring = list(poly.exterior.coords)[:-1]
     for k, (x, y) in enumerate(ring):
-        if k % 2 == 0: m.block(x-.2, y-.2, base, .4, .4, top-base, '#8a6a4c')
+        if k % 2 == 0: m.block(x-.2, y-.2, base, .4, .4, top-base, post)
     rect = list(poly.minimum_rotated_rectangle.exterior.coords)
     dx, dy = max(((b[0]-a[0], b[1]-a[1]) for a, b in zip(rect, rect[1:])), key=lambda e: math.hypot(*e))
     L = math.hypot(dx, dy); dx, dy = dx/L, dy/L; c = poly.centroid
     h = lambda x, y: top + max(0, poly.area/L*.5-abs(-(x-c.x)*dy+(y-c.y)*dx))*.25
     ridge = LineString([(c.x-2*L*dx, c.y-2*L*dy), (c.x+2*L*dx, c.y+2*L*dy)])
-    for part in split(poly.buffer(.5, join_style=2), ridge).geoms: surfaces(m, part, h, '#5d4a3c', True)
+    for part in split(poly.buffer(.5, join_style=2), ridge).geoms: surfaces(m, part, h, roof, True)
 
 # ---------------------------------------------------------------- lifts
 def lift(m, line, kind, every, gap, top, colour, band, tower_every=55):
@@ -316,8 +372,8 @@ EVENT = {'stage': '#27272b', 'screen': '#1e3552', 'frame': '#151517', 'tent': '#
          'banner': '#e3552e', 'fence': '#4c5258'}
 def event_structures(m):
     # the stage, facing the plaza (north-west)
-    g = m.ground(112, -64); a = math.atan2(.3, -.95)
-    m.transform(112, -64, g, a)
+    g = m.ground(22, -78); a = -math.pi/2          # back wall to the south: the screen faces the plaza (crankworx-skiers-plaza.jpg)
+    m.transform(22, -78, g, a)
     m.block(-4, -7, 0, 8, 14, 1.4, EVENT['stage'])
     m.block(2.6, -7, 1.4, 1.4, 14, 5.6, EVENT['stage'])                 # back wall
     m.block(2.2, -5.5, 2.4, .35, 11, 4.2, EVENT['frame'])
@@ -325,7 +381,7 @@ def event_structures(m):
     m.block(-4, -7.6, 1.4, 8, .5, 6.6, EVENT['frame']); m.block(-4, 7.1, 1.4, 8, .5, 6.6, EVENT['frame'])   # speaker towers
     m.block(-4.4, -7.8, 8, 8.4, 15.6, .5, EVENT['stage'])               # roof truss
     # white tents
-    for tx, ty, w in [(96, -74, 5), (103, -84, 5), (126, -48, 6), (88, -60, 4)]:
+    for tx, ty, w in [(12, -62, 5), (19, -60, 5), (60, -64, 5), (68, -70, 4)]:
         gz = m.ground(tx, ty); m.transform(tx, ty, gz, a)
         for cx, cy in [(-w/2, -w/2), (w/2, -w/2), (w/2, w/2), (-w/2, w/2)]: m.block(cx-.06, cy-.06, 0, .12, .12, 2.4, EVENT['fence'])
         m.face(EVENT['tent'], [(-w/2, -w/2, 1.4), (w/2, -w/2, 1.4), (w/2, -w/2, 2.4), (-w/2, -w/2, 2.4)])
@@ -333,7 +389,7 @@ def event_structures(m):
             m.face(EVENT['tentroof'], [(x0, y0, 2.4), (x1, y1, 2.4), (0, 0, 3.6)])
     # the finish chute: barrier fences with orange banners down the ski-out into the plaza
     m.transform(0, 0, 0, 0)
-    (x0, y0), (x1, y1) = (66, -116), (50, -66)
+    (x0, y0), (x1, y1) = (44, -150), (42, -84)
     L = math.dist((x0, y0), (x1, y1)); ux, uy = (x1-x0)/L, (y1-y0)/L; nx, ny = -uy, ux
     for side in (-1, 1):
         for k in range(int(L//2.5)):
@@ -402,12 +458,13 @@ def populate(scene, osm_path):
             if bid == 'w50677442': gondola(m, part)
             elif bid == 'w50677441': carleton(m, part, rng)
             elif bid == 'w50677443': excalibur(m, part)
-            elif bid == 'w147438106': kiosk(m, part, '#8aa0ad', '#4e555b')
-            elif bid in ('w147775795', 'w147775797'): canopy(m, part)
+            elif bid == 'w147438106': kiosk(m, part, '#9aa3a8', '#3d6c9e')          # ticket kiosk: grey walls, blue roof
+            elif bid in ('w147775795', 'w147775797'): lift_shed(m, part)
+            elif bid == 'w435714351': canopy(m, part, '#c9a26a', '#a07a4c')       # Gateway Loop: light glulam roof
             elif bid.startswith('w3911113'): shelter(m, part)
             elif el['tags'].get('building') == 'parking': continue
             elif el['tags'].get('building') in ('roof', 'carport'): canopy(m, part)
-            elif bid == 'w50677435': kiosk(m, part, '#8f989d', '#4e555b')
+            elif bid == 'w50677435': lift_terminal(m, part, '#c8323a', '#2f343a', cabins='#2b2d33')   # Fitzsimmons Express (red, photos)
             elif part.area < 60: kiosk(m, part, '#8a6f55', '#5d6168')
             else: lodge(m, part, {**GENERIC, **STYLE.get(bid, {})}, rng)
 
