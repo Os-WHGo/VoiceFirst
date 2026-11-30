@@ -64,3 +64,7 @@ Fitzsimmons, Crystal Lodge, Conference and Visitor Centres, Gateway Loop). Not c
 1. `python3 SKILL/scripts/nature/build.py --scene work/scene.json --city work/city.json --out pocket-nature-whistler.html`
 2. `python3 work/mobile_patch.py pocket-nature-whistler.html` (folds the season card on phones; run after every build)
 - Village Gate House turret and the Boneyard jumps are drawn in life.py (illustrative sizes); the jumps turn white in snowy seasons.
+- Pan Pacific Mountainside pool deck: photo from Condé Nast Traveler sent by the user — the pool sits on a stone podium
+  one storey above the plaza, between the tower wings, with blue umbrellas; red umbrellas of the restaurant below.
+- Roofs: triangulation switched to shapely's constrained Delaunay so L-shaped and curved roofs have no gaps.
+- Balconies are now slabs with railings on three sides; pools on sloping ground get a raised terrace.

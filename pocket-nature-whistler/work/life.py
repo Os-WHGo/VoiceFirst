@@ -4,6 +4,7 @@ from photographs (see sources.md), the three lifts along their mapped lines, the
 Colours, storeys and fittings are read from photographs and Street View; everything else is illustrative."""
 import json
 import math
+import shapely
 import random
 from pathlib import Path
 
@@ -73,8 +74,12 @@ def parts(geom, kind):
         for g in getattr(geom, 'geoms', ()): yield from parts(g, kind)
 
 def surfaces(m, poly, z, colour, roof=False):
-    for tri in triangulate(poly):
-        if poly.covers(tri):
+    # constrained triangulation: follows every edge of L-shaped, curved and holed outlines, so no roof is left with gaps
+    for g in parts(poly, 'Polygon'):
+        try: tris = list(shapely.constrained_delaunay_triangles(g).geoms)
+        except Exception: tris = [t for t in triangulate(g) if g.covers(t)]
+        for tri in tris:
+            if tri.area < 1e-5: continue
             m.face(colour, [(x, y, z(x, y)) for x, y in list(tri.exterior.coords)[:3]], roof)
 
 def edges(poly):
@@ -94,6 +99,16 @@ def panel(m, a, b, t0, t1, z0, z1, colour, off=.07):
     ux, uy = (p-x)/L, (q-y)/L; nx, ny = uy, -ux
     P = lambda t, z: (x+ux*t+nx*off, y+uy*t+ny*off, z)
     m.face(colour, [P(t0, z0), P(t1, z0), P(t1, z1), P(t0, z1)])
+
+def balcony(m, a, b, t0, t1, z, rail, depth=1.1, slab='#d6cebd'):
+    (x, y), (p, q) = a, b; L = math.hypot(p-x, q-y)
+    if L < .05: return
+    ux, uy = (p-x)/L, (q-y)/L; nx, ny = uy, -ux
+    P = lambda t, o, zz: (x+ux*t+nx*o, y+uy*t+ny*o, zz)
+    m.face(slab, [P(t0, .02, z), P(t1, .02, z), P(t1, depth, z), P(t0, depth, z)], True)          # floor
+    m.face(rail, [P(t0, depth, z-.22), P(t1, depth, z-.22), P(t1, depth, z+1.0), P(t0, depth, z+1.0)])   # slab edge and front rail
+    m.face(rail, [P(t0, .02, z), P(t0, depth, z), P(t0, depth, z+1.0), P(t0, .02, z+1.0)])
+    m.face(rail, [P(t1, depth, z), P(t1, .02, z), P(t1, .02, z+1.0), P(t1, depth, z+1.0)])
 
 def extrude(m, poly, z0, z1, wall, top=None, roof=False):
     for a, b in edges(poly):
@@ -137,7 +152,7 @@ def lodge(m, poly, st, rng, eave_over=None):
                 w = min(.8, pitch*.24)
                 panel(m, a, b, mid-w, mid+w, z, z+1.55, st['glass'], .09)
                 if rng.random() < st['balcony']:
-                    panel(m, a, b, mid-w-.55, mid+w+.55, z-.25, z+.55, st['rail'], .55)
+                    balcony(m, a, b, mid-w-.6, mid+w+.6, z-.3, st['rail'])
     # the roof: ridge along the footprint's long axis, steep for the snow
     rect = list(poly.minimum_rotated_rectangle.exterior.coords)
     dx, dy = max(((b[0]-a[0], b[1]-a[1]) for a, b in zip(rect, rect[1:])), key=lambda e: math.hypot(*e))
@@ -468,9 +483,21 @@ def populate(scene, osm_path):
             if el.get('tags', {}).get('leisure') == 'swimming_pool' and el.get('geometry'):
                 q = Polygon(proj(el)).buffer(0)
                 if q.area > 4 and bounds.contains(q.centroid): pools.append(q)
+    decks = []
     if pools:
         cut = unary_union([q.buffer(2.8, join_style=2) for q in pools])
-        footprints = [(el, p.difference(cut) if p.intersects(cut) else p) for el, p in footprints]
+        kept = []
+        for el, p in footprints:
+            if p.intersects(cut):
+                # the pool sits on the podium roof, in the open between the tower wings (photo: Condé Nast Traveler):
+                # the tower stands back 9 m from the pools; the podium under the deck keeps the building's outline
+                zone = p.intersection(cut.buffer(9, join_style=2))
+                rest = p.difference(zone)
+                rest = unary_union([g for g in parts(rest, 'Polygon') if g.area > 25])
+                if zone.area > 4: decks.append((el, zone))
+                p = rest
+            kept.append((el, p))
+        footprints = kept
         protect.append(cut)
     fp = unary_union([p for _, p in footprints])
     # the Longhorn's paved patio in front of Carleton Lodge (photographs): a 14 m apron along its plaza face
@@ -509,9 +536,31 @@ def populate(scene, osm_path):
             elif part.area < 60: kiosk(m, part, '#8a6f55', '#5d6168')
             else: lodge(m, part, {**GENERIC, **STYLE.get(bid, {})}, rng)
 
+    deck_tops = []
+    for el, d in decks:
+        st = {**GENERIC, **STYLE.get('w%d' % el['id'], {})}
+        for part in parts(d, 'Polygon'):
+            base = min(m.ground(x, y) for x, y in part.exterior.coords)
+            top = max(max(m.ground(x, y) for x, y in part.exterior.coords) + .6, base + st['stone_h'])
+            extrude(m, part, base-.4, top, st['stone'], '#d9d2c4', True)
+            for a, b in edges(part): panel(m, a, b, 0, math.dist(a, b), top, top+1.0, '#c9cdd0', .02)   # glass balustrade
+            deck_tops.append((part, top))
+            # sun loungers' blue umbrellas on the deck (photo); the pools themselves are drawn below
+            pts = [part.representative_point()] + [part.centroid]
+            inner = part.buffer(-2.5)
+            k = 0
+            for i in range(60):
+                if k >= 5 or inner.is_empty: break
+                x0, y0, x1, y1 = inner.bounds; rr = random.Random(el['id']+i)
+                q = Point(rr.uniform(x0, x1), rr.uniform(y0, y1))
+                if inner.contains(q) and not any(pl.buffer(2.2).contains(q) for pl in pools):
+                    umbrella(m, q.x, q.y, top, '#2a5fb8', 1.1, 2.3); k += 1
     for q in pools:   # pool water, a coping and a deck (water colour from photographs)
-        z = min(m.ground(x, y) for x, y in q.exterior.coords) + .1
-        surfaces(m, q.buffer(.5, join_style=2), lambda x, y: z, '#e3ddd0')
+        on = [t for part, t in deck_tops if part.buffer(.5).contains(q.centroid)]
+        lo = min(m.ground(x, y) for x, y in q.buffer(1.5).exterior.coords)
+        z = on[0] + .02 if on else max(m.ground(x, y) for x, y in q.buffer(1.5).exterior.coords) + .08
+        if not on: extrude(m, q.buffer(1.4, join_style=2), lo-.3, z, '#c9c0ae')      # a raised pool terrace where the ground slopes
+        surfaces(m, q.buffer(1.4, join_style=2), lambda x, y: z, '#e3ddd0')
         surfaces(m, q, lambda x, y: z+.04, '#5cc2cf')
         for a, b in edges(q): m.face('#8fd6dc', [(*a, z+.04), (*b, z+.04), (*b, z+.06), (*a, z+.06)])
         # a round hot tub at the end of each pool (reference photos: Westin, Pan Pacific)
