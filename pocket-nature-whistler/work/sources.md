@@ -36,3 +36,9 @@ Map: OpenStreetMap contributors (ODbL), Overpass, base 2026-06-01. Plot 220 m, t
 - Google Street View screenshots looked at (visual reference only, nothing traced): Westin front on Whistler Way (Dec 2009) — golden stucco, red-brown balcony bands, dark stone piers, timber cross rails; Skiers Plaza toward the Pan Pacific (Nov 2012) — taupe stucco, round stone corner, steep grey roofs with dormers, interlocking pavers; Gondola Transit Exchange (Sep 2019) — timber bus shelters, Excalibur tower; gondola base from the snow (Dec 2009) — lift-status tower at the slope end, GLC deck with umbrellas, long grey roof; Village Stroll by Summit (Dec 2009) — taupe stucco, stone piers, repeated steep gables, birches.
 - Longhorn position: OSM node 3882098244 "Longhorn Bar and Grill".
 - Engine patch (skill copy): assets/nature/nature.js gains `CITY.snowRoofs` (listed add-on roof colours turn snowy in seasons with snow: true); the original is saved as nature.js.orig.
+
+## Excalibur yard and events (photos looked at)
+- Pique Newsmagazine (2023) https://www.piquenewsmagazine.com/local-news/whistler-blackcomb-shifts-to-spring-operating-hours-2023-6864827 — Excalibur Gondola terminal: raised white/grey drum with a dark glazed top band, queue maze, steps and stone walls in front, map board with a blue roof.
+- Lift Blog, Excalibur Gondola Stage 1 https://liftblog.com/excalibur-gondola-whistler-blackcomb-bc/ — 2022 photos: open terminal with cabins underneath; a black stage with a big screen, white tents and fences set up on the ski-out beside the lifts.
+- Alamy stock photos (winter and summer, captions only used to identify the place): snow-covered ski-out with the Excalibur terminal; bike-park queue at the Excalibur Gondola in summer.
+- Engine patch: `CITY.eventOnly` (add-on faces in listed colours drawn only in one season) added to nature.js next to `snowRoofs`.

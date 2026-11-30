@@ -152,6 +152,18 @@
     "source": "Gibbons Whistler",
     "url": "https://gibbonswhistler.com/venue/longhorn-saloon-grill/"
    }
+  },
+  {
+   "id": "crankworx",
+   "label": "Crankworx",
+   "icon": "summer",
+   "warm": 0.3,
+   "crowd": 1,
+   "note": {
+    "text": "Crankworx, born in Whistler in 2004, finishes its races in a corral in Skiers Plaza.",
+    "source": "Whistler Blackcomb · Crankworx",
+    "url": "https://www.crankworx.com/whistler/spectator-info/"
+   }
   }
  ],
  "months": [
@@ -378,6 +390,20 @@
      "url": "https://registry.opendata.aws/terrain-tiles/"
     }
    ]
+  },
+  {
+   "title": "Event structures",
+   "text": "In the Crankworx scene a stage with a big screen, white tents and a finish chute stand on the ski-out beside the lifts, as photographs of past festivals show. Their layout and sizes are illustrative; the rest of the year that ground is open snow or grass.",
+   "links": [
+    {
+     "label": "Lift Blog (photo, 2022)",
+     "url": "https://liftblog.com/excalibur-gondola-whistler-blackcomb-bc/"
+    },
+    {
+     "label": "Crankworx spectator info",
+     "url": "https://www.crankworx.com/whistler/spectator-info/"
+    }
+   ]
   }
  ],
  "credits": [
@@ -400,5 +426,17 @@
   "#7f878d",
   "#8e969b"
  ],
- "visitors": {}
+ "visitors": {},
+ "eventOnly": {
+  "season": "crankworx",
+  "colours": [
+   "#27272b",
+   "#1e3552",
+   "#151517",
+   "#f8f8f5",
+   "#fcfcf9",
+   "#e3552e",
+   "#4c5258"
+  ]
+ }
 }

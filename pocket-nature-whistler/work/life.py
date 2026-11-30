@@ -300,6 +300,42 @@ def lift(m, line, kind, every, gap, top, colour, band, tower_every=55):
                 m.face(colour, [(x-nx*1.2, y-ny*1.2, z-2.0), (x+nx*1.2, y+ny*1.2, z-2.0), (x+nx*1.2, y+ny*1.2, z-1.2), (x-nx*1.2, y-ny*1.2, z-1.2)])
             s += every
 
+# ---------------------------------------------------------------- events (drawn only in the Crankworx scene)
+# Photographs (Lift Blog, spring 2022; Crankworx) show a black stage with a big screen, white tents and barrier fences
+# set up on the ski-out beside the lifts; Crankworx's finish corral is in Skiers Plaza. Layout and sizes are illustrative.
+EVENT = {'stage': '#27272b', 'screen': '#1e3552', 'frame': '#151517', 'tent': '#f8f8f5', 'tentroof': '#fcfcf9',
+         'banner': '#e3552e', 'fence': '#4c5258'}
+def event_structures(m):
+    # the stage, facing the plaza (north-west)
+    g = m.ground(112, -64); a = math.atan2(.3, -.95)
+    m.transform(112, -64, g, a)
+    m.block(-4, -7, 0, 8, 14, 1.4, EVENT['stage'])
+    m.block(2.6, -7, 1.4, 1.4, 14, 5.6, EVENT['stage'])                 # back wall
+    m.block(2.2, -5.5, 2.4, .35, 11, 4.2, EVENT['frame'])
+    m.face(EVENT['screen'], [(2.15, -5.1, 2.8), (2.15, 5.1, 2.8), (2.15, 5.1, 6.2), (2.15, -5.1, 6.2)])
+    m.block(-4, -7.6, 1.4, 8, .5, 6.6, EVENT['frame']); m.block(-4, 7.1, 1.4, 8, .5, 6.6, EVENT['frame'])   # speaker towers
+    m.block(-4.4, -7.8, 8, 8.4, 15.6, .5, EVENT['stage'])               # roof truss
+    # white tents
+    for tx, ty, w in [(96, -74, 5), (103, -84, 5), (126, -48, 6), (88, -60, 4)]:
+        gz = m.ground(tx, ty); m.transform(tx, ty, gz, a)
+        for cx, cy in [(-w/2, -w/2), (w/2, -w/2), (w/2, w/2), (-w/2, w/2)]: m.block(cx-.06, cy-.06, 0, .12, .12, 2.4, EVENT['fence'])
+        m.face(EVENT['tent'], [(-w/2, -w/2, 1.4), (w/2, -w/2, 1.4), (w/2, -w/2, 2.4), (-w/2, -w/2, 2.4)])
+        for (x0, y0), (x1, y1) in [((-w/2, -w/2), (w/2, -w/2)), ((w/2, -w/2), (w/2, w/2)), ((w/2, w/2), (-w/2, w/2)), ((-w/2, w/2), (-w/2, -w/2))]:
+            m.face(EVENT['tentroof'], [(x0, y0, 2.4), (x1, y1, 2.4), (0, 0, 3.6)])
+    # the finish chute: barrier fences with orange banners down the ski-out into the plaza
+    m.transform(0, 0, 0, 0)
+    (x0, y0), (x1, y1) = (66, -116), (50, -66)
+    L = math.dist((x0, y0), (x1, y1)); ux, uy = (x1-x0)/L, (y1-y0)/L; nx, ny = -uy, ux
+    for side in (-1, 1):
+        for k in range(int(L//2.5)):
+            p0 = (x0+ux*k*2.5+nx*side*3.5, y0+uy*k*2.5+ny*side*3.5); p1 = (p0[0]+ux*2.4, p0[1]+uy*2.4)
+            z0, z1 = m.ground(*p0), m.ground(*p1)
+            m.face(EVENT['banner'], [(*p0, z0+.15), (*p1, z1+.15), (*p1, z1+1.05), (*p0, z0+1.05)])
+    ex, ey = x1, y1; gz = m.ground(ex, ey)
+    for side in (-1, 1): m.block(ex+nx*side*3.8-.2, ey+ny*side*3.8-.2, gz, .4, .4, 4.6, EVENT['frame'])
+    m.face(EVENT['banner'], [(ex-nx*3.8, ey-ny*3.8, gz+3.6), (ex+nx*3.8, ey+ny*3.8, gz+3.6), (ex+nx*3.8, ey+ny*3.8, gz+4.6), (ex-nx*3.8, ey-ny*3.8, gz+4.6)])
+    m.transform(0, 0, 0, 0)
+
 # ---------------------------------------------------------------- the place
 # The ski-out between Skiers Plaza, the lifts and Excalibur: open snow in winter, grass with one small stair in summer.
 # Mapped paths and trails across it are left off (plot metres for the 560 m plot centred 50.113619, -122.954510).
@@ -371,6 +407,7 @@ def populate(scene, osm_path):
         surfaces(m, q.buffer(.5, join_style=2), lambda x, y: z, '#e3ddd0')
         surfaces(m, q, lambda x, y: z+.04, '#5cc2cf')
         for a, b in edges(q): m.face('#8fd6dc', [(*a, z+.04), (*b, z+.04), (*b, z+.06), (*a, z+.06)])
+    event_structures(m)
     scene['lines']['path'] = [ln for ln in scene['lines'].get('path', [])
                               if SKI_OUT.intersection(LineString(ln)).length < .5*LineString(ln).length]
     lines = scene['lines'].get('lift', [])

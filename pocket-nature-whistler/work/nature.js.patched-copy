@@ -1061,7 +1061,8 @@ void main(){
     if(vA.x>=19.5){
       int material=int(vA.x+.5)-20;
       ${SCENE.life.colours.map((col,i)=>'if(material=='+i+')c=vec3('+[1,3,5].map(k=>(parseInt(col.slice(k,k+2),16)/255).toFixed(4)).join(',')+');').join('\n')}
-      ${CITY.snowRoofs?'if(uTeaSeason>8.5&&('+CITY.snowRoofs.map(h=>'material=='+SCENE.life.colours.indexOf(h)).join('||')+'))c=mix(c,vec3(.95,.96,.985),.86);':''}
+      ${CITY.eventOnly?'if(uTeaSeason<19.5&&('+CITY.eventOnly.colours.map(h=>'material=='+SCENE.life.colours.indexOf(h)).join('||')+'))discard;':''}
+      ${CITY.snowRoofs?'if(mod(uTeaSeason,20.)>8.5&&('+CITY.snowRoofs.map(h=>'material=='+SCENE.life.colours.indexOf(h)).join('||')+'))c=mix(c,vec3(.95,.96,.985),.86);':''}
       ${['yulong','furong'].includes(CITY.life)?`
       if(${['#697571','#576771','#63717d'].map(c=>'material=='+SCENE.life.colours.indexOf(c)).join(' || ')}){
         float barrel=cos(vA.y*23.6),rows=fract(vA.z*3.3+.035*vn(vP.xy));
@@ -2093,7 +2094,7 @@ void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-
       const CC=SEASON.clouds??CITY.clouds,rl=Math.hypot(CAM_R[0],CAM_R[1])||1;gl.uniform2f(u('uWind'),CAM_R[0]/rl,CAM_R[1]/rl);f1('uClW',(CC&&CC.width)??.13);f1('uClDark',CC?.dark??.3)}
     if(SCENE.rice)f1('uTeaSeason',['water','green','gold'].indexOf(S.id));
     if(SCENE.tea)f1('uTeaSeason',['spring','summer','autumn','winter'].indexOf(S.id));
-    if(CITY.snowRoofs&&!SCENE.rice&&!SCENE.tea)f1('uTeaSeason',S.snow===true?9:0);   // snow on the roofs of a custom add-on
+    if((CITY.snowRoofs||CITY.eventOnly)&&!SCENE.rice&&!SCENE.tea)f1('uTeaSeason',(S.snow===true?9:0)+(CITY.eventOnly&&S.id===CITY.eventOnly.season?20:0));   // roof snow and event-only faces of a custom add-on
     f1('uFallsWater',FR>0?1:0);gl.uniform2f(u('uDown'),downX,downY);
     f1('uFlowAmt',S.flow??1);f1('uFallA',FA);f1('uCalm',TR.calmStreaks??1);
     f1('uL',LV);f1('uTime',NOW);f1('uReflect',TR.reflect??.6);f1('uFlowSpeed',TR.flowSpeed??1);f3('uSkyC',PALN.sky||'#cfe4e6');f3('uBedC',PALN.bed||'#9c9a6a');gl.uniform2f(u('uScreen'),w,h);gl.uniform1i(u('uRefl'),3);
