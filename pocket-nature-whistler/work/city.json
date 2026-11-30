@@ -1,0 +1,378 @@
+{
+ "name": "Whistler",
+ "title": "Whistler Village, British Columbia",
+ "region": "British Columbia",
+ "place": "The foot of Whistler Mountain: Village Gondola, Skiers Plaza and Excalibur",
+ "timezone": "America/Vancouver",
+ "life": "life.py",
+ "seasonLabel": "Season",
+ "flag": "<svg aria-hidden='true' viewBox='0 0 30 20'><rect width='30' height='20' fill='#fbf7ee'/><rect width='7.5' height='20' fill='#c9453b'/><rect x='22.5' width='7.5' height='20' fill='#c9453b'/><path d='M15 4.2l1 2.1 1.6-.5-.5 2.6 1.6-1.1.4 1.1 1.8-.3-.7 2-.4.4 2.1 1.4-.7.6.3 1.3-3.5-.4.1 3.1h-.6l.1-3.1-3.5.4.3-1.3-.7-.6 2.1-1.4-.4-.4-.7-2 1.8.3.4-1.1 1.6 1.1-.5-2.6 1.6.5z' fill='#c9453b' transform='translate(-3 0)'/></svg>",
+ "palette": {
+  "wood": "#2f6a4c",
+  "grass": "#9fbf63",
+  "snow": "#f4f7fa",
+  "light": "#fff3d9",
+  "shadow": "#3f4f66",
+  "road": "#b4aea8",
+  "path": "#e2d6bd"
+ },
+ "terrain": {
+  "slab": 0.05,
+  "castShade": 0.6,
+  "banding": 0,
+  "facet": 0,
+  "facetVar": 0.01,
+  "blockInk": 0.1,
+  "sandInk": 0,
+  "stipple": 0.14,
+  "steep": [
+   1.2,
+   1.8
+  ],
+  "rock": [
+   "#6f736f",
+   "#8d8b80",
+   "#a9a28f",
+   "#c2b89f"
+  ],
+  "ground": [
+   "#9db463",
+   "#a8bb6a",
+   "#93ad5e",
+   "#b2bf72"
+  ],
+  "pathWidth": 1.6,
+  "turf": true,
+  "ink": "#55634a",
+  "inkMix": 0.4,
+  "edgeMetres": 1.25,
+  "edgePixels": 1.8,
+  "creaseAlpha": 0.12
+ },
+ "plants": {
+  "wood": {
+   "like": "conifer",
+   "h": 24,
+   "r": 3.2,
+   "cols": [
+    "#28634a",
+    "#2f6f50",
+    "#3a7a52",
+    "#24593f"
+   ]
+  },
+  "conifer": {
+   "cols": [
+    "#28634a",
+    "#2f6f50",
+    "#3a7a52"
+   ]
+  }
+ },
+ "labels": {
+  "kinds": [],
+  "named": false,
+  "extra": []
+ },
+ "maxZoom": 30,
+ "defaultSeason": "winter",
+ "seasons": [
+  {
+   "id": "winter",
+   "label": "Winter",
+   "icon": "winter",
+   "snow": true,
+   "cool": 0.35,
+   "leaves": "bare",
+   "crowd": 1,
+   "note": {
+    "text": "Whistler gets about 10.4 m of snow a year; January days in the village average -1 °C.",
+    "source": "Tourism Whistler",
+    "url": "https://www.whistler.com/weather/history/"
+   }
+  },
+  {
+   "id": "spring",
+   "label": "Spring skiing",
+   "icon": "spring",
+   "snowline": 690,
+   "crowd": 0.8,
+   "note": {
+    "text": "Blackcomb's ski season runs to May 16, while April days in the village average 11 °C.",
+    "source": "Tourism Whistler",
+    "url": "https://www.whistler.com/hours-of-operation/"
+   }
+  },
+  {
+   "id": "summer",
+   "label": "Summer",
+   "icon": "summer",
+   "warm": 0.35,
+   "crowd": 0.9,
+   "note": {
+    "text": "The Fitzsimmons Express carries bikes into the bike park from May 15 to October 12.",
+    "source": "Whistler Blackcomb",
+    "url": "https://www.whistlerblackcomb.com/explore-the-resort/activities-and-events/whistler-mountain-bike-park/explore-the-park/hours-of-operation.aspx"
+   }
+  },
+  {
+   "id": "autumn",
+   "label": "Autumn rain",
+   "icon": "autumn",
+   "wet": true,
+   "wx": "rain",
+   "crowd": 0.5,
+   "leafColours": {
+    "*": [
+     "#d9a23b",
+     "#c9772f",
+     "#e2b54a"
+    ]
+   },
+   "clouds": true,
+   "note": {
+    "text": "October days in the village average 11 °C, with nights near 3 °C.",
+    "source": "Tourism Whistler",
+    "url": "https://www.whistler.com/weather/history/"
+   }
+  },
+  {
+   "id": "apres",
+   "label": "Après at the Longhorn",
+   "icon": "winter",
+   "snow": true,
+   "warm": 0.8,
+   "crowd": 1,
+   "note": {
+    "text": "The Longhorn's slopeside patio by the gondolas is famous for champagne, shot skis and afternoon DJs.",
+    "source": "Gibbons Whistler",
+    "url": "https://gibbonswhistler.com/venue/longhorn-saloon-grill/"
+   }
+  }
+ ],
+ "months": [
+  "winter",
+  "winter",
+  "winter",
+  "spring",
+  "spring",
+  "summer",
+  "summer",
+  "summer",
+  "summer",
+  "autumn",
+  "autumn",
+  "winter"
+ ],
+ "cameras": {
+  "iso": {
+   "x": 0,
+   "y": 10,
+   "z": 20,
+   "yaw": -110,
+   "pitch": 30,
+   "zoom": 0.42
+  },
+  "bird": {
+   "x": 0,
+   "y": 0,
+   "z": 15,
+   "yaw": -90,
+   "pitch": 64,
+   "zoom": 0.38
+  }
+ },
+ "views": [
+  {
+   "id": "plaza",
+   "label": "Skiers Plaza",
+   "camera": {
+    "x": 0,
+    "y": 80,
+    "z": 6,
+    "yaw": -100,
+    "pitch": 26,
+    "zoom": 1.3
+   }
+  },
+  {
+   "id": "longhorn",
+   "label": "Longhorn patio",
+   "camera": {
+    "x": -20,
+    "y": 85,
+    "z": 3,
+    "yaw": -95,
+    "pitch": 22,
+    "zoom": 2.4
+   }
+  },
+  {
+   "id": "gondola",
+   "label": "Village Gondola",
+   "camera": {
+    "x": -25,
+    "y": 35,
+    "z": 6,
+    "yaw": -110,
+    "pitch": 26,
+    "zoom": 1.8
+   }
+  },
+  {
+   "id": "westin",
+   "label": "The Westin",
+   "camera": {
+    "x": -110,
+    "y": -40,
+    "z": 12,
+    "yaw": -60,
+    "pitch": 28,
+    "zoom": 1.2
+   }
+  },
+  {
+   "id": "excalibur",
+   "label": "Excalibur & bus loop",
+   "camera": {
+    "x": 90,
+    "y": 100,
+    "z": 6,
+    "yaw": -150,
+    "pitch": 28,
+    "zoom": 1.2
+   }
+  }
+ ],
+ "legend": [
+  {
+   "name": "Whistler Village Gondola",
+   "source": "OpenStreetMap · photos",
+   "count": "",
+   "icon": "landmark",
+   "camera": {
+    "x": -25,
+    "y": 35,
+    "z": 6,
+    "yaw": -110,
+    "pitch": 26,
+    "zoom": 1.8
+   }
+  },
+  {
+   "name": "Longhorn Saloon, Carleton Lodge",
+   "source": "OpenStreetMap · photos",
+   "count": "",
+   "icon": "landmark",
+   "camera": {
+    "x": -20,
+    "y": 85,
+    "z": 3,
+    "yaw": -95,
+    "pitch": 22,
+    "zoom": 2.4
+   }
+  },
+  {
+   "name": "Village lodges",
+   "source": "OpenStreetMap · Street View",
+   "count": "50",
+   "icon": "buildings",
+   "camera": {
+    "x": -60,
+    "y": 120,
+    "z": 10,
+    "yaw": -120,
+    "pitch": 30,
+    "zoom": 1.0
+   }
+  },
+  {
+   "name": "Ski-out and lifts",
+   "source": "OpenStreetMap",
+   "count": "3",
+   "icon": "trees",
+   "camera": {
+    "x": 20,
+    "y": -20,
+    "z": 15,
+    "yaw": -110,
+    "pitch": 30,
+    "zoom": 0.9
+   }
+  }
+ ],
+ "notes": [
+  {
+   "title": "The foot of the mountain",
+   "text": "The ground is real terrain: the village sits at about 673 m and the ski-out climbs about 70 m inside the plot toward Whistler Mountain. Skiers come down the run into the snow in front of the Village Gondola, the Fitzsimmons Express and Carleton Lodge.",
+   "links": [
+    {
+     "label": "Crankworx spectator info",
+     "url": "https://www.crankworx.com/whistler/spectator-info/"
+    }
+   ]
+  },
+  {
+   "title": "Village architecture",
+   "text": "Lodges are drawn the way the village builds: stone piers and plinths, painted stucco (golden at the Westin, taupe at the Pan Pacific, ochre with grey-blue bays at Carleton Lodge), balconies, and steep metal roofs broken by gabled dormers. Colours and storeys are read from photographs and Street View, not from drawings.",
+   "links": [
+    {
+     "label": "Village Design Guidelines",
+     "url": "https://www.whistler.ca/wp-content/uploads/2023/02/Schedule-T-Whistler-Village-Design-Guidelines.pdf"
+    }
+   ]
+  },
+  {
+   "title": "The Longhorn Saloon",
+   "text": "The Longhorn fills the ground floor of Carleton Lodge, steps from the gondolas; its slopeside patio sits under timber pergolas. Its tables, yellow umbrellas and guests here are illustrative.",
+   "links": [
+    {
+     "label": "Gibbons Whistler",
+     "url": "https://gibbonswhistler.com/venue/longhorn-saloon-grill/"
+    }
+   ]
+  },
+  {
+   "title": "Lifts",
+   "text": "The Whistler Village Gondola, the Fitzsimmons Express chair and the Excalibur Gondola follow their mapped lines; towers, rope heights and cabin spacing are illustrative.",
+   "links": [
+    {
+     "label": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/copyright"
+    }
+   ]
+  },
+  {
+   "title": "Data",
+   "text": "Elevation: Terrarium terrain tiles (AWS Open Data) at about 6 m per pixel, smoothed. Buildings, paths, roads, woods and lifts: OpenStreetMap. Architecture colours and details: photographs and Google Street View (2009–2019), used as visual reference only.",
+   "links": [
+    {
+     "label": "Terrain tiles",
+     "url": "https://registry.opendata.aws/terrain-tiles/"
+    }
+   ]
+  }
+ ],
+ "credits": [
+  {
+   "label": "Terrarium terrain tiles (AWS Open Data; SRTM, NRCan CDEM and others)",
+   "url": "https://registry.opendata.aws/terrain-tiles/"
+  }
+ ],
+ "snowRoofs": [
+  "#4e5359",
+  "#4e555b",
+  "#4f5d57",
+  "#535e58",
+  "#59606a",
+  "#5a5550",
+  "#5a6a5e",
+  "#5d4a3c",
+  "#5d6168",
+  "#646a70",
+  "#7f878d",
+  "#8e969b"
+ ],
+ "visitors": {}
+}

@@ -1,0 +1,352 @@
+"""Whistler Village at the foot of Whistler Mountain: the mapped buildings drawn the way the village builds
+(stone plinths, painted stucco, balconies, steep metal roofs with gabled dormers), the base-area landmarks traced
+from photographs (see sources.md), the three lifts along their mapped lines, the Longhorn patio and people.
+Colours, storeys and fittings are read from photographs and Street View; everything else is illustrative."""
+import json
+import math
+import random
+from pathlib import Path
+
+from shapely.geometry import LineString, Point, Polygon, box
+from shapely.ops import split, triangulate, unary_union
+from settlement import Model
+
+# ---------------------------------------------------------------- styles
+GENERIC = dict(walls=['#e2d2b2', '#d9c39c', '#cdb592', '#e6d9bd', '#d2b98a'], roof=['#59606a', '#535e58', '#646a70'],
+               stone='#8c877f', stone_h=1.2, floors=(4, 5), fl=2.95, slope=.72, trim='#f1e6cf', glass='#56697a',
+               rail='#4a4440', balcony=.5, dormer=9.5, chimney=.6)
+STYLE = {
+    # The Westin Resort & Spa: golden stucco, red-brown balcony bands, dark stone piers, timber cross rails, tall
+    'w176991859': dict(walls=['#d4a55a'], roof=['#4f5d57'], stone='#66625d', stone_h=4.2, floors=(8, 8), trim='#8b4a36',
+                       rail='#8b4a36', balcony=.9, dormer=8),
+    'w176991860': dict(walls=['#d8ad62'], roof=['#4f5d57'], stone='#66625d', stone_h=4.2, floors=(6, 6), trim='#8b4a36',
+                       rail='#8b4a36', balcony=.9, dormer=8),
+    'w295034159': dict(walls=['#d4a55a'], roof=['#4f5d57'], stone='#66625d', stone_h=3.6, floors=(2, 2), trim='#8b4a36'),
+    'w295034160': dict(walls=['#d4a55a'], roof=['#4f5d57'], stone='#66625d', stone_h=3.6, floors=(2, 2), trim='#8b4a36'),
+    # Pan Pacific Mountainside: taupe stucco, round stone corner, pale grey roofs, tall glazed gables
+    'w147438097': dict(walls=['#cbbfa4'], roof=['#8e969b'], stone='#b2a690', stone_h=3.6, floors=(7, 7), trim='#efe6d2',
+                       glass='#5f727c', balcony=.6, dormer=11, gable_glass=True),
+    # Carleton Lodge: ochre with grey-blue window bays, five gables to the plaza (drawn by carleton())
+    'w50677441': dict(walls=['#d9aa55'], roof=['#4e5359'], stone='#6d5644', stone_h=4.2, floors=(6, 6), trim='#ead2a0',
+                      glass='#56707e', bays='#7f97a8', balcony=1, dormer=11, chimney=1),
+    # Sundial Boutique Hotel and neighbours: cream stucco lodges
+    'w147438099': dict(walls=['#e3d3b1'], roof=['#5d6168'], floors=(5, 5)),
+    'w147775790': dict(walls=['#d9c3a0'], roof=['#5a6a5e'], floors=(6, 6), stone_h=3.2),
+    'w147775793': dict(walls=['#d9c3a0'], roof=['#5a6a5e'], floors=(5, 5), stone_h=3.2),
+    'w295035618': dict(walls=['#e6d6b6'], roof=['#5d6168'], floors=(5, 5)),
+}
+
+# ---------------------------------------------------------------- helpers
+def parts(geom, kind):
+    if geom.is_empty: return
+    if geom.geom_type == kind: yield geom
+    else:
+        for g in getattr(geom, 'geoms', ()): yield from parts(g, kind)
+
+def surfaces(m, poly, z, colour, roof=False):
+    for tri in triangulate(poly):
+        if poly.covers(tri):
+            m.face(colour, [(x, y, z(x, y)) for x, y in list(tri.exterior.coords)[:3]], roof)
+
+def edges(poly):
+    ring = list(poly.exterior.coords)
+    if not poly.exterior.is_ccw: ring = ring[::-1]
+    return list(zip(ring, ring[1:]))
+
+def panel(m, a, b, t0, t1, z0, z1, colour, off=.07):
+    """a rectangle on the outside of wall a→b (ccw ring: outside is to the right)"""
+    (x, y), (p, q) = a, b; L = math.hypot(p-x, q-y)
+    if L < .05: return
+    ux, uy = (p-x)/L, (q-y)/L; nx, ny = uy, -ux
+    P = lambda t, z: (x+ux*t+nx*off, y+uy*t+ny*off, z)
+    m.face(colour, [P(t0, z0), P(t1, z0), P(t1, z1), P(t0, z1)])
+
+def extrude(m, poly, z0, z1, wall, top=None, roof=False):
+    for a, b in edges(poly):
+        m.face(wall, [(*a, z0), (*b, z0), (*b, z1), (*a, z1)])
+    if top: surfaces(m, poly, lambda x, y: z1, top, roof)
+
+def umbrella(m, x, y, z, colour, r=1.35, h=2.5):
+    m.transform(0, 0, 0, 0)
+    m.block(x-.05, y-.05, z, .1, .1, h, '#4a3a2e')
+    ring = [(x+r*math.cos(k*math.pi/4), y+r*math.sin(k*math.pi/4)) for k in range(8)]
+    for a, b in zip(ring, ring[1:]+ring[:1]):
+        m.face(colour, [(*a, z+h-.55), (*b, z+h-.55), (x, y, z+h)], True)
+    m.block(x-.5, y-.5, z+.72, 1.0, 1.0, .06, '#6b5444')
+
+# ---------------------------------------------------------------- a Whistler lodge
+def lodge(m, poly, st, rng, eave_over=None):
+    ring = list(poly.exterior.coords)
+    base = min(m.ground(x, y) for x, y in ring)
+    floors = rng.randint(*st['floors'])
+    eave = base + st['stone_h'] + (floors-1)*st['fl'] if eave_over is None else eave_over
+    wall = rng.choice(st['walls']); roofc = rng.choice(st['roof'])
+    for a, b in edges(poly):
+        m.face(wall, [(*a, base-.4), (*b, base-.4), (*b, eave), (*a, eave)])
+        L = math.dist(a, b)
+        panel(m, a, b, 0, L, base-.4, base+st['stone_h'], st['stone'], .05)
+        panel(m, a, b, 0, L, eave-.32, eave, st['trim'], .09)
+        if L < 2.2: continue
+        bays = max(1, round(L/3.3)); pitch = L/bays
+        for k in range(bays):
+            mid = (k+.5)*pitch
+            if st.get('bays') and k % 2 == 0:
+                panel(m, a, b, mid-pitch*.42, mid+pitch*.42, base+st['stone_h']+.3, eave-.5, st['bays'], .075)
+            gnd = m.ground(a[0]+(b[0]-a[0])*mid/L, a[1]+(b[1]-a[1])*mid/L)
+            for j in range(floors):
+                z = base+st['stone_h']+.75+(j-1)*st['fl'] if j else base+.6
+                if j == 0:
+                    if st['stone_h'] > 2.5 and L > 4:   # shopfronts between the stone piers
+                        panel(m, a, b, mid-pitch*.36, mid+pitch*.36, max(base, gnd)+.1, base+st['stone_h']-.5, '#8e7a5c', .09)
+                    continue
+                if z+1.6 > eave-.3: break
+                w = min(.8, pitch*.24)
+                panel(m, a, b, mid-w, mid+w, z, z+1.55, st['glass'], .09)
+                if rng.random() < st['balcony']:
+                    panel(m, a, b, mid-w-.55, mid+w+.55, z-.25, z+.55, st['rail'], .55)
+    # the roof: ridge along the footprint's long axis, steep for the snow
+    rect = list(poly.minimum_rotated_rectangle.exterior.coords)
+    dx, dy = max(((b[0]-a[0], b[1]-a[1]) for a, b in zip(rect, rect[1:])), key=lambda e: math.hypot(*e))
+    length = math.hypot(dx, dy); dx, dy = dx/length, dy/length
+    cx, cy = poly.centroid.coords[0]
+    span = min(max(.5, poly.area/length), 26)
+    height = lambda x, y: eave+max(0, span*.5-abs(-(x-cx)*dy+(y-cy)*dx))*st['slope']
+    ridge = LineString([(cx-2*length*dx, cy-2*length*dy), (cx+2*length*dx, cy+2*length*dy)])
+    for part in split(poly, ridge).geoms: surfaces(m, part, height, roofc, True)
+    for a, b in zip(ring, ring[1:]):
+        seg = LineString([a, b])
+        for piece in (split(seg, ridge).geoms if seg.crosses(ridge) else [seg]):
+            q, r = list(piece.coords)[0], list(piece.coords)[-1]
+            if max(height(*q), height(*r)) > eave+.05:
+                m.face(wall, [(*q, eave), (*r, eave), (*r, height(*r)), (*q, height(*q))])
+    # gabled dormers along the long walls (the village's signature roofline)
+    for a, b in edges(poly):
+        L = math.dist(a, b)
+        if L < 7: continue
+        ux, uy = (b[0]-a[0])/L, (b[1]-a[1])/L
+        if abs(ux*dx+uy*dy) < .7: continue
+        n = max(1, int(L//st['dormer']))
+        for k in range(n):
+            t = (k+.5)*L/n; w = 1.7 if not st.get('gable_glass') else 2.3; h = 2.6 if not st.get('gable_glass') else 4.2
+            nx, ny = uy, -ux
+            P = lambda tt, z, o=.12: (a[0]+ux*tt+nx*o, a[1]+uy*tt+ny*o, z)
+            back = lambda tt, z: P(tt, z, -2.4)
+            z0 = eave-.05
+            m.face(wall, [P(t-w, z0), P(t+w, z0), P(t, z0+h)])
+            if st.get('gable_glass'):
+                m.face(st['glass'], [P(t-w*.6, z0-3.4, .2), P(t+w*.6, z0-3.4, .2), P(t+w*.6, z0+.3, .2), P(t, z0+h*.8, .2), P(t-w*.6, z0+.3, .2)])
+            else:
+                m.face(st['glass'], [P(t-.45, z0+.2, .17), P(t+.45, z0+.2, .17), P(t+.45, z0+1.1, .17), P(t-.45, z0+1.1, .17)])
+            for s in (-1, 1):
+                m.face(roofc, [P(t+s*(w+.25), z0-.15), P(t, z0+h+.12), back(t, z0+h+.12), back(t+s*(w+.25), z0-.15)], True)
+    # chimneys of stone
+    if rng.random() < st['chimney'] and poly.area > 60:
+        for k in range(1 + int(poly.area > 900)):
+            q = poly.representative_point() if k == 0 else Point(cx+dx*length*.25, cy+dy*length*.25)
+            if not poly.contains(q): continue
+            h = height(q.x, q.y)
+            m.transform(0, 0, 0, 0)
+            m.block(q.x-.6, q.y-.6, h-1, 1.2, 1.2, 2.8, '#b9a98c', '#5a5550')
+    return eave, height
+
+# ---------------------------------------------------------------- landmarks
+def gondola(m, poly):
+    """Whistler Village Gondola base: grey sided ground floor with stone piers, the glazed Garibaldi Lift Co. floor with
+    its deck and blue umbrellas, a long low metal roof, the lift-status tower at the slope (east) end."""
+    base = min(m.ground(x, y) for x, y in poly.exterior.coords); G, U = base+4.5, base+8.4
+    extrude(m, poly, base-.4, G, '#8f989d')
+    for a, b in edges(poly):
+        L = math.dist(a, b)
+        for k in range(int(L//6)+1):
+            t = min(L-.5, k*6+.5); panel(m, a, b, t-.5, t+.5, base-.4, G, '#b7ab95', .12)
+        panel(m, a, b, 0, L, G-.35, G, '#d5cdbd', .1)
+    upper = poly.buffer(-1.2, join_style=2)
+    upper = max(parts(upper, 'Polygon'), key=lambda p: p.area)
+    surfaces(m, poly, lambda x, y: G, '#9a8f80', True)          # the deck round the glazed floor
+    extrude(m, upper, G, U, '#6f8492')
+    for a, b in edges(upper):
+        L = math.dist(a, b)
+        for k in range(int(L//2.2)+1): panel(m, a, b, k*2.2, k*2.2+.12, G, U, '#3e474d', .05)
+    for a, b in edges(poly):     # deck railing
+        panel(m, a, b, 0, math.dist(a, b), G+.95, G+1.1, '#3e474d', .02)
+    rect = list(upper.minimum_rotated_rectangle.exterior.coords)
+    dx, dy = max(((b[0]-a[0], b[1]-a[1]) for a, b in zip(rect, rect[1:])), key=lambda e: math.hypot(*e))
+    L = math.hypot(dx, dy); dx, dy = dx/L, dy/L; cx, cy = upper.centroid.coords[0]
+    h = lambda x, y: U+max(0, 13-abs(-(x-cx)*dy+(y-cy)*dx))*.24
+    ridge = LineString([(cx-2*L*dx, cy-2*L*dy), (cx+2*L*dx, cy+2*L*dy)])
+    roof_poly = upper.buffer(1.0, join_style=2)
+    for part in split(roof_poly, ridge).geoms: surfaces(m, part, h, '#7f878d', True)
+    # skylight band (photographs): dark glass panels on the roof
+    sky = LineString([(cx-L*.3*dx, cy-L*.3*dy), (cx+L*.3*dx, cy+L*.3*dy)]).buffer(1.1, cap_style=2).intersection(upper)
+    for p in parts(sky, 'Polygon'): surfaces(m, p, lambda x, y: h(x, y)+.08, '#3b4650', True)
+    # GLC deck umbrellas on the plaza (north) side
+    for a, b in edges(poly):
+        La = math.dist(a, b); nx, ny = (b[1]-a[1])/La, -(b[0]-a[0])/La
+        if ny < .5 or La < 6: continue
+        for k in range(int(La//4.5)):
+            t = (k+.5)*La/int(La//4.5); x, y = a[0]+(b[0]-a[0])*t/La - nx*.7, a[1]+(b[1]-a[1])*t/La - ny*.7
+            if upper.contains(Point(x, y)): continue
+            umbrella(m, x, y, G, '#2f4f8a', 1.1, 2.3)
+    # lift-status tower at the east end of the front
+    ex = max(poly.exterior.coords, key=lambda p: p[0]+p[1]*.4)
+    m.transform(0, 0, 0, 0)
+    m.block(ex[0]-1.6, ex[1]-1.4, base, 2.8, 2.8, 12.5, '#4a5157', '#3e474d')
+    m.face('#2a2f33', [(ex[0]-1.66, ex[1]-1.45, base+8.6), (ex[0]+1.26, ex[1]-1.45, base+8.6), (ex[0]+1.26, ex[1]-1.45, base+12.2), (ex[0]-1.66, ex[1]-1.45, base+12.2)])
+    m.face('#2a2f33', [(ex[0]+1.26, ex[1]-1.45, base+8.6), (ex[0]+1.26, ex[1]+1.45, base+8.6), (ex[0]+1.26, ex[1]+1.45, base+12.2), (ex[0]+1.26, ex[1]-1.45, base+12.2)])
+    return base
+
+LONGHORN = [None]
+def carleton(m, poly, rng):
+    """Carleton Lodge: the Longhorn's patio on the plaza face, under timber pergolas, with yellow umbrellas."""
+    eave, _ = lodge(m, poly, {**GENERIC, **STYLE['w50677441']}, rng)
+    base = min(m.ground(x, y) for x, y in poly.exterior.coords)
+    front = [(a, b) for a, b in edges(poly) if math.dist(a, b) > 4 and (b[0]-a[0]) / math.dist(a, b) > .2]   # faces with the outside to the south
+    if LONGHORN[0]: front = [(a, b) for a, b in front if math.dist(((a[0]+b[0])/2, (a[1]+b[1])/2), LONGHORN[0]) < 26]
+    spots = []
+    for a, b in front:
+        L = math.dist(a, b); ux, uy = (b[0]-a[0])/L, (b[1]-a[1])/L; nx, ny = uy, -ux
+        m.transform(0, 0, 0, 0)
+        for d in [x*4.6+1.5 for x in range(int((L-1)//4.6)+1)]:
+            px, py = a[0]+ux*d+nx*3.4, a[1]+uy*d+ny*3.4; g = m.ground(px, py)
+            m.block(px-.13, py-.13, g, .26, .26, 3.8, '#7a5233')
+            wx, wy = a[0]+ux*d, a[1]+uy*d
+            m.face('#7a5233', [(px, py, g+3.6), (wx, wy, base+3.6), (wx, wy, base+3.82), (px, py, g+3.82)])
+        g0, g1 = m.ground(a[0]+nx*3.4, a[1]+ny*3.4), m.ground(b[0]+nx*3.4, b[1]+ny*3.4)
+        m.face('#6a4529', [(a[0]+nx*3.4, a[1]+ny*3.4, g0+3.62), (b[0]+nx*3.4, b[1]+ny*3.4, g1+3.62), (b[0]+nx*3.4, b[1]+ny*3.4, g1+3.95), (a[0]+nx*3.4, a[1]+ny*3.4, g0+3.95)])
+        for d in [x*3.6+2.2 for x in range(int((L-2.5)//3.6)+1)]:
+            for o in (6.2, 9.6):
+                x, y = a[0]+ux*d+nx*o, a[1]+uy*d+ny*o
+                umbrella(m, x, y, m.ground(x, y), '#e9b93c'); spots.append((x, y, ux, uy, nx, ny))
+    for i, (x, y, ux, uy, nx, ny) in enumerate(spots):       # guests at the tables and standing between them
+        for k, (du, dv) in enumerate([(1.0, 0), (-1.0, 0), (0, 1.0), (1.6, 1.7), (-1.5, -1.8)]):
+            px, py = x+ux*du+nx*dv, y+uy*du+ny*dv
+            kind = 'sit' if k < 3 else 'stand'
+            m.guest(px, py, m.ground(px, py), kind, math.atan2(y-py, x-px) if k < 3 else rng.uniform(-3, 3))
+
+def excalibur(m, poly):
+    """Excalibur Gondola lower station: a raised white terminal with a dark glazed band and a red stripe."""
+    base = min(m.ground(x, y) for x, y in poly.exterior.coords)
+    extrude(m, poly, base-.3, base+3.2, '#4f565c')
+    extrude(m, poly, base+3.2, base+7.6, '#eef0ee', '#d9dcdc', True)
+    for a, b in edges(poly):
+        L = math.dist(a, b)
+        panel(m, a, b, 0, L, base+3.95, base+4.25, '#c8423a', .05)
+        panel(m, a, b, 0, L, base+5.7, base+7.4, '#39424b', .05)
+
+def kiosk(m, poly, wall, roof):
+    base = min(m.ground(x, y) for x, y in poly.exterior.coords); c = poly.centroid
+    extrude(m, poly, base-.3, base+3.2, wall)
+    for a, b in edges(poly):
+        m.face(roof, [(*a, base+3.2), (*b, base+3.2), (c.x, c.y, base+5.4)], True)
+
+def shelter(m, poly):
+    """timber bus shelters at the Gondola Transit Exchange (Street View)"""
+    base = min(m.ground(x, y) for x, y in poly.exterior.coords)
+    m.transform(0, 0, 0, 0)
+    ring = list(poly.exterior.coords)[:-1]
+    for x, y in ring: m.block(x-.1, y-.1, base, .2, .2, 2.6, '#6b4a33')
+    surfaces(m, poly.buffer(.4, join_style=2), lambda x, y: base+2.6+.08*(x-poly.centroid.x), '#5d4a3c', True)
+    a, b = max(zip(ring, ring[1:]+ring[:1]), key=lambda e: math.dist(*e))
+    m.face('#8a6a4c', [(*a, base+.2), (*b, base+.2), (*b, base+2.3), (*a, base+2.3)])
+
+# ---------------------------------------------------------------- lifts
+def lift(m, line, kind, every, gap, top, colour, band, tower_every=55):
+    (x0, y0), (x1, y1) = line[0], line[-1]
+    L = math.dist((x0, y0), (x1, y1)); ux, uy = (x1-x0)/L, (y1-y0)/L; nx, ny = -uy, ux
+    z0 = m.ground(x0, y0)
+    rope = lambda s, side: (x0+ux*s+nx*side*gap, y0+uy*s+ny*side*gap,
+                            max(z0+top, m.ground(x0+ux*s, y0+uy*s)+top-1.5+min(s, 40)*.04))
+    m.transform(0, 0, 0, 0)
+    for s in range(int(tower_every*.6), int(L), tower_every):     # towers: a steel post and a crossarm
+        x, y = x0+ux*s, y0+uy*s; g = m.ground(x, y); z = rope(s, 0)[2]
+        m.block(x-.35, y-.35, g, .7, .7, z-g+.4, '#7d8288')
+        m.face('#5d6268', [(x-nx*(gap+.6), y-ny*(gap+.6), z+.2), (x+nx*(gap+.6), y+ny*(gap+.6), z+.2), (x+nx*(gap+.6), y+ny*(gap+.6), z+.6), (x-nx*(gap+.6), y-ny*(gap+.6), z+.6)])
+    for side in (-1, 1):
+        prev = None
+        for s in [i*4 for i in range(int(L//4)+1)] + [L]:
+            p = rope(s, side)
+            if prev: m.face('#3a3f44', [prev, p, (p[0], p[1], p[2]+.09), (prev[0], prev[1], prev[2]+.09)])
+            prev = p
+        s = every*.5 if side > 0 else every
+        while s < L-2:
+            x, y, z = rope(s, side)
+            m.block(x-.03, y-.03, z-1.6, .06, .06, 1.6, '#3a3f44')
+            if kind == 'gondola':
+                m.block(x-1.0, y-1.0, z-3.9, 2.0, 2.0, 2.3, colour, colour)
+                m.face('#a9bcc6', [(x-1.02, y-.7, z-2.9), (x-1.02, y+.7, z-2.9), (x-1.02, y+.7, z-2.0), (x-1.02, y-.7, z-2.0)])
+                m.face('#a9bcc6', [(x+1.02, y-.7, z-2.9), (x+1.02, y+.7, z-2.9), (x+1.02, y+.7, z-2.0), (x+1.02, y-.7, z-2.0)])
+                m.face(band, [(x-1.02, y-1.02, z-3.9), (x+1.02, y-1.02, z-3.9), (x+1.02, y-1.02, z-3.6), (x-1.02, y-1.02, z-3.6)])
+            else:   # a quad chair
+                m.face(colour, [(x-nx*1.2, y-ny*1.2, z-2.0), (x+nx*1.2, y+ny*1.2, z-2.0), (x+nx*1.2+ux*.5, y+ny*1.2+uy*.5, z-2.0), (x-nx*1.2+ux*.5, y-ny*1.2+uy*.5, z-2.0)])
+                m.face(colour, [(x-nx*1.2, y-ny*1.2, z-2.0), (x+nx*1.2, y+ny*1.2, z-2.0), (x+nx*1.2, y+ny*1.2, z-1.2), (x-nx*1.2, y-ny*1.2, z-1.2)])
+            s += every
+
+# ---------------------------------------------------------------- the place
+def populate(scene, osm_path):
+    m = Model(scene); meta = scene['meta']; rad = math.pi/180*6378137
+    bounds = box(-m.half+.5, -m.half+.5, m.half-.5, m.half-.5)
+    els = json.loads(Path(osm_path).read_text())['elements']
+    proj = lambda el: [((p['lon']-meta['lon'])*rad*math.cos(math.radians(meta['lat'])), (p['lat']-meta['lat'])*rad) for p in el.get('geometry', [])]
+    widths = {'pedestrian': 6, 'footway': 2.4, 'path': 1.8, 'steps': 2.2, 'service': 4.2, 'residential': 6.5, 'tertiary': 7.5, 'unclassified': 6}
+    paving = {'road': [], 'lane': [], 'square': []}; footprints = []
+    for el in els:
+        t = el.get('tags', {}); pts = proj(el)
+        if len(pts) < 2: continue
+        closed = len(pts) > 3 and pts[0] == pts[-1]
+        hw = t.get('highway')
+        if t.get('building') and closed: footprints.append((el, Polygon(pts).buffer(0)))
+        elif hw in widths and t.get('tunnel', 'no') == 'no':
+            if closed and t.get('area') == 'yes': paving['square'].append(Polygon(pts).buffer(0))
+            else:
+                ln = LineString(pts)
+                paving['road' if hw in ('service', 'residential', 'tertiary', 'unclassified') else 'lane' if hw in ('path', 'footway') else 'square'].append(ln.buffer(widths[hw]/2, quad_segs=3))
+        elif t.get('amenity') == 'parking' and closed: paving['road'].append(Polygon(pts).buffer(0))
+    fp = unary_union([p for _, p in footprints])
+    # the Longhorn's paved patio in front of Carleton Lodge (photographs): a 14 m apron along its plaza face
+    lh = proj({'geometry': [{'lat': 50.1132801, 'lon': -122.9542972}]})[0]
+    for el, poly in footprints:
+        if el['id'] == 50677441:
+            paving['square'].append(poly.buffer(13.5, join_style=2).intersection(Point(lh).buffer(30)))
+    # OSM node 3882098244 "Longhorn Bar and Grill" (the terrain fetch does not keep amenity nodes)
+    LONGHORN[0] = proj({'geometry': [{'lat': 50.1132801, 'lon': -122.9542972}]})[0]
+    out = {}
+    for k, shapes in paving.items():
+        area = unary_union(shapes).intersection(bounds).difference(fp)
+        out[k] = [[[[round(x, 2), round(y, 2)] for x, y in r.coords] for r in [p.exterior, *p.interiors]] for p in parts(area, 'Polygon') if p.area > .2]
+    scene['paving'] = out
+
+    for el, poly in footprints:
+        bid = 'w%d' % el['id']; rng = random.Random(el['id'])
+        for part in parts(poly.intersection(bounds), 'Polygon'):
+            if part.area < 4: continue
+            if bid == 'w50677442': gondola(m, part)
+            elif bid == 'w50677441': carleton(m, part, rng)
+            elif bid == 'w50677443': excalibur(m, part)
+            elif bid == 'w147438106': kiosk(m, part, '#8aa0ad', '#4e555b')
+            elif bid.startswith('w3911113'): shelter(m, part)
+            elif bid == 'w50677435': kiosk(m, part, '#8f989d', '#4e555b')
+            elif part.area < 60: kiosk(m, part, '#8a6f55', '#5d6168')
+            else: lodge(m, part, {**GENERIC, **STYLE.get(bid, {})}, rng)
+
+    lines = scene['lines'].get('lift', [])
+    for ln in lines:
+        (x0, y0), (x1, y1) = ln[0], ln[-1]
+        if abs(x1-x0) < 3: lift(m, ln, 'chair', 13, 2.3, 8, '#2b2d33', '#2b2d33')            # Fitzsimmons Express, due south
+        elif x1 > 100: lift(m, ln, 'gondola', 19, 2.6, 9, '#3b4148', '#c8423a')              # Excalibur, east
+        else: lift(m, ln, 'gondola', 19, 2.8, 10, '#56656e', '#e07a3a')                       # Whistler Village Gondola
+    scene['lines']['lift'] = []
+
+    # skiers and riders at the foot of the runs and waiting at the lifts; walkers in the plazas
+    rng = random.Random(7)
+    clear = fp.buffer(2.5)
+    spots = [(-10, 58, 14, 26), (30, 65, 12, 26), (55, 55, 5, 10), (5, 120, 16, 18), (-25, 145, 10, 10), (95, 120, 8, 6), (130, 85, 6, 6), (10, -20, 25, 14), (40, -80, 30, 10)]
+    for cx, cy, r, n in spots:
+        k = 0
+        while k < n:
+            x, y = cx+rng.uniform(-r, r), cy+rng.uniform(-r, r)
+            if clear.contains(Point(x, y)) or not bounds.contains(Point(x, y)): continue
+            m.guest(x, y, m.ground(x, y), rng.choice(['stand', 'stand', 'photo']), rng.uniform(-3.1, 3.1)); k += 1
+    scene['buildings'] = []
+    scene['laneObstacles'] = [[[round(x, 2), round(y, 2)] for x, y in p.exterior.coords] for _, poly in footprints for p in parts(poly.intersection(bounds), 'Polygon')]
+    scene['life'] = {'faces': m.faces, 'colours': m.colours, 'guests': m.guests}
+    scene['architecture'] = m.roofs
