@@ -51,7 +51,12 @@ def surfaces(m, poly, z, colour, roof=False):
 def edges(poly):
     ring = list(poly.exterior.coords)
     if not poly.exterior.is_ccw: ring = ring[::-1]
-    return list(zip(ring, ring[1:]))
+    out = list(zip(ring, ring[1:]))
+    for hole in poly.interiors:            # courtyard walls face into the courtyard
+        r = list(hole.coords)
+        if hole.is_ccw: r = r[::-1]
+        out += list(zip(r, r[1:]))
+    return out
 
 def panel(m, a, b, t0, t1, z0, z1, colour, off=.07):
     """a rectangle on the outside of wall a→b (ccw ring: outside is to the right)"""
@@ -296,6 +301,9 @@ def lift(m, line, kind, every, gap, top, colour, band, tower_every=55):
             s += every
 
 # ---------------------------------------------------------------- the place
+# The ski-out between Skiers Plaza, the lifts and Excalibur: open snow in winter, grass with one small stair in summer.
+# Mapped paths and trails across it are left off (plot metres for the 560 m plot centred 50.113619, -122.954510).
+SKI_OUT = Polygon([(-20, -112), (12, -58), (40, -60), (45, -40), (49, -9), (58, 5), (118, 7), (136, 14), (162, 12), (178, -2), (232, -27), (280, -62), (280, -280), (-80, -280), (-80, -125)])
 def populate(scene, osm_path):
     m = Model(scene); meta = scene['meta']; rad = math.pi/180*6378137
     bounds = box(-m.half+.5, -m.half+.5, m.half-.5, m.half-.5)
@@ -309,23 +317,36 @@ def populate(scene, osm_path):
         closed = len(pts) > 3 and pts[0] == pts[-1]
         hw = t.get('highway')
         if t.get('building') and closed: footprints.append((el, Polygon(pts).buffer(0)))
-        elif hw in widths and t.get('tunnel', 'no') == 'no':
+        elif hw in widths and t.get('tunnel', 'no') == 'no' and not (hw in ('path', 'footway', 'track') and SKI_OUT.intersection(LineString(pts)).length > .5*LineString(pts).length):
             if closed and t.get('area') == 'yes': paving['square'].append(Polygon(pts).buffer(0))
             else:
                 ln = LineString(pts)
                 paving['road' if hw in ('service', 'residential', 'tertiary', 'unclassified') else 'lane' if hw in ('path', 'footway') else 'square'].append(ln.buffer(widths[hw]/2, quad_segs=3))
         elif t.get('amenity') == 'parking' and closed: paving['road'].append(Polygon(pts).buffer(0))
+    pools, protect = [], []
+    extra = Path(osm_path).with_name('extra-osm.json')
+    if extra.exists():
+        for el in json.loads(extra.read_text())['elements']:
+            if el.get('tags', {}).get('leisure') == 'swimming_pool' and el.get('geometry'):
+                q = Polygon(proj(el)).buffer(0)
+                if q.area > 4 and bounds.contains(q.centroid): pools.append(q)
+    if pools:
+        cut = unary_union([q.buffer(2.8, join_style=2) for q in pools])
+        footprints = [(el, p.difference(cut) if p.intersects(cut) else p) for el, p in footprints]
+        protect.append(cut)
     fp = unary_union([p for _, p in footprints])
     # the Longhorn's paved patio in front of Carleton Lodge (photographs): a 14 m apron along its plaza face
     lh = proj({'geometry': [{'lat': 50.1132801, 'lon': -122.9542972}]})[0]
     for el, poly in footprints:
         if el['id'] == 50677441:
-            paving['square'].append(poly.buffer(13.5, join_style=2).intersection(Point(lh).buffer(30)))
+            protect.append(poly.buffer(13.5, join_style=2).intersection(Point(lh).buffer(30)))
     # OSM node 3882098244 "Longhorn Bar and Grill" (the terrain fetch does not keep amenity nodes)
     LONGHORN[0] = proj({'geometry': [{'lat': 50.1132801, 'lon': -122.9542972}]})[0]
     out = {}
     for k, shapes in paving.items():
         area = unary_union(shapes).intersection(bounds).difference(fp)
+        if k in ('lane', 'square'): area = area.difference(SKI_OUT)      # paths and the plaza line stop where the ski-out's snow begins
+        if k == 'square' and protect: area = area.union(unary_union(protect).intersection(bounds).difference(fp))
         out[k] = [[[[round(x, 2), round(y, 2)] for x, y in r.coords] for r in [p.exterior, *p.interiors]] for p in parts(area, 'Polygon') if p.area > .2]
     scene['paving'] = out
 
@@ -337,6 +358,7 @@ def populate(scene, osm_path):
             elif bid == 'w50677441': carleton(m, part, rng)
             elif bid == 'w50677443': excalibur(m, part)
             elif bid == 'w147438106': kiosk(m, part, '#8aa0ad', '#4e555b')
+            elif bid in ('w147775795', 'w147775797'): canopy(m, part)
             elif bid.startswith('w3911113'): shelter(m, part)
             elif el['tags'].get('building') == 'parking': continue
             elif el['tags'].get('building') in ('roof', 'carport'): canopy(m, part)
@@ -344,6 +366,13 @@ def populate(scene, osm_path):
             elif part.area < 60: kiosk(m, part, '#8a6f55', '#5d6168')
             else: lodge(m, part, {**GENERIC, **STYLE.get(bid, {})}, rng)
 
+    for q in pools:   # pool water, a coping and a deck (water colour from photographs)
+        z = min(m.ground(x, y) for x, y in q.exterior.coords) + .1
+        surfaces(m, q.buffer(.5, join_style=2), lambda x, y: z, '#e3ddd0')
+        surfaces(m, q, lambda x, y: z+.04, '#5cc2cf')
+        for a, b in edges(q): m.face('#8fd6dc', [(*a, z+.04), (*b, z+.04), (*b, z+.06), (*a, z+.06)])
+    scene['lines']['path'] = [ln for ln in scene['lines'].get('path', [])
+                              if SKI_OUT.intersection(LineString(ln)).length < .5*LineString(ln).length]
     lines = scene['lines'].get('lift', [])
     for ln in lines:
         (x0, y0), (x1, y1) = ln[0], ln[-1]

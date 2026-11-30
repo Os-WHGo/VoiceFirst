@@ -360,6 +360,16 @@
    ]
   },
   {
+   "title": "Pools and the Excalibur yard",
+   "text": "Hotel pools are the OpenStreetMap swimming pools, set in courtyards cut into their buildings. Beside the Excalibur Gondola terminal there is no building, only a roof over the loading area; the open ground round it is snow in winter, with a small stair by the Pan Pacific in summer, so the mapped footpaths across it are left off.",
+   "links": [
+    {
+     "label": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/copyright"
+    }
+   ]
+  },
+  {
    "title": "Data",
    "text": "Elevation: Terrarium terrain tiles (AWS Open Data) at about 6 m per pixel, smoothed. Buildings, paths, roads, woods and lifts: OpenStreetMap. Architecture colours and details: photographs and Google Street View (2009–2019), used as visual reference only.",
    "links": [
