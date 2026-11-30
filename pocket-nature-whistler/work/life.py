@@ -385,6 +385,46 @@ def boneyard(m):
         m.face(DIRT, [(L/2, W/2, -.2), (-L/2, W/2, -.2), (-t, W/2-.6, H), (t, W/2-.6, H)])
     m.transform(0, 0, 0, 0)
 
+# The Dubh Linn Gate Irish Pub (OSM node at the Pan Pacific Mountainside's south-east corner) and its patio with red
+# umbrellas facing the ski-out (photos); the stair beside it is OSM way 29166964 and its continuations. Layout illustrative.
+PUB = (92.2, 13.4)
+def pub_patio(m, fp):
+    patio = box(84, 1.8, 113, 13).difference(fp.buffer(.3)).buffer(-.2)
+    patio = max(parts(patio, 'Polygon'), key=lambda g: g.area)
+    z = max(m.ground(x, y) for x, y in patio.exterior.coords) + .25
+    extrude(m, patio, z-1.2, z, '#8a8175', '#b9a98c', True)                       # stone-edged terrace
+    for a, b in edges(patio):
+        if a[1] < 3 and b[1] < 3: panel(m, a, b, 0, math.dist(a, b), z, z+1.0, '#3e3a36', .02)   # railing on the stair side
+    rng = random.Random(4)
+    for x in range(87, 112, 4):
+        for y in (5.0, 9.0):
+            if patio.buffer(-1.3).contains(Point(x, y)):
+                umbrella(m, x, y, z, '#b3262e', 1.3, 2.4)
+                for dx, dy, ang in ((.9, 0, math.pi), (-.9, 0, 0)):
+                    m.guest(x+dx, y+dy, z, 'sit', ang)
+    return patio
+
+def stairs(m, pts, width=2.4, rail='#3e3a36', tread='#b9b1a3'):
+    m.transform(0, 0, 0, 0)
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        L = math.dist((x0, y0), (x1, y1))
+        if L < .3: continue
+        ux, uy = (x1-x0)/L, (y1-y0)/L; nx, ny = -uy, ux
+        z0, z1 = m.ground(x0, y0), m.ground(x1, y1)
+        n = max(2, int(L/.4)); w = width/2
+        for k in range(n):
+            t0, t1 = k*L/n, (k+1)*L/n; z = z0+(z1-z0)*(k+1)/n + .15
+            P = lambda t, o: (x0+ux*t+nx*o, y0+uy*t+ny*o)
+            q = [P(t0, -w), P(t1, -w), P(t1, w), P(t0, w)]
+            m.face(tread, [(*q[0], z), (*q[1], z), (*q[2], z), (*q[3], z)], True)
+            m.face('#9a9284', [(*q[0], z-.4), (*q[3], z-.4), (*q[3], z), (*q[0], z)])
+        for side in (-1, 1):
+            a = (x0+nx*side*w, y0+ny*side*w, z0+1.1); b = (x1+nx*side*w, y1+ny*side*w, z1+1.1)
+            m.face(rail, [(a[0], a[1], a[2]-.06), (b[0], b[1], b[2]-.06), b, a])
+            for t in (0, L):
+                px, py = x0+ux*t+nx*side*w, y0+uy*t+ny*side*w
+                m.block(px-.04, py-.04, m.ground(px, py), .08, .08, 1.15, rail)
+
 # ---------------------------------------------------------------- lifts
 def lift(m, line, kind, every, gap, top, colour, band, tower_every=55):
     (x0, y0), (x1, y1) = line[0], line[-1]
@@ -500,6 +540,7 @@ def populate(scene, osm_path):
         footprints = kept
         protect.append(cut)
     fp = unary_union([p for _, p in footprints])
+    protect.append(box(84, 1.8, 113, 13).difference(fp))     # the pub patio stays paved (no ski-out snow line)
     # the Longhorn's paved patio in front of Carleton Lodge (photographs): a 14 m apron along its plaza face
     lh = proj({'geometry': [{'lat': 50.1132801, 'lon': -122.9542972}]})[0]
     for el, poly in footprints:
@@ -536,6 +577,7 @@ def populate(scene, osm_path):
             elif part.area < 60: kiosk(m, part, '#8a6f55', '#5d6168')
             else: lodge(m, part, {**GENERIC, **STYLE.get(bid, {})}, rng)
 
+    pub_patio(m, fp)
     deck_tops = []
     for el, d in decks:
         st = {**GENERIC, **STYLE.get('w%d' % el['id'], {})}
@@ -582,6 +624,9 @@ def populate(scene, osm_path):
                 m.guest(x+.9, y, m.ground(x+.9, y), 'sit', math.pi); m.guest(x-.9, y, m.ground(x-.9, y), 'sit', 0)
     event_structures(m)
     boneyard(m)
+    for st_ in scene['lines'].get('steps', []):
+        p_ = st_['points'] if isinstance(st_, dict) else st_
+        if any(80 < x < 150 and -10 < y < 15 for x, y in p_): stairs(m, p_)
     scene['lines']['path'] = [ln for ln in scene['lines'].get('path', [])
                               if SKI_OUT.intersection(LineString(ln)).length < .5*LineString(ln).length]
     lines = scene['lines'].get('lift', [])

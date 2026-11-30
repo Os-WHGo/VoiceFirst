@@ -294,6 +294,18 @@
     "pitch": 26,
     "zoom": 2.0
    }
+  },
+  {
+   "id": "dubhlinn",
+   "label": "Dubh Linn Gate",
+   "camera": {
+    "x": 100,
+    "y": 6,
+    "z": 6,
+    "yaw": -150,
+    "pitch": 28,
+    "zoom": 2.6
+   }
   }
  ],
  "legend": [
@@ -450,6 +462,16 @@
     {
      "label": "Crankworx Whistler",
      "url": "https://www.crankworx.com/whistler/"
+    }
+   ]
+  },
+  {
+   "title": "Dubh Linn Gate",
+   "text": "The Dubh Linn Gate Irish Pub opens onto a stone terrace with red umbrellas at the Pan Pacific Mountainside's corner, beside the stair that climbs from Skiers Plaza toward the bus exchange. Terrace layout and umbrellas are illustrative; the stair follows OpenStreetMap.",
+   "links": [
+    {
+     "label": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/way/29166964"
     }
    ]
   }
