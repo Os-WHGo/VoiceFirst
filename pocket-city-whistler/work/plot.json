@@ -1,0 +1,20 @@
+{
+ "lat": 50.1136484,
+ "lon": -122.9543844,
+ "rotation": 31,
+ "size": 220.0,
+ "asked": {
+  "lat": 50.11358,
+  "lon": -122.95486
+ },
+ "moved_m": 34.8,
+ "famous_inside": [
+  "Carleton Lodge",
+  "Pan Pacific Whistler Mountainside",
+  "Whistler Village Gondola"
+ ],
+ "famous_cut": [],
+ "keep_missing": [],
+ "place": "",
+ "osm_base": "2026-06-01T08:52:28Z"
+}

@@ -1,0 +1,875 @@
+{
+ "name": "Whistler",
+ "title": "Whistler Village, British Columbia",
+ "region": "British Columbia",
+ "place": "Skiers Plaza at the Village Gondola",
+ "timezone": "America/Vancouver",
+ "level": 3.0,
+ "flag": "<svg aria-hidden='true' viewBox='0 0 30 20'><rect width='30' height='20' fill='#fbf7ee'/><rect width='7.5' height='20' fill='#c9453b'/><rect x='22.5' width='7.5' height='20' fill='#c9453b'/><path d='M15 4.2l1 2.1 1.6-.5-.5 2.6 1.6-1.1.4 1.1 1.8-.3-.7 2-.4.4 2.1 1.4-.7.6.3 1.3-3.5-.4.1 3.1h-.6l.1-3.1-3.5.4.3-1.3-.7-.6 2.1-1.4-.4-.4-.7-2 1.8.3.4-1.1 1.6 1.1-.5-2.6 1.6.5z' fill='#c9453b' transform='translate(-3 0)'/></svg>",
+ "styles": {
+  "default": {
+   "facade": "house",
+   "wall": [
+    "#ead9b8",
+    "#e2cc9f",
+    "#d9bd8a",
+    "#e8dcc4",
+    "#c9b48c",
+    "#dcc9a6"
+   ],
+   "trim": "#f3ead8",
+   "frame": "#5c4a3c",
+   "dark": "#4a4440",
+   "levels": 4,
+   "floor": 3.0,
+   "roof": "hipped",
+   "pitch": 30,
+   "ridge": "long",
+   "roofColour": [
+    "#5d6168",
+    "#686c72",
+    "#545a60",
+    "#6f6a66"
+   ],
+   "roofTex": "slate",
+   "flatRoof": "#bcb6ab",
+   "eaves": 0.8,
+   "maxSpan": 60,
+   "rectFill": 0.35,
+   "balcony": "some",
+   "shop": "poi",
+   "shopHeight": 3.6,
+   "awning": "some",
+   "awnings": [
+    "#2f5a73",
+    "#7a3b32",
+    "#3d6650",
+    "#c9a24a"
+   ],
+   "rooftop": "none"
+  },
+  "rules": [
+   {
+    "if": {
+     "maxArea": 40
+    },
+    "set": {
+     "levels": 1,
+     "shop": "none",
+     "roof": "gabled",
+     "pitch": 35,
+     "balcony": false,
+     "facade": "plain",
+     "wall": [
+      "#8a6f55",
+      "#7c6a5a"
+     ]
+    }
+   },
+   {
+    "if": {
+     "type": [
+      "kiosk",
+      "hut"
+     ]
+    },
+    "set": {
+     "levels": 1,
+     "shop": "none",
+     "roof": "pyramidal",
+     "pitch": 30,
+     "balcony": false,
+     "facade": "plain",
+     "wall": [
+      "#8aa0ad"
+     ],
+     "roofColour": [
+      "#5d6168"
+     ]
+    }
+   },
+   {
+    "if": {
+     "maxArea": 260
+    },
+    "set": {
+     "levels": 1,
+     "floor": 4,
+     "shop": "none",
+     "balcony": false,
+     "facade": "plain",
+     "wall": [
+      "#9aa3a8",
+      "#8a6f55"
+     ],
+     "roof": "gabled",
+     "pitch": 22
+    }
+   },
+   {
+    "if": {
+     "use": "hotel"
+    },
+    "set": {
+     "levels": 6
+    },
+    "more": true
+   },
+   {
+    "if": {
+     "type": "hotel"
+    },
+    "set": {
+     "levels": 6
+    }
+   },
+   {
+    "if": {
+     "minArea": 1500
+    },
+    "set": {
+     "levels": 5
+    }
+   }
+  ]
+ },
+ "buildings": {
+  "w295035618": {
+   "levels": 6,
+   "wall": [
+    "#e6d6b6"
+   ],
+   "roofColour": [
+    "#5d6168"
+   ]
+  },
+  "w147775790": {
+   "levels": 7,
+   "wall": [
+    "#d9c4a0"
+   ],
+   "roofColour": [
+    "#5a6a5e"
+   ]
+  },
+  "w50677437": {
+   "levels": 6,
+   "wall": [
+    "#ece0c6"
+   ],
+   "roofColour": [
+    "#a8aeb2"
+   ]
+  },
+  "w147438099": {
+   "levels": 5,
+   "wall": [
+    "#d7b98a"
+   ],
+   "roofColour": [
+    "#5d6168"
+   ]
+  },
+  "w147438104": {
+   "levels": 5,
+   "wall": [
+    "#e2cc9f"
+   ]
+  },
+  "w147393390": {
+   "levels": 5,
+   "wall": [
+    "#ead9b8"
+   ]
+  },
+  "w147438106": {
+   "levels": 1,
+   "floor": 3.4,
+   "roof": "pyramidal",
+   "pitch": 28,
+   "wall": [
+    "#8aa0ad"
+   ],
+   "roofColour": [
+    "#5d6168"
+   ],
+   "shop": "none"
+  }
+ },
+ "palette": {
+  "ground": "#e8e0cf",
+  "road": "#b4adaa",
+  "pavement": "#e4dccb",
+  "walk": "#e1d6c2",
+  "grass": "#a9d07a",
+  "water": "#7fbcc0",
+  "slab": "#d6ccba",
+  "marking": "#f4efe2",
+  "kerb": "#d9d1c0",
+  "paving": "#c4bba9"
+ },
+ "paving": {
+  "style": "tiles",
+  "size": 0.5,
+  "colour": "#bdb3a2",
+  "stone": "#d8cfbe"
+ },
+ "lamp": {
+  "colour": "#3d4446",
+  "height": 4.4,
+  "head": "#f3ead0"
+ },
+ "shops": {
+  "signs": [
+   "RENTALS",
+   "CAFÉ",
+   "SKI SHOP",
+   "PUB",
+   "SPORTS",
+   "GRILL"
+  ],
+  "font": "Georgia,serif",
+  "fascias": [
+   "#2f4a5c",
+   "#6b3b30",
+   "#3c5a47",
+   "#4a4440"
+  ],
+  "awnings": [
+   "#2f5a73",
+   "#7a3b32",
+   "#3d6650",
+   "#c9a24a"
+  ]
+ },
+ "cafes": {
+  "umbrellas": [
+   "#e9b93c",
+   "#e9b93c",
+   "#f3efe4",
+   "#2f5a73"
+  ],
+  "stripes": false,
+  "table": "#8a6f55",
+  "chair": "#5c4a3c"
+ },
+ "trees": {
+  "default": {
+   "style": 5,
+   "colours": [
+    "#3f7a4f",
+    "#4d8a57"
+   ],
+   "height": 18
+  },
+  "rules": [
+   {
+    "match": "Conifer|Woodland|fir|cedar|hemlock|spruce",
+    "evergreen": true,
+    "vary": 0.35,
+    "mix": [
+     {
+      "style": 7,
+      "colours": [
+       "#3b7650",
+       "#36704c"
+      ],
+      "height": 24,
+      "share": 3
+     },
+     {
+      "style": 5,
+      "colours": [
+       "#477f55",
+       "#4f8a5a"
+      ],
+      "height": 18,
+      "share": 2
+     }
+    ]
+   },
+   {
+    "match": "Cottonwood|Populus",
+    "style": 1,
+    "colours": [
+     "#7fb35e",
+     "#8fbd66"
+    ],
+    "autumn": "#e3b746",
+    "spring": "#b6d975",
+    "height": 20,
+    "evergreen": false
+   },
+   {
+    "match": "Aspen|Birch|Betula",
+    "style": 4,
+    "colours": [
+     "#8fbe62",
+     "#9cc76a"
+    ],
+    "autumn": "#ecc24c",
+    "spring": "#bfe07c",
+    "height": 11,
+    "evergreen": false
+   },
+   {
+    "match": "Maple|Acer",
+    "style": 3,
+    "colours": [
+     "#7fb35e",
+     "#8cbc63"
+    ],
+    "autumn": "#d9653a",
+    "spring": "#b6d975",
+    "height": 9,
+    "evergreen": false
+   }
+  ],
+  "extra": [
+   [
+    100,
+    -58,
+    24,
+    "Conifer"
+   ],
+   [
+    106,
+    -66,
+    20,
+    "Conifer"
+   ],
+   [
+    97,
+    -71,
+    26,
+    "Conifer"
+   ],
+   [
+    105,
+    -80,
+    22,
+    "Conifer"
+   ],
+   [
+    95,
+    -90,
+    24,
+    "Conifer"
+   ],
+   [
+    106,
+    -95,
+    19,
+    "Conifer"
+   ],
+   [
+    90,
+    -101,
+    25,
+    "Conifer"
+   ],
+   [
+    101,
+    -105,
+    21,
+    "Conifer"
+   ],
+   [
+    84,
+    -108,
+    22,
+    "Conifer"
+   ],
+   [
+    -6,
+    -104,
+    22,
+    "Conifer"
+   ],
+   [
+    2,
+    -107,
+    18,
+    "Conifer"
+   ],
+   [
+    -14,
+    -108,
+    24,
+    "Conifer"
+   ],
+   [
+    34,
+    -108,
+    20,
+    "Conifer"
+   ],
+   [
+    -92,
+    -108,
+    23,
+    "Conifer"
+   ],
+   [
+    -102,
+    -104,
+    20,
+    "Conifer"
+   ],
+   [
+    -106,
+    -92,
+    24,
+    "Conifer"
+   ],
+   [
+    -104,
+    -62,
+    18,
+    "Conifer"
+   ],
+   [
+    -42,
+    -52,
+    10,
+    "Aspen"
+   ],
+   [
+    -8,
+    -50,
+    9,
+    "Aspen"
+   ],
+   [
+    40,
+    -36,
+    10,
+    "Maple"
+   ],
+   [
+    -4,
+    22,
+    9,
+    "Maple"
+   ],
+   [
+    -22,
+    40,
+    9,
+    "Maple"
+   ],
+   [
+    28,
+    -8,
+    9,
+    "Aspen"
+   ]
+  ]
+ },
+ "people": {
+  "clothes": [
+   "#c9453b",
+   "#2f5a73",
+   "#e9b93c",
+   "#3d6650",
+   "#2b2d33",
+   "#7aa3c5",
+   "#f2ecdf",
+   "#e27351",
+   "#5b4b8a"
+  ],
+  "pants": [
+   "#2b2d33",
+   "#3c4a5c",
+   "#5b5550",
+   "#2f3f55"
+  ],
+  "bikes": [
+   "#2b2d33",
+   "#c9453b",
+   "#e9b93c",
+   "#3a7b8a",
+   "#7aa33f"
+  ]
+ },
+ "vehicles": {
+  "kinds": [
+   "suv",
+   "suv",
+   "sedan",
+   "mpv",
+   "hatch"
+  ],
+  "colours": [
+   "#f2f2ee",
+   "#2e3139",
+   "#99a3ae",
+   "#5c6670",
+   "#8b2f2a",
+   "#2f4a6a"
+  ],
+  "plate": "#f4f4f0"
+ },
+ "seasonLabel": "Season",
+ "seasons": [
+  {
+   "id": "winter",
+   "label": "Winter",
+   "leaves": "bare",
+   "snow": true,
+   "coats": true,
+   "wx": "snow",
+   "crowd": 1.4,
+   "note": {
+    "text": "Whistler gets about 10.4 m of snow a year; January days average -1 °C.",
+    "source": "Tourism Whistler",
+    "url": "https://www.whistler.com/weather/history/"
+   }
+  },
+  {
+   "id": "spring",
+   "label": "Spring",
+   "leaves": "spring",
+   "wet": true,
+   "umbrellas": true,
+   "wx": "drizzle",
+   "crowd": 0.9,
+   "cafes": "closed",
+   "note": {
+    "text": "Blackcomb's ski season runs to May 16, while April days in the village average 11 °C.",
+    "source": "Tourism Whistler",
+    "url": "https://www.whistler.com/hours-of-operation/"
+   }
+  },
+  {
+   "id": "summer",
+   "label": "Summer",
+   "leaves": "summer",
+   "crowd": 1.3,
+   "haze": true,
+   "note": {
+    "text": "The Fitzsimmons Express carries bikes into the bike park from May 15 to October 12.",
+    "source": "Whistler Blackcomb",
+    "url": "https://www.whistlerblackcomb.com/explore-the-resort/activities-and-events/whistler-mountain-bike-park/explore-the-park/hours-of-operation.aspx"
+   }
+  },
+  {
+   "id": "autumn",
+   "label": "Autumn",
+   "leaves": "autumn",
+   "crowd": 0.7,
+   "wet": true,
+   "umbrellas": true,
+   "wx": "rain",
+   "cafes": "closed",
+   "note": {
+    "text": "In fall the green valley turns yellow, gold, orange and red; October days average 11 °C.",
+    "source": "Tourism Whistler",
+    "url": "https://www.whistler.com/blog/post/things-to-do-in-fall-whistler/"
+   }
+  }
+ ],
+ "occasionLabel": "Special scenes",
+ "occasions": [
+  {
+   "id": "fireice",
+   "label": "Fire & Ice",
+   "icon": "winter",
+   "leaves": "bare",
+   "snow": true,
+   "coats": true,
+   "crowd": 1.8,
+   "night": true,
+   "litShare": 0.75,
+   "decor": {
+    "fairy": [
+     "#fff3c4",
+     "#ffe7a8",
+     "#fbefc8"
+    ],
+    "litTrees": "Conifer|Woodland|^$"
+   },
+   "note": {
+    "text": "Sundays at 7:30 pm in winter, skiers and riders jump through a ring of fire in Skiers Plaza.",
+    "source": "Whistler Blackcomb",
+    "url": "https://www.whistlerblackcomb.com/explore-the-resort/activities-and-events/winter-activities/fire-and-ice.aspx"
+   }
+  },
+  {
+   "id": "apres",
+   "label": "Après at the Longhorn",
+   "icon": "winter",
+   "leaves": "bare",
+   "snow": true,
+   "coats": true,
+   "crowd": 1.6,
+   "night": 0.5,
+   "litShare": 0.65,
+   "decor": {
+    "fairy": [
+     "#fff3c4",
+     "#ffe7a8",
+     "#fbefc8"
+    ]
+   },
+   "dress": {
+    "colours": [
+     "#c9453b",
+     "#2f5a73",
+     "#e9b93c",
+     "#2b2d33",
+     "#f2ecdf"
+    ],
+    "share": 0.5
+   },
+   "note": {
+    "text": "The Longhorn's slopeside patio by the gondolas is famous for champagne, shot skis and afternoon DJs.",
+    "source": "Gibbons Whistler",
+    "url": "https://gibbonswhistler.com/venue/longhorn-saloon-grill/"
+   }
+  },
+  {
+   "id": "crankworx",
+   "label": "Crankworx",
+   "icon": "summer",
+   "leaves": "summer",
+   "crowd": 2.0,
+   "decor": {
+    "bunting": [
+     "#e3532f",
+     "#2b2d33",
+     "#f3efe4",
+     "#e9b93c"
+    ],
+    "flags": [
+     "#e3532f",
+     "#2b2d33"
+    ]
+   },
+   "dress": {
+    "colours": [
+     "#2b2d33",
+     "#e3532f",
+     "#f3efe4"
+    ],
+    "share": 0.35
+   },
+   "note": {
+    "text": "Crankworx, born in Whistler in 2004, finishes its races in a corral in Skiers Plaza.",
+    "source": "Whistler Blackcomb · Crankworx",
+    "url": "https://www.crankworx.com/whistler/spectator-info/"
+   }
+  }
+ ],
+ "months": [
+  "winter",
+  "winter",
+  "winter",
+  "spring",
+  "spring",
+  "summer",
+  "summer",
+  "summer",
+  "summer",
+  "autumn",
+  "autumn",
+  "winter"
+ ],
+ "cameras": {
+  "iso": {
+   "yaw": -35,
+   "pitch": 33,
+   "zoom": 0.95,
+   "x": 0,
+   "y": 0,
+   "z": 6
+  }
+ },
+ "views": [
+  {
+   "id": "plaza",
+   "label": "Skiers Plaza",
+   "camera": {
+    "yaw": -40,
+    "pitch": 28,
+    "zoom": 2.2,
+    "x": -10,
+    "y": -60,
+    "z": 5
+   }
+  },
+  {
+   "id": "longhorn",
+   "label": "Longhorn patio",
+   "camera": {
+    "yaw": -25,
+    "pitch": 22,
+    "zoom": 3.6,
+    "x": -15,
+    "y": -46,
+    "z": 4
+   }
+  },
+  {
+   "id": "gondola",
+   "label": "Village Gondola",
+   "camera": {
+    "yaw": 55,
+    "pitch": 26,
+    "zoom": 3.0,
+    "x": -55,
+    "y": -85,
+    "z": 6
+   }
+  },
+  {
+   "id": "panpacific",
+   "label": "Pan Pacific",
+   "camera": {
+    "yaw": -60,
+    "pitch": 26,
+    "zoom": 2.6,
+    "x": 75,
+    "y": -25,
+    "z": 10
+   }
+  }
+ ],
+ "legend": [
+  {
+   "name": "Village lodges",
+   "source": "OpenStreetMap",
+   "count": "21",
+   "icon": "buildings",
+   "camera": {
+    "yaw": -35,
+    "pitch": 30,
+    "zoom": 1.8,
+    "x": 0,
+    "y": 30,
+    "z": 6
+   }
+  },
+  {
+   "name": "Whistler Village Gondola",
+   "source": "Photographs",
+   "count": "",
+   "icon": "landmark",
+   "camera": {
+    "yaw": 55,
+    "pitch": 26,
+    "zoom": 3.0,
+    "x": -55,
+    "y": -85,
+    "z": 6
+   }
+  },
+  {
+   "name": "Carleton Lodge and the Longhorn",
+   "source": "Photographs",
+   "count": "",
+   "icon": "landmark",
+   "camera": {
+    "yaw": -25,
+    "pitch": 22,
+    "zoom": 3.6,
+    "x": -15,
+    "y": -46,
+    "z": 4
+   }
+  },
+  {
+   "name": "Coast forest conifers",
+   "source": "Illustrative",
+   "count": "",
+   "icon": "trees",
+   "camera": {
+    "yaw": -35,
+    "pitch": 30,
+    "zoom": 2.0,
+    "x": 0,
+    "y": -90,
+    "z": 4
+   }
+  }
+ ],
+ "notes": [
+  {
+   "title": "Skiers Plaza",
+   "text": "The square at the foot of Whistler Mountain where the Village Stroll meets the snow: the Village Gondola, the Fitzsimmons Express chair and the ticket kiosk stand on it, with the patios of Carleton Lodge along its north side.",
+   "links": [
+    {
+     "label": "Crankworx spectator info",
+     "url": "https://www.crankworx.com/whistler/spectator-info/"
+    }
+   ]
+  },
+  {
+   "title": "The Longhorn Saloon",
+   "text": "The Longhorn fills the ground floor of Carleton Lodge, steps from the gondolas; its slopeside patio is Whistler's best-known après-ski spot, with DJs in the afternoons. Its tables, umbrellas, DJ booth and crowd here are illustrative.",
+   "links": [
+    {
+     "label": "Gibbons Whistler",
+     "url": "https://gibbonswhistler.com/venue/longhorn-saloon-grill/"
+    },
+    {
+     "label": "USA Today 10Best",
+     "url": "https://10best.usatoday.com/awards/longhorn-saloon-whistler-british-columbia/"
+    }
+   ]
+  },
+  {
+   "title": "Landmarks built by hand",
+   "text": "Carleton Lodge (ochre walls, grey-blue bays, five gables, timber pergolas), the Village Gondola base (grey sided ground floor, glazed Garibaldi Lift Co. floor, lift-status tower), the Excalibur Gondola station and the Pan Pacific Mountainside (cream walls, pale grey roofs, glazed gables) are drawn from photographs over their mapped footprints. The two gondola ropes follow their mapped lines; storey counts and roof pitches are read from photos, not drawings.",
+   "links": [
+    {
+     "label": "Lift Blog: Village Gondola",
+     "url": "https://liftblog.com/whistler-village-gondola-stage-i-whistler-blackcomb-bc/"
+    },
+    {
+     "label": "Carleton Lodge",
+     "url": "https://www.carletonlodge.com/"
+    }
+   ]
+  },
+  {
+   "title": "Fire & Ice and Crankworx",
+   "text": "Fire & Ice runs on Sunday evenings from January to March in Skiers Plaza; Crankworx brings ten days of mountain-bike racing in late July. The kicker, the burning ring, the finish arch and the fences are placed illustratively.",
+   "links": [
+    {
+     "label": "Whistler Blackcomb: Fire & Ice",
+     "url": "https://www.whistlerblackcomb.com/explore-the-resort/activities-and-events/winter-activities/fire-and-ice.aspx"
+    },
+    {
+     "label": "Whistler Blackcomb blog: Crankworx 2026",
+     "url": "https://blog.whistlerblackcomb.com/2026/07/crankworx-returns-to-whistler-what-to-know-before-you-go/"
+    }
+   ]
+  },
+  {
+   "title": "The village plan",
+   "text": "Whistler Village was laid out from 1978 around the pedestrian Village Stroll, which landscape architect Eldon Beck drew without right angles, meandering like a stream; service lanes and parking are tucked out of sight.",
+   "links": [
+    {
+     "label": "Tourism Whistler",
+     "url": "https://www.whistler.com/blog/post/2018/10/05/the-design-mind-behind-whistler-village/"
+    },
+    {
+     "label": "Village Design Guidelines",
+     "url": "https://www.whistler.ca/wp-content/uploads/2023/02/Schedule-T-Whistler-Village-Design-Guidelines.pdf"
+    }
+   ]
+  },
+  {
+   "title": "What is drawn from the map and what is illustrative",
+   "text": "Footprints, streets, plazas and shop names come from OpenStreetMap. No building in the plot has a mapped height: storeys are counted from photographs for the landmarks and given by type for the rest. Wall and roof colours, the trees and all traffic, people and patio furniture are illustrative. The summer grass of the ski run below the plaza is not on the map: it is drawn from photographs.",
+   "links": [
+    {
+     "label": "OpenStreetMap",
+     "url": "https://www.openstreetmap.org/copyright"
+    }
+   ]
+  }
+ ],
+ "credits": []
+}

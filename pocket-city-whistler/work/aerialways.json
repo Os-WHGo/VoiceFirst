@@ -1,0 +1,166 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.4 2390de5a",
+  "osm3s": {
+    "timestamp_osm_base": "2026-11-30T01:17:33Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "way",
+  "id": 47941929,
+  "bounds": {
+    "minlat": 50.0973172,
+    "minlon": -122.9533218,
+    "maxlat": 50.1128468,
+    "maxlon": -122.9532610
+  },
+  "geometry": [
+    { "lat": 50.1128468, "lon": -122.9533203 },
+    { "lat": 50.1121526, "lon": -122.9533218 },
+    { "lat": 50.1114809, "lon": -122.9533174 },
+    { "lat": 50.1104790, "lon": -122.9533134 },
+    { "lat": 50.1097673, "lon": -122.9533106 },
+    { "lat": 50.1085853, "lon": -122.9533059 },
+    { "lat": 50.1081002, "lon": -122.9533039 },
+    { "lat": 50.1078135, "lon": -122.9533003 },
+    { "lat": 50.1072021, "lon": -122.9532926 },
+    { "lat": 50.1065332, "lon": -122.9532977 },
+    { "lat": 50.1062151, "lon": -122.9532964 },
+    { "lat": 50.1053377, "lon": -122.9532929 },
+    { "lat": 50.1042536, "lon": -122.9532886 },
+    { "lat": 50.1030202, "lon": -122.9532837 },
+    { "lat": 50.1016577, "lon": -122.9532783 },
+    { "lat": 50.1005932, "lon": -122.9532740 },
+    { "lat": 50.0995770, "lon": -122.9532700 },
+    { "lat": 50.0985629, "lon": -122.9532660 },
+    { "lat": 50.0976815, "lon": -122.9532625 },
+    { "lat": 50.0973172, "lon": -122.9532610 }
+  ],
+  "tags": {
+    "aerialway": "chair_lift",
+    "aerialway:bicycle": "summer",
+    "aerialway:bubble": "no",
+    "aerialway:capacity": "1850",
+    "aerialway:duration": "6",
+    "aerialway:heating": "no",
+    "aerialway:occupancy": "8",
+    "name": "Fitzsimmons Express",
+    "name:en": "Fitzsimmons Express",
+    "name:lil": "Tsíqten",
+    "name:squ": "Sḵwexwnách",
+    "oneway": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 50677443,
+  "bounds": {
+    "minlat": 50.1132799,
+    "minlon": -122.9533493,
+    "maxlat": 50.1134103,
+    "maxlon": -122.9530233
+  },
+  "geometry": [
+    { "lat": 50.1134103, "lon": -122.9533053 },
+    { "lat": 50.1134074, "lon": -122.9532813 },
+    { "lat": 50.1133456, "lon": -122.9530233 },
+    { "lat": 50.1132799, "lon": -122.9530623 },
+    { "lat": 50.1133456, "lon": -122.9533253 },
+    { "lat": 50.1133548, "lon": -122.9533413 },
+    { "lat": 50.1133688, "lon": -122.9533493 },
+    { "lat": 50.1133848, "lon": -122.9533483 },
+    { "lat": 50.1133983, "lon": -122.9533363 },
+    { "lat": 50.1134074, "lon": -122.9533223 },
+    { "lat": 50.1134103, "lon": -122.9533053 }
+  ],
+  "tags": {
+    "aerialway": "station",
+    "building": "yes",
+    "layer": "1",
+    "public_transport": "station",
+    "source": "Bing"
+  }
+},
+{
+  "type": "way",
+  "id": 1525850290,
+  "bounds": {
+    "minlat": 50.1110868,
+    "minlon": -122.9532435,
+    "maxlat": 50.1133565,
+    "maxlon": -122.9437500
+  },
+  "geometry": [
+    { "lat": 50.1133565, "lon": -122.9532435 },
+    { "lat": 50.1132865, "lon": -122.9529506 },
+    { "lat": 50.1132094, "lon": -122.9526282 },
+    { "lat": 50.1131872, "lon": -122.9525356 },
+    { "lat": 50.1128078, "lon": -122.9509486 },
+    { "lat": 50.1124095, "lon": -122.9492826 },
+    { "lat": 50.1120963, "lon": -122.9479722 },
+    { "lat": 50.1117664, "lon": -122.9465924 },
+    { "lat": 50.1114804, "lon": -122.9453962 },
+    { "lat": 50.1112498, "lon": -122.9444320 },
+    { "lat": 50.1110868, "lon": -122.9437500 }
+  ],
+  "tags": {
+    "aerialway": "gondola",
+    "aerialway:bubble": "no",
+    "aerialway:capacity": "2600",
+    "aerialway:duration": "7",
+    "aerialway:heating": "no",
+    "aerialway:occupancy": "8",
+    "layer": "2",
+    "name": "Excalibur Gondola Lower",
+    "oneway": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 1525851044,
+  "bounds": {
+    "minlat": 50.0996145,
+    "minlon": -122.9545300,
+    "maxlat": 50.1127535,
+    "maxlon": -122.9514355
+  },
+  "geometry": [
+    { "lat": 50.1127535, "lon": -122.9545300 },
+    { "lat": 50.1124264, "lon": -122.9544529 },
+    { "lat": 50.1121856, "lon": -122.9543962 },
+    { "lat": 50.1118322, "lon": -122.9543130 },
+    { "lat": 50.1112649, "lon": -122.9541794 },
+    { "lat": 50.1104884, "lon": -122.9539965 },
+    { "lat": 50.1103021, "lon": -122.9539526 },
+    { "lat": 50.1095133, "lon": -122.9537668 },
+    { "lat": 50.1085552, "lon": -122.9535411 },
+    { "lat": 50.1084057, "lon": -122.9535059 },
+    { "lat": 50.1083092, "lon": -122.9534832 },
+    { "lat": 50.1081663, "lon": -122.9534495 },
+    { "lat": 50.1064657, "lon": -122.9530490 },
+    { "lat": 50.1058380, "lon": -122.9529012 },
+    { "lat": 50.1052492, "lon": -122.9527625 },
+    { "lat": 50.1041313, "lon": -122.9524992 },
+    { "lat": 50.1026326, "lon": -122.9521463 },
+    { "lat": 50.1013142, "lon": -122.9518358 },
+    { "lat": 50.1002132, "lon": -122.9515765 },
+    { "lat": 50.0996145, "lon": -122.9514355 }
+  ],
+  "tags": {
+    "aerialway": "gondola",
+    "aerialway:bicycle": "summer",
+    "aerialway:bubble": "no",
+    "aerialway:capacity": "2800",
+    "aerialway:duration": "18",
+    "aerialway:heating": "no",
+    "aerialway:occupancy": "8",
+    "name": "Whistler Village Gondola Lower",
+    "oneway": "no",
+    "source": "gps"
+  }
+}
+
+  ]
+}
