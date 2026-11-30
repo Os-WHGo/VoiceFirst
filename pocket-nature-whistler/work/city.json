@@ -2,7 +2,7 @@
  "name": "Whistler",
  "title": "Whistler Village, British Columbia",
  "region": "British Columbia",
- "place": "The foot of Whistler Mountain: Village Gondola, Skiers Plaza and Excalibur",
+ "place": "Whistler Village, from Village Square to the foot of Whistler Mountain",
  "timezone": "America/Vancouver",
  "life": "life.py",
  "seasonLabel": "Season",
@@ -14,7 +14,11 @@
   "light": "#fff3d9",
   "shadow": "#3f4f66",
   "road": "#b4aea8",
-  "path": "#e2d6bd"
+  "path": "#e2d6bd",
+  "water": "#8db6b0",
+  "shallow": "#bcd3c6",
+  "deep": "#5e8f8c",
+  "waterInk": "#4e7f7c"
  },
  "terrain": {
   "slab": 0.05,
@@ -167,11 +171,11 @@
  "cameras": {
   "iso": {
    "x": 0,
-   "y": 10,
-   "z": 20,
+   "y": 0,
+   "z": 18,
    "yaw": -110,
    "pitch": 30,
-   "zoom": 0.42
+   "zoom": 0.36
   },
   "bird": {
    "x": 0,
@@ -179,7 +183,7 @@
    "z": 15,
    "yaw": -90,
    "pitch": 64,
-   "zoom": 0.38
+   "zoom": 0.33
   }
  },
  "views": [
@@ -187,8 +191,8 @@
    "id": "plaza",
    "label": "Skiers Plaza",
    "camera": {
-    "x": 0,
-    "y": 80,
+    "x": 30,
+    "y": -50,
     "z": 6,
     "yaw": -100,
     "pitch": 26,
@@ -196,11 +200,23 @@
    }
   },
   {
+   "id": "village",
+   "label": "Village Square",
+   "camera": {
+    "x": -100,
+    "y": 120,
+    "z": 8,
+    "yaw": -110,
+    "pitch": 28,
+    "zoom": 1.3
+   }
+  },
+  {
    "id": "longhorn",
    "label": "Longhorn patio",
    "camera": {
-    "x": -20,
-    "y": 85,
+    "x": 10,
+    "y": -45,
     "z": 3,
     "yaw": -95,
     "pitch": 22,
@@ -211,8 +227,8 @@
    "id": "gondola",
    "label": "Village Gondola",
    "camera": {
-    "x": -25,
-    "y": 35,
+    "x": 5,
+    "y": -95,
     "z": 6,
     "yaw": -110,
     "pitch": 26,
@@ -223,8 +239,8 @@
    "id": "westin",
    "label": "The Westin",
    "camera": {
-    "x": -110,
-    "y": -40,
+    "x": -80,
+    "y": -170,
     "z": 12,
     "yaw": -60,
     "pitch": 28,
@@ -235,8 +251,8 @@
    "id": "excalibur",
    "label": "Excalibur & bus loop",
    "camera": {
-    "x": 90,
-    "y": 100,
+    "x": 120,
+    "y": -30,
     "z": 6,
     "yaw": -150,
     "pitch": 28,
@@ -251,8 +267,8 @@
    "count": "",
    "icon": "landmark",
    "camera": {
-    "x": -25,
-    "y": 35,
+    "x": 5,
+    "y": -95,
     "z": 6,
     "yaw": -110,
     "pitch": 26,
@@ -265,8 +281,8 @@
    "count": "",
    "icon": "landmark",
    "camera": {
-    "x": -20,
-    "y": 85,
+    "x": 10,
+    "y": -45,
     "z": 3,
     "yaw": -95,
     "pitch": 22,
@@ -276,11 +292,11 @@
   {
    "name": "Village lodges",
    "source": "OpenStreetMap · Street View",
-   "count": "50",
+   "count": "74",
    "icon": "buildings",
    "camera": {
-    "x": -60,
-    "y": 120,
+    "x": -30,
+    "y": -10,
     "z": 10,
     "yaw": -120,
     "pitch": 30,
@@ -293,8 +309,8 @@
    "count": "3",
    "icon": "trees",
    "camera": {
-    "x": 20,
-    "y": -20,
+    "x": 50,
+    "y": -150,
     "z": 15,
     "yaw": -110,
     "pitch": 30,
@@ -305,7 +321,7 @@
  "notes": [
   {
    "title": "The foot of the mountain",
-   "text": "The ground is real terrain: the village sits at about 673 m and the ski-out climbs about 70 m inside the plot toward Whistler Mountain. Skiers come down the run into the snow in front of the Village Gondola, the Fitzsimmons Express and Carleton Lodge.",
+   "text": "The ground is real terrain: the village sits at about 671 m and the ski-out climbs toward Whistler Mountain at the south edge. Skiers come down the run into the snow in front of the Village Gondola, the Fitzsimmons Express and Carleton Lodge; Fitzsimmons Creek runs along the east side past the day lots.",
    "links": [
     {
      "label": "Crankworx spectator info",

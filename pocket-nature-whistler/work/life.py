@@ -12,7 +12,7 @@ from shapely.ops import split, triangulate, unary_union
 from settlement import Model
 
 # ---------------------------------------------------------------- styles
-GENERIC = dict(walls=['#e2d2b2', '#d9c39c', '#cdb592', '#e6d9bd', '#d2b98a'], roof=['#59606a', '#535e58', '#646a70'],
+GENERIC = dict(walls=['#e2d2b2', '#d9c39c', '#c9a77a', '#e6d9bd', '#d2b98a', '#b9b49c', '#d6b07a', '#cdbda3'], roof=['#59606a', '#535e58', '#646a70', '#4f5d57'],
                stone='#8c877f', stone_h=1.2, floors=(4, 5), fl=2.95, slope=.72, trim='#f1e6cf', glass='#56697a',
                rail='#4a4440', balcony=.5, dormer=9.5, chimney=.6)
 STYLE = {
@@ -249,6 +249,20 @@ def shelter(m, poly):
     a, b = max(zip(ring, ring[1:]+ring[:1]), key=lambda e: math.dist(*e))
     m.face('#8a6a4c', [(*a, base+.2), (*b, base+.2), (*b, base+2.3), (*a, base+2.3)])
 
+def canopy(m, poly):
+    """open roofs on posts (the Gateway Loop's glulam roof, bus and walkway canopies)"""
+    base = min(m.ground(x, y) for x, y in poly.exterior.coords); top = base + 5.2
+    m.transform(0, 0, 0, 0)
+    ring = list(poly.exterior.coords)[:-1]
+    for k, (x, y) in enumerate(ring):
+        if k % 2 == 0: m.block(x-.2, y-.2, base, .4, .4, top-base, '#8a6a4c')
+    rect = list(poly.minimum_rotated_rectangle.exterior.coords)
+    dx, dy = max(((b[0]-a[0], b[1]-a[1]) for a, b in zip(rect, rect[1:])), key=lambda e: math.hypot(*e))
+    L = math.hypot(dx, dy); dx, dy = dx/L, dy/L; c = poly.centroid
+    h = lambda x, y: top + max(0, poly.area/L*.5-abs(-(x-c.x)*dy+(y-c.y)*dx))*.25
+    ridge = LineString([(c.x-2*L*dx, c.y-2*L*dy), (c.x+2*L*dx, c.y+2*L*dy)])
+    for part in split(poly.buffer(.5, join_style=2), ridge).geoms: surfaces(m, part, h, '#5d4a3c', True)
+
 # ---------------------------------------------------------------- lifts
 def lift(m, line, kind, every, gap, top, colour, band, tower_every=55):
     (x0, y0), (x1, y1) = line[0], line[-1]
@@ -324,6 +338,8 @@ def populate(scene, osm_path):
             elif bid == 'w50677443': excalibur(m, part)
             elif bid == 'w147438106': kiosk(m, part, '#8aa0ad', '#4e555b')
             elif bid.startswith('w3911113'): shelter(m, part)
+            elif el['tags'].get('building') == 'parking': continue
+            elif el['tags'].get('building') in ('roof', 'carport'): canopy(m, part)
             elif bid == 'w50677435': kiosk(m, part, '#8f989d', '#4e555b')
             elif part.area < 60: kiosk(m, part, '#8a6f55', '#5d6168')
             else: lodge(m, part, {**GENERIC, **STYLE.get(bid, {})}, rng)
@@ -339,7 +355,7 @@ def populate(scene, osm_path):
     # skiers and riders at the foot of the runs and waiting at the lifts; walkers in the plazas
     rng = random.Random(7)
     clear = fp.buffer(2.5)
-    spots = [(-10, 58, 14, 26), (30, 65, 12, 26), (55, 55, 5, 10), (5, 120, 16, 18), (-25, 145, 10, 10), (95, 120, 8, 6), (130, 85, 6, 6), (10, -20, 25, 14), (40, -80, 30, 10)]
+    spots = [(20, -72, 14, 26), (60, -65, 12, 26), (85, -75, 5, 10), (35, -10, 16, 18), (5, 15, 10, 10), (125, -10, 8, 6), (160, -45, 6, 6), (40, -150, 25, 14), (70, -210, 30, 10), (-107, 131, 18, 22), (-20, -9, 14, 16), (-60, 60, 14, 12), (-20, 140, 14, 12)]
     for cx, cy, r, n in spots:
         k = 0
         while k < n:
