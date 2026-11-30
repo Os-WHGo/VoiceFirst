@@ -17,10 +17,19 @@ GENERIC = dict(walls=['#e2d2b2', '#d9c39c', '#c9a77a', '#e6d9bd', '#d2b98a', '#b
                rail='#4a4440', balcony=.5, dormer=9.5, chimney=.6)
 STYLE = {
     # The Westin Resort & Spa: golden stucco, red-brown balcony bands, dark stone piers, timber cross rails, tall
-    'w176991859': dict(walls=['#d4a55a'], roof=['#4f5d57'], stone='#66625d', stone_h=4.2, floors=(8, 8), trim='#8b4a36',
-                       rail='#8b4a36', balcony=.9, dormer=8),
-    'w176991860': dict(walls=['#d8ad62'], roof=['#4f5d57'], stone='#66625d', stone_h=4.2, floors=(6, 6), trim='#8b4a36',
-                       rail='#8b4a36', balcony=.9, dormer=8),
+    'w176991859': dict(walls=['#dcc29a'], roof=['#4f555b'], stone='#8a7f70', stone_h=4.6, floors=(8, 8), trim='#a24e36',
+                       rail='#a24e36', balcony=.9, dormer=9, gable_glass=True),
+    'w176991860': dict(walls=['#d8bd94'], roof=['#4f555b'], stone='#8a7f70', stone_h=4.6, floors=(7, 7), trim='#a24e36',
+                       rail='#a24e36', balcony=.9, dormer=9, gable_glass=True),
+    # Sundial Boutique Hotel: ochre upper floors, red-brown lower floors, grey metal roof with rows of dormers (sundial.jpg)
+    'w147438099': dict(walls=['#d7a65a'], roof=['#6c7278'], stone='#9a4b3b', stone_h=6.2, floors=(7, 7), trim='#f1e2c0',
+                       rail='#5a4a40', balcony=.4, dormer=4.2),
+    # The Listel: taupe stucco, grey standing-seam roofs, red eaves trim (listel.jpg)
+    'w50677439': dict(walls=['#c9b79c'], roof=['#5c6268'], stone='#7d6a58', stone_h=3.4, floors=(4, 4), trim='#9a4a36',
+                      balcony=.2, dormer=7),
+    # Pan Pacific Village Centre: beige siding, stone piers, red timber balconies and brackets (pan-pacific.jpg)
+    'w682492536': dict(walls=['#cfc2a2'], roof=['#5d6268'], stone='#8c8378', stone_h=4.0, floors=(7, 7), trim='#a03c2e',
+                       rail='#a03c2e', balcony=.8, dormer=8, chimney=1),
     'w295034159': dict(walls=['#d4a55a'], roof=['#4f5d57'], stone='#66625d', stone_h=3.6, floors=(2, 2), trim='#8b4a36'),
     'w295034160': dict(walls=['#d4a55a'], roof=['#4f5d57'], stone='#66625d', stone_h=3.6, floors=(2, 2), trim='#8b4a36'),
     # Pan Pacific Mountainside: taupe stucco, round stone corner, pale grey roofs, tall glazed gables
@@ -30,7 +39,6 @@ STYLE = {
     'w50677441': dict(walls=['#d9aa55'], roof=['#4e5359'], stone='#6d5644', stone_h=4.2, floors=(6, 6), trim='#ead2a0',
                       glass='#56707e', bays='#7f97a8', balcony=1, dormer=11, chimney=1),
     # Sundial Boutique Hotel and neighbours: cream stucco lodges
-    'w147438099': dict(walls=['#e3d3b1'], roof=['#5d6168'], floors=(5, 5)),
     'w147775790': dict(walls=['#d9c3a0'], roof=['#5a6a5e'], floors=(6, 6), stone_h=3.2),
     'w147775793': dict(walls=['#d9c3a0'], roof=['#5a6a5e'], floors=(5, 5), stone_h=3.2),
     'w295035618': dict(walls=['#e6d6b6'], roof=['#5d6168'], floors=(5, 5)),
@@ -235,8 +243,9 @@ def excalibur(m, poly):
     extrude(m, poly, base+3.2, base+7.6, '#eef0ee', '#d9dcdc', True)
     for a, b in edges(poly):
         L = math.dist(a, b)
-        panel(m, a, b, 0, L, base+3.95, base+4.25, '#c8423a', .05)
-        panel(m, a, b, 0, L, base+5.7, base+7.4, '#39424b', .05)
+        panel(m, a, b, 0, L, base+5.5, base+7.6, '#8c3a34', .05)
+        for k in range(max(1, int(L//1.6))):
+            t = (k+.5)*L/max(1, int(L//1.6)); panel(m, a, b, t-.55, t+.55, base+5.75, base+7.35, '#2f343a', .08)
 
 def kiosk(m, poly, wall, roof):
     base = min(m.ground(x, y) for x, y in poly.exterior.coords); c = poly.centroid
@@ -407,6 +416,23 @@ def populate(scene, osm_path):
         surfaces(m, q.buffer(.5, join_style=2), lambda x, y: z, '#e3ddd0')
         surfaces(m, q, lambda x, y: z+.04, '#5cc2cf')
         for a, b in edges(q): m.face('#8fd6dc', [(*a, z+.04), (*b, z+.04), (*b, z+.06), (*a, z+.06)])
+        # a round hot tub at the end of each pool (reference photos: Westin, Pan Pacific)
+        r = list(q.minimum_rotated_rectangle.exterior.coords)
+        ex = max(zip(r, r[1:]), key=lambda e: math.dist(*e)); ux, uy = (ex[1][0]-ex[0][0]), (ex[1][1]-ex[0][1]); L = math.hypot(ux, uy); ux, uy = ux/L, uy/L
+        c = q.centroid; hx, hy = c.x+ux*(L/2+1.7), c.y+uy*(L/2+1.7)
+        ring = [(hx+1.2*math.cos(k*math.pi/6), hy+1.2*math.sin(k*math.pi/6)) for k in range(12)]
+        for a, b in zip(ring, ring[1:]+ring[:1]): m.face('#d8d0c0', [(*a, z), (*b, z), (*b, z+.45), (*a, z+.45)])
+        surfaces(m, Polygon(ring).buffer(-.2), lambda x, y: z+.42, '#7fd3d8')
+    # Earls Kitchen + Bar's patio: blue umbrellas outside the Village Centre (earls-verano.jpg); illustrative layout
+    earls = proj({'geometry': [{'lat': 50.1156, 'lon': -122.95437}]})[0]
+    placed = 0; EARLS_SPOTS = []
+    for rr in (6, 8.5, 11):
+        for k in range(16):
+            x, y = earls[0]+rr*math.cos(k*math.pi/8), earls[1]+rr*math.sin(k*math.pi/8)
+            if placed < 7 and not fp.buffer(1.6).contains(Point(x, y)) and bounds.contains(Point(x, y)) and all(math.dist((x, y), q) > 3.2 for q in EARLS_SPOTS):
+                EARLS_SPOTS.append((x, y))
+                umbrella(m, x, y, m.ground(x, y), '#2a5fb8', 1.25, 2.5); placed += 1
+                m.guest(x+.9, y, m.ground(x+.9, y), 'sit', math.pi); m.guest(x-.9, y, m.ground(x-.9, y), 'sit', 0)
     event_structures(m)
     scene['lines']['path'] = [ln for ln in scene['lines'].get('path', [])
                               if SKI_OUT.intersection(LineString(ln)).length < .5*LineString(ln).length]

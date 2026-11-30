@@ -213,14 +213,14 @@
   },
   {
    "id": "village",
-   "label": "Village Square",
+   "label": "Village Centre & Earls",
    "camera": {
-    "x": -100,
-    "y": 120,
+    "x": 20,
+    "y": 200,
     "z": 8,
     "yaw": -110,
     "pitch": 28,
-    "zoom": 1.3
+    "zoom": 1.5
    }
   },
   {
@@ -269,6 +269,18 @@
     "yaw": -150,
     "pitch": 28,
     "zoom": 1.2
+   }
+  },
+  {
+   "id": "listel",
+   "label": "Listel & Sundial",
+   "camera": {
+    "x": -70,
+    "y": 20,
+    "z": 8,
+    "yaw": -130,
+    "pitch": 30,
+    "zoom": 1.1
    }
   }
  ],
@@ -402,6 +414,20 @@
     {
      "label": "Crankworx spectator info",
      "url": "https://www.crankworx.com/whistler/spectator-info/"
+    }
+   ]
+  },
+  {
+   "title": "Reference photos",
+   "text": "Colours and forms of the Westin (beige stucco, rust-red trim, glazed gables), the Sundial (ochre above red-brown floors, rows of dormers), the Listel (taupe stucco, grey standing-seam roofs), the Pan Pacific Village Centre (beige siding, stone piers, red timber balconies), the Excalibur terminal (white drum under a maroon window band), the pools with their hot tubs and Earls' blue patio umbrellas follow a reference set gathered for this map. Positions of tubs and umbrellas are illustrative.",
+   "links": [
+    {
+     "label": "Earls Whistler",
+     "url": "https://earls.ca/"
+    },
+    {
+     "label": "Pan Pacific Whistler",
+     "url": "https://www.panpacific.com/"
     }
    ]
   }

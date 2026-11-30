@@ -42,3 +42,10 @@ Map: OpenStreetMap contributors (ODbL), Overpass, base 2026-06-01. Plot 220 m, t
 - Lift Blog, Excalibur Gondola Stage 1 https://liftblog.com/excalibur-gondola-whistler-blackcomb-bc/ — 2022 photos: open terminal with cabins underneath; a black stage with a big screen, white tents and fences set up on the ski-out beside the lifts.
 - Alamy stock photos (winter and summer, captions only used to identify the place): snow-covered ski-out with the Excalibur terminal; bike-park queue at the Excalibur Gondola in summer.
 - Engine patch: `CITY.eventOnly` (add-on faces in listed colours drawn only in one season) added to nature.js next to `snowRoofs`.
+
+## Reference set from the user (Google Drive zip "pocket-city-whistler-referencias.zip", 29 Nov 2026)
+Private reference photos, used only to read colours and forms (not copied into the page): Westin (beige stucco, rust trim,
+glazed gables, stone base), Sundial (ochre above red-brown floors, grey roof with rows of dormers), Listel (taupe stucco,
+grey standing-seam roofs, copper awning), Pan Pacific Village Centre (beige siding, stone piers, red timber balconies),
+GLC (rentals below, glazed bar above, lift-status tower), Excalibur (white drum, maroon window band), Earls (blue patio
+umbrellas), pools of the Westin and Pan Pacific with hot tubs. Delta Hotels and COWS lie north of the plot (Main St).
