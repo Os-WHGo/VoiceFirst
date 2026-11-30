@@ -333,6 +333,43 @@ def canopy(m, poly, roof='#5d4a3c', post='#8a6a4c'):
     ridge = LineString([(c.x-2*L*dx, c.y-2*L*dy), (c.x+2*L*dx, c.y+2*L*dy)])
     for part in split(poly.buffer(.5, join_style=2), ridge).geoms: surfaces(m, part, h, roof, True)
 
+def turret(m, poly, gateway):
+    """The Village Gate House's octagonal corner turret with a conical metal roof (village-gate-house.jpg), set on the
+    corner nearest the Gateway Loop; its height is read from the photo, not measured."""
+    base = min(m.ground(x, y) for x, y in poly.exterior.coords)
+    cx, cy = min(poly.exterior.coords, key=lambda p: math.dist(p, gateway))
+    c = poly.centroid; d = math.dist((cx, cy), (c.x, c.y)) or 1
+    cx, cy = cx + (c.x-cx)/d*1.6, cy + (c.y-cy)/d*1.6
+    r, top = 3.3, base + 3.8 + 3*2.95 + 2.2
+    ring = [(cx+r*math.cos(k*math.pi/4+math.pi/8), cy+r*math.sin(k*math.pi/4+math.pi/8)) for k in range(8)]
+    for a, b in zip(ring, ring[1:]+ring[:1]):
+        m.face('#8a8175', [(*a, base-.3), (*b, base-.3), (*b, base+3.8), (*a, base+3.8)])
+        m.face('#8796a3', [(*a, base+3.8), (*b, base+3.8), (*b, top), (*a, top)])
+        mx, my = (a[0]+b[0])/2, (a[1]+b[1])/2; ox, oy = (mx-cx)/r*.06, (my-cy)/r*.06
+        for z in (base+4.6, base+7.6, base+10.5):
+            if z+1.5 < top: m.face('#4d5f6c', [(a[0]*.7+b[0]*.3+ox, a[1]*.7+b[1]*.3+oy, z), (a[0]*.3+b[0]*.7+ox, a[1]*.3+b[1]*.7+oy, z),
+                                               (a[0]*.3+b[0]*.7+ox, a[1]*.3+b[1]*.7+oy, z+1.5), (a[0]*.7+b[0]*.3+ox, a[1]*.7+b[1]*.3+oy, z+1.5)])
+        m.face('#6a7076', [(*a, top), (*b, top), (cx, cy, top+6.5)], True)
+    m.transform(0, 0, 0, 0); m.block(cx-.06, cy-.06, top+6.4, .12, .12, 1.2, '#3a3f44')
+
+# The Boneyard: dirt jumps and banked turns on the ski-out below the Fitzsimmons Express (explanada-verano.jpg,
+# crankworx-whip-off.jpg). Their number, sizes and layout are illustrative; in winter they lie under snow.
+DIRT, DIRT_TOP = '#a88d66', '#bea47a'
+BONEYARD = [(58, -100, 1.25, 9, 4.5, 1.8), (66, -118, 1.05, 8, 4, 1.5), (54, -132, 1.4, 9, 4.5, 2.0), (70, -146, 1.1, 7, 3.6, 1.4),
+            (60, -160, 1.3, 9, 4.2, 1.9), (74, -104, .4, 6, 3, 1.1), (50, -112, 2.1, 6, 3, 1.1), (76, -132, 2.3, 7, 3, 1.2)]
+def boneyard(m):
+    for x, y, a, L, W, H in BONEYARD:
+        g = m.ground(x, y); m.transform(x, y, g, a)
+        t = L/2 - 2.2                       # flat top from -t to t, ramps at both ends
+        foot = [(-L/2, -W/2), (L/2, -W/2), (L/2, W/2), (-L/2, W/2)]
+        top = [(-t, -W/2+.6, H), (t, -W/2+.6, H), (t, W/2-.6, H), (-t, W/2-.6, H)]
+        m.face(DIRT_TOP, top, True)
+        m.face(DIRT, [(-L/2, -W/2, -.2), (-t, -W/2+.6, H), (-t, W/2-.6, H), (-L/2, W/2, -.2)], True)          # take-off
+        m.face(DIRT, [(L/2, W/2, -.2), (t, W/2-.6, H), (t, -W/2+.6, H), (L/2, -W/2, -.2)], True)              # landing
+        m.face(DIRT, [(-L/2, -W/2, -.2), (L/2, -W/2, -.2), (t, -W/2+.6, H), (-t, -W/2+.6, H)])
+        m.face(DIRT, [(L/2, W/2, -.2), (-L/2, W/2, -.2), (-t, W/2-.6, H), (t, W/2-.6, H)])
+    m.transform(0, 0, 0, 0)
+
 # ---------------------------------------------------------------- lifts
 def lift(m, line, kind, every, gap, top, colour, band, tower_every=55):
     (x0, y0), (x1, y1) = line[0], line[-1]
@@ -461,6 +498,10 @@ def populate(scene, osm_path):
             elif bid == 'w147438106': kiosk(m, part, '#9aa3a8', '#3d6c9e')          # ticket kiosk: grey walls, blue roof
             elif bid in ('w147775795', 'w147775797'): lift_shed(m, part)
             elif bid == 'w435714351': canopy(m, part, '#c9a26a', '#a07a4c')       # Gateway Loop: light glulam roof
+            elif bid == 'w146693951':
+                lodge(m, part, {**GENERIC, **STYLE.get(bid, {})}, rng)
+                gl = [p for e, p in footprints if e['id'] == 435714351]
+                turret(m, part, (gl[0].centroid.x, gl[0].centroid.y) if gl else (part.centroid.x, part.centroid.y+50))
             elif bid.startswith('w3911113'): shelter(m, part)
             elif el['tags'].get('building') == 'parking': continue
             elif el['tags'].get('building') in ('roof', 'carport'): canopy(m, part)
@@ -491,6 +532,7 @@ def populate(scene, osm_path):
                 umbrella(m, x, y, m.ground(x, y), '#2a5fb8', 1.25, 2.5); placed += 1
                 m.guest(x+.9, y, m.ground(x+.9, y), 'sit', math.pi); m.guest(x-.9, y, m.ground(x-.9, y), 'sit', 0)
     event_structures(m)
+    boneyard(m)
     scene['lines']['path'] = [ln for ln in scene['lines'].get('path', [])
                               if SKI_OUT.intersection(LineString(ln)).length < .5*LineString(ln).length]
     lines = scene['lines'].get('lift', [])

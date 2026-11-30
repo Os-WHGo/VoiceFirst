@@ -282,6 +282,18 @@
     "pitch": 30,
     "zoom": 1.1
    }
+  },
+  {
+   "id": "gatehouse",
+   "label": "Village Gate House",
+   "camera": {
+    "x": -75,
+    "y": 240,
+    "z": 10,
+    "yaw": -60,
+    "pitch": 26,
+    "zoom": 2.0
+   }
   }
  ],
  "legend": [
@@ -473,7 +485,9 @@
   "#80868b",
   "#8b7a63",
   "#a7adb2",
+  "#a88d66",
   "#b9bfc3",
+  "#bea47a",
   "#c9a26a",
   "#c9cdd0"
  ],

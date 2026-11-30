@@ -59,3 +59,8 @@ tents), carleton-lodge (taupe with blue vertical bays). The index's written desc
 (Hilton, Village Inn, Mountainside, Blackcomb Lodge, St. Andrews, Village Gate House, Whistler Peak Lodge, the
 Fitzsimmons, Crystal Lodge, Conference and Visitor Centres, Gateway Loop). Not copied into the page.
 - Terrain shape: work/shape.json adds the summer dirt of the ski-out (cover "sand"), snowed over in winter.
+
+## Build steps (in order)
+1. `python3 SKILL/scripts/nature/build.py --scene work/scene.json --city work/city.json --out pocket-nature-whistler.html`
+2. `python3 work/mobile_patch.py pocket-nature-whistler.html` (folds the season card on phones; run after every build)
+- Village Gate House turret and the Boneyard jumps are drawn in life.py (illustrative sizes); the jumps turn white in snowy seasons.
