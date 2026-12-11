@@ -204,57 +204,6 @@
    "gain": 0.8
   },
   {
-   "type": "pop",
-   "t": 42.49,
-   "gain": 0.7
-  },
-  {
-   "type": "ticks",
-   "t": 43.17,
-   "gain": 0.6
-  },
-  {
-   "type": "shimmer",
-   "t": 44.103,
-   "gain": 0.4
-  },
-  {
-   "type": "pop",
-   "t": 45.145,
-   "gain": 0.7
-  },
-  {
-   "type": "whoosh",
-   "t": 45.167,
-   "gain": 0.8
-  },
-  {
-   "type": "riser",
-   "t": 46.252,
-   "gain": 0.4,
-   "dur": 1.0
-  },
-  {
-   "type": "impact",
-   "t": 46.952,
-   "gain": 0.4
-  },
-  {
-   "type": "pop",
-   "t": 47.615,
-   "gain": 0.7
-  },
-  {
-   "type": "whoosh",
-   "t": 47.633,
-   "gain": 0.8
-  },
-  {
-   "type": "ticks",
-   "t": 48.613,
-   "gain": 0.6
-  },
-  {
    "type": "whoosh",
    "t": 51.056,
    "gain": 0.3
