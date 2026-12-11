@@ -13,7 +13,7 @@ export const T = {
 };
 export const LABELS = {
   aluV: '3.307', aluU: 'HA', aluT: 'esquiables · Whistler + Blackcomb', aluR: '1 losa = 100 ha',
-  acrV: '10,4', acrU: 'M', acrT: 'de nieve al año (promedio, cima)', acrR: '1 losa = 10 cm',
+  acrV: '10,7', acrU: 'M', acrT: 'de nieve al año (promedio)', acrR: '1 losa = 10 cm',
   walV: '436', walU: 'M', walT: 'PEAK 2 PEAK sobre el valle', walR: '1 losa = 10 m',
   source: 'Datos: Whistler Blackcomb / Tourism Whistler (2026) · Relieve: AWS Terrain Tiles',
 };

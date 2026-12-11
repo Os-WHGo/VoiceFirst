@@ -28,7 +28,7 @@ const mk = (key, kind, n, x, z) => { const y0 = topUnder(x, z, PR) + .012; retur
 const P = META;
 export const STACKS = {
   alu: mk('alu', 'alu', 33, P.blackcomb.xz[0], P.blackcomb.xz[1]),
-  acr: mk('acr', 'acr', 104, P.whistler.xz[0], P.whistler.xz[1]),
+  acr: mk('acr', 'acr', 107, P.whistler.xz[0], P.whistler.xz[1]),
   wal: mk('wal', 'wal', 44, P.valle.xz[0], P.valle.xz[1]),
 };
 // dirección Whistler → Blackcomb (en planta): las tomas miran a lo largo de ella
