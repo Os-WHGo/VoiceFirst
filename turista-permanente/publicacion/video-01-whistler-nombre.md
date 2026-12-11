@@ -1,5 +1,5 @@
 # Video 01 — ¿Por qué se llama Whistler?
-Archivos: v01-tiktok-instagram-1080x1920.mp4 (TikTok + Instagram) · v01-youtube-shorts-1080x1920.mp4 (YouTube Shorts)
+Archivos (piloto con estilos mezclados): v01-piloto-tiktok-ig.mp4 (TikTok + Instagram) · v01-piloto-youtube.mp4 (YouTube Shorts)
 
 ---------------------------------------------------------------
 ## TIKTOK  (pegar tal cual)
@@ -10,7 +10,7 @@ Archivos: v01-tiktok-instagram-1080x1920.mp4 (TikTok + Instagram) · v01-youtube
 
 #whistler #canada #datoscuriosos #latinosencanada #turistapermanente
 
-Fotos: Wikimedia Commons — Ruth Hartnup (CC BY 2.0), Murray Foubister (CC BY-SA 2.0), Charles J. Sharp (CC BY-SA 4.0), Richie Diesterheft (CC BY-SA 2.0), Stuart Thomson y colección PGE (dominio público). Satélite: s2maps.eu de EOX, datos Copernicus Sentinel 2016 (CC BY 4.0). Relieve 3D: AWS Terrain Tiles (Mapzen). Créditos completos en el link del perfil.
+Fotos: Wikimedia Commons — Ruth Hartnup (CC BY 2.0), Murray Foubister (CC BY-SA 2.0), Charles J. Sharp (CC BY-SA 4.0), Richie Diesterheft (CC BY-SA 2.0), Stuart Thomson y colección PGE (dominio público). Mapa 3D: AWS Terrain Tiles, Sentinel-2 cloudless 2016 de EOX (CC BY 4.0), © OpenStreetMap (ODbL). Silueta de marmota: PhyloPic (CC0). Créditos completos en el link del perfil.
 
 Ajustes al publicar:
 - Portada: el cuadro del póster "LONDON → WHISTLER".
@@ -33,7 +33,7 @@ Yo llegué de turista… y sigo en el DÍA 1. Síguenos para descubrir Whistler 
 #whistler #whistlerbc #canada #britishcolumbia #vivirencanada #latinosencanada #esqui #datoscuriosos #viajes #turistapermanente
 
 —
-Fotos: Wikimedia Commons — Ruth Hartnup (CC BY 2.0), Murray Foubister (CC BY-SA 2.0), Charles J. Sharp (CC BY-SA 4.0), Richie Diesterheft (CC BY-SA 2.0), Stuart Thomson y colección PGE (dominio público). Satélite: s2maps.eu de EOX, datos Copernicus Sentinel 2016 (CC BY 4.0). Relieve 3D: AWS Terrain Tiles (Mapzen). Voz sintética. Créditos completos en el link de la bio.
+Fotos: Wikimedia Commons — Ruth Hartnup (CC BY 2.0), Murray Foubister (CC BY-SA 2.0), Charles J. Sharp (CC BY-SA 4.0), Richie Diesterheft (CC BY-SA 2.0), Stuart Thomson y colección PGE (dominio público). Mapa 3D: AWS Terrain Tiles, Sentinel-2 cloudless 2016 de EOX (CC BY 4.0), © OpenStreetMap (ODbL). Silueta de marmota: PhyloPic (CC0). Voz sintética. Créditos completos en el link de la bio.
 
 Ajustes al publicar:
 - Portada: el póster "LONDON → WHISTLER", con el texto centrado (Instagram recorta la portada a 4:5 en el perfil).
@@ -59,17 +59,19 @@ Suscríbete para descubrir Whistler conmigo ❄️
 
 Fuentes:
 • BC Geographical Names, Whistler Mountain: https://apps.gov.bc.ca/pub/bcgnws/names/21096.html
+• BC Geographical Names, London Mountain (adoptado el 4 oct 1932, cambiado el 27 ago 1965): https://apps.gov.bc.ca/pub/bcgnws/names/45888.html
 • Tourism Whistler, estadísticas: https://www.whistler.com/about-whistler/stats-facts/
 
 Créditos de imágenes (Wikimedia Commons):
-• Green Lake and Whistler Mountain; Winter at Whistler Peak; PEAK 2 PEAK Gondola; Peak 2 Peak through the Roundhouse window — Ruth Hartnup, CC BY 2.0 https://creativecommons.org/licenses/by/2.0
+• Green Lake and Whistler Mountain; Winter at Whistler Peak; PEAK 2 PEAK Gondola — Ruth Hartnup, CC BY 2.0 https://creativecommons.org/licenses/by/2.0
 • Whistler Mountain viewed from the north; Steep ski run — Murray Foubister, CC BY-SA 2.0 https://creativecommons.org/licenses/by-sa/2.0
-• Hoary marmots, Whistler (3 fotos) — Charles J. Sharp, CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0
+• Hoary marmot, Whistler — Charles J. Sharp, CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0
 • Whistler Village — Richie Diesterheft, CC BY-SA 2.0 https://creativecommons.org/licenses/by-sa/2.0
 • PGE engine 55, Alta Lake, 1925 — Stuart Thomson, dominio público
 • PGE engine 59, Alta Lake, años 20 — autor desconocido (colección PGE), dominio público
-Fotos recortadas a vertical; las de 1925 en sepia.
-Imagen satelital: Sentinel-2 cloudless, https://s2maps.eu por EOX IT Services GmbH (contiene datos modificados de Copernicus Sentinel 2016), CC BY 4.0.
+Fotos recortadas a vertical. En el tramo de noticiero, las fotos actuales van en blanco y negro y se marcan como «foto actual». El cartel publicitario y el periódico son ilustraciones/recreaciones del canal, no documentos reales.
+Mapa 3D: relieve de AWS Terrain Tiles (exagerado ×1,3); imagen Sentinel-2 cloudless, https://s2maps.eu por EOX IT Services GmbH (contiene datos modificados de Copernicus Sentinel 2016), CC BY 4.0; posiciones y trazado de la góndola © colaboradores de OpenStreetMap (ODbL), curva del cable esquemática.
+Silueta de marmota: PhyloPic, Marmota monax (CC0 1.0).
 Música original. Voz sintética (texto a voz). Ilustraciones originales del canal.
 
 #whistler #canada #datoscuriosos
