@@ -8,7 +8,7 @@ Verde, azul, negro y doble negro ⛷️ Guárdalo antes de tu primer día en Whi
 
 #whistler #esqui #snowboard #canada #consejos #turistapermanente
 
-Fotos: Ruth Hartnup (CC BY 2.0, Flickr). Datos: Whistler Blackcomb. Voz sintética.
+Fotos: Murray Foubister (CC BY-SA 2.0, Wikimedia Commons) y Ruth Hartnup (CC BY 2.0, Flickr). Mapa: © OpenStreetMap (ODbL), Sentinel-2 cloudless 2016 de EOX (CC BY 4.0), relieve AWS Terrain Tiles. Datos: Whistler Blackcomb. Voz sintética.
 Ajustes: portada = los cuatro símbolos. Activa "Contenido generado por IA".
 
 ## INSTAGRAM REELS
@@ -26,7 +26,7 @@ Guárdalo 📌 y síguenos para más guías de Whistler ❄️
 #whistler #whistlerblackcomb #esqui #snowboard #canada #principiantes #latinosencanada #turistapermanente
 
 —
-Fotos: Ruth Hartnup (CC BY 2.0, Flickr). Datos: Whistler Blackcomb (Mountain Atlas 2026-27 y Mountain Information). Íconos dibujados por el canal. Voz sintética.
+Fotos: Murray Foubister (CC BY-SA 2.0, Wikimedia Commons) y Ruth Hartnup (CC BY 2.0, Flickr). Mapa: © OpenStreetMap (ODbL), Sentinel-2 cloudless 2016 de EOX (CC BY 4.0), relieve AWS Terrain Tiles. Datos: Whistler Blackcomb (Mountain Atlas 2026-27 y Mountain Information). Letreros dibujados por el canal. Voz sintética.
 
 ## YOUTUBE SHORTS
 TÍTULO: Colores de las pistas en Whistler: guárdalo antes de esquiar ⛷️ #Shorts
@@ -41,4 +41,4 @@ DESCRIPCIÓN:
 • Después: Whiskey Jack o Ego Bowl (Emerald Zone) y Easy Out → Over Easy (Catskinner Zone).
 
 Fuentes: Whistler Blackcomb, Mountain Atlas invierno 2026-27; Mountain Information.
-Fotos: Ruth Hartnup, CC BY 2.0. Voz sintética.
+Fotos: Murray Foubister (CC BY-SA 2.0) y Ruth Hartnup (CC BY 2.0). Mapa: © OpenStreetMap, EOX Sentinel-2 (CC BY 4.0), AWS Terrain Tiles. Voz sintética.
