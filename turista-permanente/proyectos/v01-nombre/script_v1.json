@@ -1,0 +1,55 @@
+{
+ "title": "Turista Permanente: Whistler",
+ "takes": [
+  {"take": "T01_open", "lines": [
+   {"id": 1, "text": "Vivo en Whistler. Y sigo mirándolo como si acabara de llegar.",
+    "spoken": "Vivo en Whistler. Y sigo mirándolo como si acabara de llegar.",
+    "hero": "the title stamp slams on a postcard of the valley", "typed": "TURISTA PERMANENTE", "gap_after": 0.8}
+  ]},
+  {"take": "T02_nombre", "lines": [
+   {"id": 2, "text": "Hasta 1965, esta montaña se llamaba oficialmente London Mountain.",
+    "spoken": "Hasta mil novecientos sesenta y cinco, esta montaña se llamaba oficialmente London Mountain.",
+    "hero": "photo of Whistler Mountain; label on it", "typed": "LONDON MOUNTAIN"},
+   {"id": 3, "text": "Muchos dicen que fue por la niebla. El registro oficial apunta a una concesión minera.",
+    "spoken": "Muchos dicen que fue por la niebla. El registro oficial apunta a una concesión minera.",
+    "hero": "the word NIEBLA crossed out; card for the 1903 mining claim", "typed": "NIEBLA · MINA LONDON, 1903"},
+   {"id": 4, "text": "Los vecinos ya la llamaban Whistler, por las marmotas que silban.",
+    "spoken": "Los vecinos ya la llamaban Whistler, por las marmotas que silban.",
+    "hero": "photo of a hoary marmot", "typed": "MARMOTA CANOSA"},
+   {"id": 5, "text": "En agosto de 1965, ganaron las marmotas.",
+    "spoken": "En agosto de mil novecientos sesenta y cinco, ganaron las marmotas.",
+    "hero": "passport stamp lands on the marmot photo", "typed": "APROBADO · 27 AGO 1965", "gap_after": 0.9}
+  ]},
+  {"take": "T03_numeros", "lines": [
+   {"id": 6, "text": "Hoy hay más de 3.300 hectáreas para esquiar.",
+    "spoken": "Hoy hay más de tres mil trescientas hectáreas para esquiar.",
+    "hero": "counter rolls up over a ski photo", "typed": "3.307 HA"},
+   {"id": 7, "text": "En la cima caen, en promedio, unos diez metros de nieve al año.",
+    "spoken": "En la cima caen, en promedio, unos diez metros de nieve al año.",
+    "hero": "counter over a snowy summit photo", "typed": "10,4 M"},
+   {"id": 8, "text": "Y una góndola cuelga a 436 metros sobre el valle.",
+    "spoken": "Y una góndola cuelga a cuatrocientos treinta y seis metros sobre el valle.",
+    "hero": "photo of the Peak 2 Peak Gondola; counter", "typed": "PEAK 2 PEAK · 436 M"},
+   {"id": 9, "text": "Cruzar tarda unos once minutos. Suficiente para arrepentirse.",
+    "spoken": "Cruzar tarda unos once minutos. Suficiente para arrepentirse.",
+    "hero": "the gondola photo; small timer label", "typed": "~11 MIN", "gap_after": 0.9}
+  ]},
+  {"take": "T04_cierre", "lines": [
+   {"id": 10, "text": "Vivir aquí no se cura con el tiempo.",
+    "spoken": "Vivir aquí no se cura con el tiempo.",
+    "hero": "pull back over the whole board", "typed": ""},
+   {"id": 11, "text": "Sigo siendo turista. Solo que permanente.",
+    "spoken": "Sigo siendo turista. Solo que permanente.",
+    "hero": "final stamp VISITADO on the opening postcard", "typed": "VISITADO"}
+  ]}
+ ],
+ "fact_notes": [
+  "London Mountain adopted officially 4 Oct 1932; renamed Whistler Mountain 27 Aug 1965. Source: BC Geographical Names, Whistler Mountain record, https://apps.gov.bc.ca/pub/bcgnws/names/21096.html",
+  "'London Mountain' refers to the nearby London mineral claim staked in 1903 for Frederick James Proctor (London & British North America Mining Co.). Same BC record. The fog explanation is widely repeated (e.g. Whistler Museum) but the official record names the claim: script says the record 'points to' a mining claim.",
+  "'Whistler' was the name used by Alta Lake residents since about the turn of the century, after the whistling (hoary) marmots on the upper slopes. Same BC record.",
+  "Skiable terrain 8,171 acres = 3,307 hectares across both mountains. Tourism Whistler stats page (resort statistics from Whistler Blackcomb, updated Nov 2026), https://www.whistler.com/about-whistler/stats-facts/",
+  "Average snowfall 10.4 m per year on the summit, 10-season average. Same stats page. Other resort pages give different figures, so the script says 'about ten metres'.",
+  "PEAK 2 PEAK highest point 436 m above the valley floor (Fitzsimmons Creek); ride time about 11 min. Same stats page; 436 m also on whistlerblackcomb.com PEAK 2 PEAK page.",
+  "Creator lives in Whistler (per the channel brief); no other personal claim is made."
+ ]
+}

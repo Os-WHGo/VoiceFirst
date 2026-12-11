@@ -1,0 +1,116 @@
+{
+ "segments": [
+  {
+   "id": 1,
+   "scene": "T01_open",
+   "caption": "Vivo en Whistler. Y sigo mir\u00e1ndolo como si acabara de llegar.",
+   "vo": "Vivo en Whistler. Y sigo mir\u00e1ndolo como si acabara de llegar.",
+   "gap_after": 0.6
+  },
+  {
+   "id": 2,
+   "scene": "T02_nombre",
+   "caption": "Pero esta monta\u00f1a no siempre se llam\u00f3 as\u00ed.",
+   "vo": "Pero esta monta\u00f1a no siempre se llam\u00f3 as\u00ed.",
+   "gap_after": 0.35
+  },
+  {
+   "id": 3,
+   "scene": "T02_nombre",
+   "caption": "En los mapas oficiales, desde 1932, era London Mountain.",
+   "vo": "En los mapas oficiales, desde mil novecientos treinta y dos, era London Mountain.",
+   "gap_after": 0.35
+  },
+  {
+   "id": 4,
+   "scene": "T02_nombre",
+   "caption": "\u00bfPor qu\u00e9 London? Por una mina: en 1903 se registr\u00f3 aqu\u00ed una concesi\u00f3n minera con ese nombre.",
+   "vo": "\u00bfPor qu\u00e9 London? Por una mina: en mil novecientos tres se registr\u00f3 aqu\u00ed una concesi\u00f3n minera con ese nombre.",
+   "gap_after": 0.35
+  },
+  {
+   "id": 5,
+   "scene": "T02_nombre",
+   "caption": "Pero los vecinos nunca la llamaron as\u00ed. Para ellos era Whistler: la que silba.",
+   "vo": "Pero los vecinos nunca la llamaron as\u00ed. Para ellos era Whistler: la que silba.",
+   "gap_after": 0.35
+  },
+  {
+   "id": 6,
+   "scene": "T02_nombre",
+   "caption": "\u00bfQui\u00e9n silba? Las marmotas. Cuando ven peligro, lanzan un silbido que se oye en toda la ladera.",
+   "vo": "\u00bfQui\u00e9n silba? Las marmotas. Cuando ven peligro, lanzan un silbido que se oye en toda la ladera.",
+   "gap_after": 1.0
+  },
+  {
+   "id": 7,
+   "scene": "T03_esqui",
+   "caption": "En los a\u00f1os sesenta, unos empresarios quisieron abrir aqu\u00ed una estaci\u00f3n de esqu\u00ed.",
+   "vo": "En los a\u00f1os sesenta, unos empresarios quisieron abrir aqu\u00ed una estaci\u00f3n de esqu\u00ed.",
+   "gap_after": 0.35
+  },
+  {
+   "id": 8,
+   "scene": "T03_esqui",
+   "caption": "Y en su publicidad no dec\u00edan London. Dec\u00edan Whistler.",
+   "vo": "Y en su publicidad no dec\u00edan London. Dec\u00edan Whistler.",
+   "gap_after": 0.35
+  },
+  {
+   "id": 9,
+   "scene": "T03_esqui",
+   "caption": "En 1965 el gobierno lo hizo oficial. London Mountain pas\u00f3 a llamarse Whistler Mountain.",
+   "vo": "En mil novecientos sesenta y cinco el gobierno lo hizo oficial. London Mountain pas\u00f3 a llamarse Whistler Mountain.",
+   "gap_after": 0.35
+  },
+  {
+   "id": 10,
+   "scene": "T03_esqui",
+   "caption": "Ganaron las marmotas.",
+   "vo": "Ganaron las marmotas.",
+   "gap_after": 0.9
+  },
+  {
+   "id": 11,
+   "scene": "T04_numeros",
+   "caption": "Hoy hay m\u00e1s de 3.300 hect\u00e1reas para esquiar.",
+   "vo": "Hoy hay m\u00e1s de tres mil trescientas hect\u00e1reas para esquiar.",
+   "gap_after": 0.35
+  },
+  {
+   "id": 12,
+   "scene": "T04_numeros",
+   "caption": "En la cima caen unos diez metros de nieve al a\u00f1o.",
+   "vo": "En la cima caen unos diez metros de nieve al a\u00f1o.",
+   "gap_after": 0.35
+  },
+  {
+   "id": 13,
+   "scene": "T04_numeros",
+   "caption": "Y una g\u00f3ndola cuelga a 436 metros sobre el valle.",
+   "vo": "Y una g\u00f3ndola cuelga a cuatrocientos treinta y seis metros sobre el valle.",
+   "gap_after": 0.35
+  },
+  {
+   "id": 14,
+   "scene": "T04_numeros",
+   "caption": "Cruzar tarda unos once minutos. Suficiente para arrepentirse.",
+   "vo": "Cruzar tarda unos once minutos. Suficiente para arrepentirse.",
+   "gap_after": 1.0
+  },
+  {
+   "id": 15,
+   "scene": "T05_cierre",
+   "caption": "Vivir aqu\u00ed no se cura con el tiempo.",
+   "vo": "Vivir aqu\u00ed no se cura con el tiempo.",
+   "gap_after": 0.35
+  },
+  {
+   "id": 16,
+   "scene": "T05_cierre",
+   "caption": "Sigo siendo turista. Solo que permanente.",
+   "vo": "Sigo siendo turista. Solo que permanente.",
+   "gap_after": 1.0
+  }
+ ]
+}

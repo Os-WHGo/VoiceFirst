@@ -1,0 +1,143 @@
+{
+ "title": "Turista Permanente: Whistler (vertical)",
+ "takes": [
+  {
+   "take": "T01_open",
+   "lines": [
+    {
+     "id": 1,
+     "text": "Vivo en Whistler. Y sigo mirándolo como si acabara de llegar.",
+     "spoken": "Vivo en Whistler. Y sigo mirándolo como si acabara de llegar.",
+     "hero": "satellite map flies from Vancouver up the Sea-to-Sky to Whistler",
+     "typed": "WHISTLER",
+     "gap_after": 0.6
+    }
+   ]
+  },
+  {
+   "take": "T02_nombre",
+   "lines": [
+    {
+     "id": 2,
+     "text": "Pero esta montaña no siempre se llamó así.",
+     "spoken": "Pero esta montaña no siempre se llamó así.",
+     "hero": "photo of Whistler Mountain"
+    },
+    {
+     "id": 3,
+     "text": "En los mapas oficiales, desde 1932, era London Mountain.",
+     "spoken": "En los mapas oficiales, desde mil novecientos treinta y dos, era London Mountain.",
+     "hero": "map label LONDON MTN",
+     "typed": "LONDON MTN · 1932"
+    },
+    {
+     "id": 4,
+     "text": "¿Por qué London? Por una mina: en 1903 se registró aquí una concesión minera con ese nombre.",
+     "spoken": "¿Por qué London? Por una mina: en mil novecientos tres se registró aquí una concesión minera con ese nombre.",
+     "hero": "pickaxe drives a claim stake",
+     "typed": "LONDON · 1903"
+    },
+    {
+     "id": 5,
+     "text": "Pero los vecinos nunca la llamaron así. Para ellos era Whistler: la que silba.",
+     "spoken": "Pero los vecinos nunca la llamaron así. Para ellos era Whistler: la que silba.",
+     "hero": "handwritten Whistler",
+     "typed": "WHISTLER"
+    },
+    {
+     "id": 6,
+     "text": "¿Quién silba? Las marmotas. Cuando ven peligro, lanzan un silbido que se oye en toda la ladera.",
+     "spoken": "¿Quién silba? Las marmotas. Cuando ven peligro, lanzan un silbido que se oye en toda la ladera.",
+     "hero": "marmot photo with animated sound waves",
+     "typed": "¡FIIIU!"
+    }
+   ]
+  },
+  {
+   "take": "T03_esqui",
+   "lines": [
+    {
+     "id": 7,
+     "text": "En los años sesenta, unos empresarios quisieron abrir aquí una estación de esquí.",
+     "spoken": "En los años sesenta, unos empresarios quisieron abrir aquí una estación de esquí.",
+     "hero": "retro ski poster"
+    },
+    {
+     "id": 8,
+     "text": "Y en su publicidad no decían London. Decían Whistler.",
+     "spoken": "Y en su publicidad no decían London. Decían Whistler.",
+     "hero": "poster headline WHISTLER"
+    },
+    {
+     "id": 9,
+     "text": "En 1965 el gobierno lo hizo oficial. London Mountain pasó a llamarse Whistler Mountain.",
+     "spoken": "En mil novecientos sesenta y cinco el gobierno lo hizo oficial. London Mountain pasó a llamarse Whistler Mountain.",
+     "hero": "map label struck out and replaced",
+     "typed": "27 AGO 1965"
+    },
+    {
+     "id": 10,
+     "text": "Ganaron las marmotas.",
+     "spoken": "Ganaron las marmotas.",
+     "hero": "APROBADO stamp on the marmot",
+     "gap_after": 0.9
+    }
+   ]
+  },
+  {
+   "take": "T04_numeros",
+   "lines": [
+    {
+     "id": 11,
+     "text": "Hoy hay más de 3.300 hectáreas para esquiar.",
+     "spoken": "Hoy hay más de tres mil trescientas hectáreas para esquiar.",
+     "hero": "3.307 HA counter and football pitches",
+     "typed": "3.307 HA"
+    },
+    {
+     "id": 12,
+     "text": "En la cima caen unos diez metros de nieve al año.",
+     "spoken": "En la cima caen unos diez metros de nieve al año.",
+     "hero": "snowfall and a 10 m gauge beside a 3-storey building",
+     "typed": "10,4 M"
+    },
+    {
+     "id": 13,
+     "text": "Y una góndola cuelga a 436 metros sobre el valle.",
+     "spoken": "Y una góndola cuelga a cuatrocientos treinta y seis metros sobre el valle.",
+     "hero": "gondola diagram 436 m",
+     "typed": "436 M"
+    },
+    {
+     "id": 14,
+     "text": "Cruzar tarda unos once minutos. Suficiente para arrepentirse.",
+     "spoken": "Cruzar tarda unos once minutos. Suficiente para arrepentirse.",
+     "hero": "clock counts to 11 min",
+     "typed": "11 MIN"
+    }
+   ]
+  },
+  {
+   "take": "T05_cierre",
+   "lines": [
+    {
+     "id": 15,
+     "text": "Vivir aquí no se cura con el tiempo.",
+     "spoken": "Vivir aquí no se cura con el tiempo."
+    },
+    {
+     "id": 16,
+     "text": "Sigo siendo turista. Solo que permanente.",
+     "spoken": "Sigo siendo turista. Solo que permanente.",
+     "hero": "postmark logo, day counter resets to DÍA 1"
+    }
+   ]
+  }
+ ],
+ "fact_notes": [
+  "BC Geographical Names, Whistler Mountain (https://apps.gov.bc.ca/pub/bcgnws/names/21096.html): 'Whistler Mountain' used by Alta Lake residents since about the turn of the century, after the whistling marmots on the upper slopes. Labelled 'London Mtn' on the 1928 Garibaldi Park map; London Mountain adopted officially 4 Oct 1932. 'London' refers to the nearby London mineral claim staked in 1903 (London & British North America Mining Co.). Renamed Whistler Mountain 27 Aug 1965, submitted by the Fitzsimmons Committee (1964, examined locations for ski runs and lifts), the well-established local name used in 1960s ski development advertising.",
+  "Hoary marmots give loud alarm whistles when they spot danger (general natural history; the species' common name 'whistler').",
+  "Tourism Whistler stats (https://www.whistler.com/about-whistler/stats-facts/): 8,171 skiable acres = 3,307 ha; average summit snowfall 10.4 m; PEAK 2 PEAK gondola 436 m above the valley, crossing about 11 minutes.",
+  "3,307 ha / 0.714 ha (a 105 x 68 m football pitch) = about 4,630 pitches: shown as '≈ 4.600 canchas'."
+ ]
+}

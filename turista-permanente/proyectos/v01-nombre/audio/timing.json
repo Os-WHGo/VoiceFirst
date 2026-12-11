@@ -1,0 +1,153 @@
+{
+ "total_duration": 67.185,
+ "lead_in": 0.9,
+ "tail_out": 3.0,
+ "tempo": 1.0,
+ "segments": [
+  {
+   "id": 1,
+   "scene": "T01_open",
+   "caption": "Vivo en Whistler. Y sigo mirándolo como si acabara de llegar.",
+   "vo": "Vivo en Whistler. Y sigo mirándolo como si acabara de llegar.",
+   "start": 0.9,
+   "end": 4.193,
+   "duration": 3.293
+  },
+  {
+   "id": 2,
+   "scene": "T02_nombre",
+   "caption": "Pero esta montaña no siempre se llamó así.",
+   "vo": "Pero esta montaña no siempre se llamó así.",
+   "start": 4.793,
+   "end": 6.505,
+   "duration": 1.713
+  },
+  {
+   "id": 3,
+   "scene": "T02_nombre",
+   "caption": "En los mapas oficiales, desde 1932, era London Mountain.",
+   "vo": "En los mapas oficiales, desde mil novecientos treinta y dos, era London Mountain.",
+   "start": 6.855,
+   "end": 10.504,
+   "duration": 3.649
+  },
+  {
+   "id": 4,
+   "scene": "T02_nombre",
+   "caption": "¿Por qué London? Por una mina: en 1903 se registró aquí una concesión minera con ese nombre.",
+   "vo": "¿Por qué London? Por una mina: en mil novecientos tres se registró aquí una concesión minera con ese nombre.",
+   "start": 10.854,
+   "end": 16.2,
+   "duration": 5.347
+  },
+  {
+   "id": 5,
+   "scene": "T02_nombre",
+   "caption": "Pero los vecinos nunca la llamaron así. Para ellos era Whistler: la que silba.",
+   "vo": "Pero los vecinos nunca la llamaron así. Para ellos era Whistler: la que silba.",
+   "start": 16.55,
+   "end": 20.633,
+   "duration": 4.082
+  },
+  {
+   "id": 6,
+   "scene": "T02_nombre",
+   "caption": "¿Quién silba? Las marmotas. Cuando ven peligro, lanzan un silbido que se oye en toda la ladera.",
+   "vo": "¿Quién silba? Las marmotas. Cuando ven peligro, lanzan un silbido que se oye en toda la ladera.",
+   "start": 20.983,
+   "end": 26.832,
+   "duration": 5.85
+  },
+  {
+   "id": 7,
+   "scene": "T03_esqui",
+   "caption": "En los años sesenta, unos empresarios quisieron abrir aquí una estación de esquí.",
+   "vo": "En los años sesenta, unos empresarios quisieron abrir aquí una estación de esquí.",
+   "start": 27.832,
+   "end": 31.425,
+   "duration": 3.593
+  },
+  {
+   "id": 8,
+   "scene": "T03_esqui",
+   "caption": "Y en su publicidad no decían London. Decían Whistler.",
+   "vo": "Y en su publicidad no decían London. Decían Whistler.",
+   "start": 31.775,
+   "end": 34.908,
+   "duration": 3.132
+  },
+  {
+   "id": 9,
+   "scene": "T03_esqui",
+   "caption": "En 1965 el gobierno lo hizo oficial. London Mountain pasó a llamarse Whistler Mountain.",
+   "vo": "En mil novecientos sesenta y cinco el gobierno lo hizo oficial. London Mountain pasó a llamarse Whistler Mountain.",
+   "start": 35.258,
+   "end": 40.464,
+   "duration": 5.207
+  },
+  {
+   "id": 10,
+   "scene": "T03_esqui",
+   "caption": "Ganaron las marmotas.",
+   "vo": "Ganaron las marmotas.",
+   "start": 40.814,
+   "end": 41.84,
+   "duration": 1.026
+  },
+  {
+   "id": 11,
+   "scene": "T04_numeros",
+   "caption": "Hoy hay más de 3.300 hectáreas para esquiar.",
+   "vo": "Hoy hay más de tres mil trescientas hectáreas para esquiar.",
+   "start": 42.74,
+   "end": 45.045,
+   "duration": 2.304
+  },
+  {
+   "id": 12,
+   "scene": "T04_numeros",
+   "caption": "En la cima caen unos diez metros de nieve al año.",
+   "vo": "En la cima caen unos diez metros de nieve al año.",
+   "start": 45.395,
+   "end": 47.515,
+   "duration": 2.121
+  },
+  {
+   "id": 13,
+   "scene": "T04_numeros",
+   "caption": "Y una góndola cuelga a 436 metros sobre el valle.",
+   "vo": "Y una góndola cuelga a cuatrocientos treinta y seis metros sobre el valle.",
+   "start": 47.865,
+   "end": 50.716,
+   "duration": 2.85
+  },
+  {
+   "id": 14,
+   "scene": "T04_numeros",
+   "caption": "Cruzar tarda unos once minutos. Suficiente para arrepentirse.",
+   "vo": "Cruzar tarda unos once minutos. Suficiente para arrepentirse.",
+   "start": 51.066,
+   "end": 54.708,
+   "duration": 3.642
+  },
+  {
+   "id": 15,
+   "scene": "T05_cierre",
+   "caption": "Vivir aquí no se cura con el tiempo.",
+   "vo": "Vivir aquí no se cura con el tiempo.",
+   "start": 55.708,
+   "end": 57.195,
+   "duration": 1.487
+  },
+  {
+   "id": 16,
+   "scene": "T05_cierre",
+   "caption": "Sigo siendo turista. Solo que permanente.",
+   "vo": "Sigo siendo turista. Solo que permanente.",
+   "start": 57.545,
+   "end": 60.135,
+   "duration": 2.59
+  }
+ ],
+ "narration_total": 63.135
+}
