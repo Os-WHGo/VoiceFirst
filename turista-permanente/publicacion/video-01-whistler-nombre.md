@@ -1,5 +1,5 @@
 # Video 01 — ¿Por qué se llama Whistler?
-Archivos: turista-whistler-tiktok-instagram-1080x1920.mp4 (TikTok + Instagram) · turista-whistler-youtube-shorts-1080x1920.mp4 (YouTube Shorts)
+Archivos: v01-tiktok-instagram-1080x1920.mp4 (TikTok + Instagram) · v01-youtube-shorts-1080x1920.mp4 (YouTube Shorts)
 
 ---------------------------------------------------------------
 ## TIKTOK  (pegar tal cual)
@@ -10,7 +10,7 @@ Archivos: turista-whistler-tiktok-instagram-1080x1920.mp4 (TikTok + Instagram) �
 
 #whistler #canada #datoscuriosos #latinosencanada #turistapermanente
 
-Fotos: Wikimedia Commons — Ruth Hartnup (CC BY 2.0), Murray Foubister (CC BY-SA 2.0), Charles J. Sharp (CC BY-SA 4.0), Richie Diesterheft (CC BY-SA 2.0), Stuart Thomson y colección PGE (dominio público). Satélite: s2maps.eu de EOX, datos Copernicus Sentinel 2016 (CC BY 4.0). Créditos completos en el link del perfil.
+Fotos: Wikimedia Commons — Ruth Hartnup (CC BY 2.0), Murray Foubister (CC BY-SA 2.0), Charles J. Sharp (CC BY-SA 4.0), Richie Diesterheft (CC BY-SA 2.0), Stuart Thomson y colección PGE (dominio público). Satélite: s2maps.eu de EOX, datos Copernicus Sentinel 2016 (CC BY 4.0). Relieve 3D: AWS Terrain Tiles (Mapzen). Créditos completos en el link del perfil.
 
 Ajustes al publicar:
 - Portada: el cuadro del póster "LONDON → WHISTLER".
@@ -24,7 +24,7 @@ Whistler casi se llama London 🏔️
 
 En 1932 el mapa oficial decía "London Mountain", por una concesión minera de 1903. Pero la gente de Alta Lake le decía Whistler por las marmotas que silban cuando ven peligro. En 1965 ganó el nombre del pueblo. 🐾
 
-Hoy son 3.307 hectáreas para esquiar, más de 10 metros de nieve al año en la cumbre y una góndola que cruza a 436 metros del suelo.
+Hoy son 3.307 hectáreas para esquiar, unos 10,7 metros de nieve al año (promedio) y una góndola que cruza a 436 metros del suelo.
 
 Yo llegué de turista… y sigo en el DÍA 1. Síguenos para descubrir Whistler conmigo ❄️
 
@@ -33,7 +33,7 @@ Yo llegué de turista… y sigo en el DÍA 1. Síguenos para descubrir Whistler 
 #whistler #whistlerbc #canada #britishcolumbia #vivirencanada #latinosencanada #esqui #datoscuriosos #viajes #turistapermanente
 
 —
-Fotos: Wikimedia Commons — Ruth Hartnup (CC BY 2.0), Murray Foubister (CC BY-SA 2.0), Charles J. Sharp (CC BY-SA 4.0), Richie Diesterheft (CC BY-SA 2.0), Stuart Thomson y colección PGE (dominio público). Satélite: s2maps.eu de EOX, datos Copernicus Sentinel 2016 (CC BY 4.0). Voz sintética. Créditos completos en el link de la bio.
+Fotos: Wikimedia Commons — Ruth Hartnup (CC BY 2.0), Murray Foubister (CC BY-SA 2.0), Charles J. Sharp (CC BY-SA 4.0), Richie Diesterheft (CC BY-SA 2.0), Stuart Thomson y colección PGE (dominio público). Satélite: s2maps.eu de EOX, datos Copernicus Sentinel 2016 (CC BY 4.0). Relieve 3D: AWS Terrain Tiles (Mapzen). Voz sintética. Créditos completos en el link de la bio.
 
 Ajustes al publicar:
 - Portada: el póster "LONDON → WHISTLER", con el texto centrado (Instagram recorta la portada a 4:5 en el perfil).
@@ -51,7 +51,7 @@ Whistler casi se llama London. En 1932 el mapa oficial de la montaña decía "Lo
 
 Datos del video:
 • 3.307 hectáreas esquiables (8.171 acres)
-• 10,4 metros de nieve promedio al año en la cumbre
+• 10,7 metros de nieve al año en promedio (1.072 cm, Whistler Blackcomb, Mountain Information)
 • Góndola PEAK 2 PEAK: 436 metros sobre el valle, unos 11 minutos de cruce
 
 Soy un turista permanente: llegué a Canadá el 25 de mayo de 2024… y sigo en el DÍA 1.
