@@ -7,7 +7,7 @@ Parte 2: tres pistas y un lago que no suelta su secreto 🕯️❄️
 
 👇 ¿Accidente… o algo más? Te leo.
 
-#whistler #historia #misterio #altalake #canada #turistapermanente
+#whistler #historia #misterio #altalake #turistapermanente
 
 Fuentes: Whistler Museum («A Christmastime Mystery: The Disappearance of Ernie Archibald») y Tourism Whistler («Meet the Ghosts of Whistler»). Lo de las luces sobre el hielo es una leyenda local. Fotos de archivo PGE (dominio público). Farol y trineo: ilustraciones del canal. Mapa: © OpenStreetMap (ODbL), Sentinel-2 cloudless 2016 de EOX (CC BY 4.0), AWS Terrain Tiles. Voz sintética.
 Ajustes: portada = «PISTA 1» con el farol. Activa "Contenido generado por IA". Fija un comentario con el enlace a la Parte 1.
@@ -24,7 +24,7 @@ Muchos creen que Ernie sigue en Alta Lake, pero es solo un rumor. Y cuentan que 
 
 Si pasas por Alta Lake, míralo desde la orilla. El hielo del lago no siempre es seguro.
 
-#whistler #historiasreales #misterio #britishcolumbia #canada #latinosencanada #turistapermanente
+#whistler #misterio #historiasreales #latinosencanada #turistapermanente
 
 —
 Fuentes: Whistler Museum · Tourism Whistler (la leyenda de las luces). Fotos: archivo PGE, Alta Lake, años 20 (dominio público). Farol y trineo: ilustraciones del canal. Mapa: © OpenStreetMap (ODbL), Sentinel-2 cloudless 2016 de EOX (CC BY 4.0), AWS Terrain Tiles. Voz sintética.

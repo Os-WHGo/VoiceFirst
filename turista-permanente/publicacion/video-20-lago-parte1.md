@@ -7,7 +7,7 @@ Diciembre de 1938. Un hombre cruza Alta Lake congelado arrastrando un trineo… 
 
 👇 ¿Qué crees que pasó? La Parte 2 sale hoy.
 
-#whistler #historia #misterio #altalake #canada #turistapermanente
+#whistler #historia #misterio #altalake #turistapermanente
 
 Fuente: Whistler Museum, «A Christmastime Mystery: The Disappearance of Ernie Archibald». Fotos de archivo PGE (dominio público). Mapa: © OpenStreetMap (ODbL), Sentinel-2 cloudless 2016 de EOX (CC BY 4.0), AWS Terrain Tiles. Voz sintética.
 Ajustes: portada = el farol encendido (segundo 23). Activa "Contenido generado por IA".
@@ -23,7 +23,7 @@ Whistler Oscuro · El hombre que nunca salió del lago (1/2) 🕯️
 
 La Parte 2 sale hoy más tarde. Síguenos para no perdértela ❄️
 
-#whistler #historiasreales #misterio #britishcolumbia #canada #latinosencanada #turistapermanente
+#whistler #misterio #historiasreales #latinosencanada #turistapermanente
 
 —
 Fuente: Whistler Museum. Fotos: archivo PGE, Alta Lake, años 20 (dominio público). Mapa: © OpenStreetMap (ODbL), Sentinel-2 cloudless 2016 de EOX (CC BY 4.0), AWS Terrain Tiles. Voz sintética.

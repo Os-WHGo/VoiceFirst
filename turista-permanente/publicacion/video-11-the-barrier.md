@@ -7,7 +7,7 @@ Al sur de Whistler hay un muro de lava que sostiene un lago entero 🌋🧊
 
 👇 ¿Lo sabías?
 
-#whistler #volcan #garibaldi #misterio #canada #turistapermanente
+#whistler #volcan #garibaldi #misterio #turistapermanente
 
 Fuentes: Wikipedia («The Barrier», con Mathews 1987, Morison y Hickson 2023) y BC Parks (Garibaldi Park). Mapa 3D: relieve AWS Terrain Tiles, imagen Sentinel-2 cloudless 2016 de EOX (CC BY 4.0), © OpenStreetMap (ODbL). Fotos: Ruth Hartnup (CC BY 2.0). Cartel: ilustración del canal. Voz sintética.
 Ajustes: portada = el mapa 3D con «UN LAGO ENTERO». Activa "Contenido generado por IA".
@@ -24,7 +24,7 @@ Whistler Oscuro · The Barrier 🌋
 
 Un derrumbe así es poco probable pronto… pero el muro sigue ahí.
 
-#whistler #garibaldi #volcanes #britishcolumbia #canada #latinosencanada #turistapermanente
+#whistler #garibaldi #volcanes #latinosencanada #turistapermanente
 
 —
 Fuentes: Wikipedia (The Barrier) · bcparks.ca/garibaldi-park. Mapa 3D: AWS Terrain Tiles, Sentinel-2 cloudless 2016 de EOX (CC BY 4.0), © OpenStreetMap (ODbL). Fotos: Ruth Hartnup (CC BY 2.0). Voz sintética.

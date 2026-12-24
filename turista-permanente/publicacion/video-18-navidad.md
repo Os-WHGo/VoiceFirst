@@ -25,7 +25,7 @@ Todo queda en el pueblo, a pie. Guárdalo 📌 y síguenos para más planes en W
 
 ¡Feliz Navidad! 🎄
 
-#whistler #navidad #navidadencanada #britishcolumbia #canada #latinosencanada #turistapermanente
+#whistler #navidad #canada #latinosencanada #turistapermanente
 
 —
 Fuente: whistler.com/christmas (Tourism Whistler, dic 2026). Fotos: Joe Shlabotnik (CC BY 2.0), Richie Diesterheft (CC BY-SA 2.0), Ruth Hartnup (CC BY 2.0). Mapa: © OpenStreetMap (ODbL), Sentinel-2 cloudless 2016 de EOX (CC BY 4.0), AWS Terrain Tiles. Voz sintética.

@@ -26,7 +26,7 @@ Ajustes: portada = «EL BOSQUE QUE SE ENCIENDE» con los pinos. Activa "Contenid
 
 Guárdalo 📌 y síguenos para más planes en Whistler.
 
-#whistler #vallealumina #britishcolumbia #canada #latinosencanada #turistapermanente
+#whistler #vallealumina #canada #latinosencanada #turistapermanente
 
 —
 Fuentes: vallealumina.com · whistler.com/activities/vallea-lumina (dic 2026). Las siluetas son ilustraciones del canal. Fotos: Murray Foubister (CC BY-SA 2.0), Ruth Hartnup (CC BY 2.0), Richie Diesterheft (CC BY-SA 2.0). Mapa: © OpenStreetMap (ODbL), Sentinel-2 cloudless 2016 de EOX (CC BY 4.0), AWS Terrain Tiles. Voz sintética.

@@ -22,7 +22,7 @@ Ajustes: portada = el mapa con «3 VERDES CON HISTORIA». Activa "Contenido gene
 📏 Dato: la pista más larga de Blackcomb mide 11 km.
 ✅ Antes de subir: mapa oficial y reporte de pistas del día.
 
-#whistler #whistlerblackcomb #esqui #principiantes #canada #latinosencanada #turistapermanente
+#whistler #esqui #principiantes #latinosencanada #turistapermanente
 
 —
 Fuentes: whistler.com/blog/post/whistler-green-ski-runs · whistler.com/about-whistler/stats-facts. Mapa: AWS Terrain Tiles, Sentinel-2 cloudless 2016 de EOX (CC BY 4.0), © OpenStreetMap (ODbL). Fotos: Kyle Pearce (CC BY-SA 2.0), Ruth Hartnup (CC BY 2.0). Voz sintética.

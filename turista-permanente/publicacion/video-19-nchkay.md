@@ -23,7 +23,7 @@ Nch’ḵay̓ (se dice «in-ch-KAY») 🌋
 
 Si lo ves desde la Sea to Sky… salúdalo por su nombre.
 
-#whistler #squamish #garibaldi #britishcolumbia #canada #latinosencanada #turistapermanente
+#whistler #squamish #garibaldi #latinosencanada #turistapermanente
 
 —
 Relato y significado: Nación Squamish (BC Geographical Names, 2023). Mapa 3D: AWS Terrain Tiles, Sentinel-2 cloudless 2016 de EOX (CC BY 4.0), © OpenStreetMap (ODbL). Fotos: Ruth Hartnup (CC BY 2.0). Voz sintética.
