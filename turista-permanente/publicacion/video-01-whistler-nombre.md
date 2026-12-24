@@ -24,7 +24,7 @@ Whistler casi se llama London 🏔️
 
 En 1932 el mapa oficial decía "London Mountain", por una concesión minera de 1903. Pero la gente de Alta Lake le decía Whistler por las marmotas que silban cuando ven peligro. En 1965 ganó el nombre del pueblo. 🐾
 
-Hoy son 3.307 hectáreas para esquiar, unos 10,7 metros de nieve al año (promedio) y una góndola que cruza a 436 metros del suelo.
+Hoy son 3.307 hectáreas para esquiar, unos 10,4 metros de nieve al año en la cima (promedio de 10 temporadas) y una góndola que cruza a 436 metros del suelo.
 
 Yo llegué de turista… y sigo en el DÍA 1. Síguenos para descubrir Whistler conmigo ❄️
 
