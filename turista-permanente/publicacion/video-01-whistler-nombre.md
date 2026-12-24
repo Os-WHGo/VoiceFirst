@@ -51,7 +51,7 @@ Whistler casi se llama London. En 1932 el mapa oficial de la montaña decía "Lo
 
 Datos del video:
 • 3.307 hectáreas esquiables (8.171 acres)
-• 10,7 metros de nieve al año en promedio (1.072 cm, Whistler Blackcomb, Mountain Information)
+• Unos 10,4 metros de nieve al año en la cima (promedio de 10 temporadas, whistler.com, nov 2026)
 • Góndola PEAK 2 PEAK: 436 metros sobre el valle, unos 11 minutos de cruce
 
 Soy un turista permanente: llegué a Canadá el 25 de mayo de 2024… y sigo en el DÍA 1.
