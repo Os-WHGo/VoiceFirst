@@ -30,7 +30,7 @@ Yo llegué de turista… y sigo en el DÍA 1. Síguenos para descubrir Whistler 
 
 ¿Qué quieres saber de Whistler? Pregúntame en los comentarios 👇
 
-#whistler #whistlerbc #canada #britishcolumbia #vivirencanada #latinosencanada #esqui #datoscuriosos #viajes #turistapermanente
+#whistler #datoscuriosos #canada #latinosencanada #turistapermanente
 
 —
 Fotos: Wikimedia Commons — Ruth Hartnup (CC BY 2.0), Murray Foubister (CC BY-SA 2.0), Charles J. Sharp (CC BY-SA 4.0), Richie Diesterheft (CC BY-SA 2.0), Stuart Thomson y colección PGE (dominio público). Mapa 3D: AWS Terrain Tiles, Sentinel-2 cloudless 2016 de EOX (CC BY 4.0), © OpenStreetMap (ODbL). Silueta de marmota: PhyloPic (CC0). Voz sintética.

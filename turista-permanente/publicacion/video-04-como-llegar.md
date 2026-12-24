@@ -7,7 +7,7 @@ Publicar: domingo 20 dic.
 
 ¿Sabías lo del símbolo de la montaña? 👇
 
-#whistler #seatosky #vancouver #invierno #canada #turistapermanente
+#whistler #seatosky #vancouver #invierno #turistapermanente
 
 Fotos: Ruth Hartnup (CC BY 2.0, Flickr), Murray Foubister (CC BY-SA 2.0), Richie Diesterheft (CC BY-SA 2.0). Datos: Gobierno de B.C., CBC, Tourism Whistler. Letrero y multa: ilustraciones del canal. Voz sintética.
 Ajustes: portada = el letrero verde «1 OCT – 30 ABR» (segundo 15). Activa "Contenido generado por IA".
@@ -24,7 +24,7 @@ Guía de sobrevivencia · Sin neumáticos no pasas 🚗❄️
 
 Guárdalo 📌 y síguenos para más guías de Whistler.
 
-#whistler #seatoskyhighway #vancouver #britishcolumbia #canada #viajaracanada #latinosencanada #turistapermanente
+#whistler #seatoskyhighway #vancouver #latinosencanada #turistapermanente
 
 —
 Fotos: Ruth Hartnup (CC BY 2.0, Flickr), Murray Foubister (CC BY-SA 2.0), Richie Diesterheft (CC BY-SA 2.0). Fuentes: gov.bc.ca (Winter tire and chain-up routes), roadsafetyatwork.ca, CBC, whistler.com (Getting here). Letrero, multa y símbolo: ilustraciones del canal. Voz sintética.

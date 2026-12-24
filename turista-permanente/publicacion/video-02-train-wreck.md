@@ -6,7 +6,7 @@ En Whistler hay vagones de tren en medio del bosque… y los árboles están int
 
 ¿Ya fuiste al Train Wreck? ¿Qué historia de Whistler quieres que cuente? 👇
 
-#whistler #trainwreck #canada #historia #latinosencanada #turistapermanente
+#whistler #trainwreck #canada #historia #turistapermanente
 
 Fotos: Ruth Hartnup (CC BY 2.0, Flickr). Historia: Whistler Museum / Pique Newsmagazine. Voz sintética.
 
@@ -21,7 +21,7 @@ Tres vagones con madera quedaron atorados entre la roca y el ferrocarril no pudo
 
 Hoy llegas por un sendero corto y un puente colgante sobre el río Cheakamus. Síguenos para más historias de Whistler ❄️
 
-#whistler #whistlerbc #trainwreck #canada #britishcolumbia #historia #senderismo #latinosencanada #turistapermanente
+#whistler #trainwreck #historia #latinosencanada #turistapermanente
 
 —
 Fotos: Ruth Hartnup (CC BY 2.0, Flickr). Fuente: Whistler Museum, "Train Wreck Mystery Revealed" (S. Drewery), vía Pique Newsmagazine, 8 ago 2026. Voz sintética.

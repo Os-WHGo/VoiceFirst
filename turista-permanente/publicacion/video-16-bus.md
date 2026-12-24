@@ -7,7 +7,7 @@ Publicar: martes 22 dic.
 
 ¿Cuál ruta usas más? 👇
 
-#whistler #bus #transporte #invierno #canada #turistapermanente
+#whistler #bus #transporte #invierno #turistapermanente
 
 Datos: BC Transit y Tourism Whistler (dic 2026). Fotos: Joe Shlabotnik (CC BY 2.0), Richie Diesterheft (CC BY-SA 2.0), Ruth Hartnup (CC BY 2.0). Mapa: © OpenStreetMap (ODbL), Sentinel-2 cloudless 2016 de EOX (CC BY 4.0), AWS Terrain Tiles. Cartel de tarifas: ilustración del canal. Voz sintética.
 Ajustes: portada = «31 DIC · BUS GRATIS». Activa "Contenido generado por IA".
@@ -25,7 +25,7 @@ Guía de sobrevivencia · El bus que te salva 🚌
 
 Guárdalo 📌 y síguenos para más guías de Whistler.
 
-#whistler #whistlertransit #britishcolumbia #canada #viajaracanada #latinosencanada #turistapermanente
+#whistler #whistlertransit #viajaracanada #latinosencanada #turistapermanente
 
 —
 Fuentes: bctransit.com/whistler (tarifas), whistler.com (Getting around / Transit). Fotos: Joe Shlabotnik (CC BY 2.0), Richie Diesterheft (CC BY-SA 2.0), Ruth Hartnup (CC BY 2.0). Mapa: © OpenStreetMap (ODbL), Sentinel-2 cloudless 2016 de EOX (CC BY 4.0), AWS Terrain Tiles. Voz sintética.

@@ -6,7 +6,7 @@ Más de 3 kilómetros colgado sin una sola torre 😳🚡 Y solo 2 de 28 cabinas
 
 👇 ¿Te subirías a la de vidrio?
 
-#whistler #peak2peak #canada #gondola #viajes #turistapermanente
+#whistler #peak2peak #canada #gondola #turistapermanente
 
 Fotos: Ruth Hartnup y John Johnston (CC BY 2.0, Flickr). Mapa: © OpenStreetMap (ODbL), Sentinel-2 cloudless 2016 de EOX (CC BY 4.0), AWS Terrain Tiles. Datos: Whistler Blackcomb. Voz sintética.
 Ajustes: portada = contador "3.024 M · SIN UNA SOLA TORRE" (segundo 10). Activa "Contenido generado por IA".
@@ -22,7 +22,7 @@ Peak 2 Peak: 11 minutos entre dos montañas 🚡
 
 ¿Te subes? Síguenos para descubrir Whistler conmigo ❄️
 
-#whistler #peak2peak #whistlerblackcomb #canada #britishcolumbia #viajes #latinosencanada #turistapermanente
+#whistler #peak2peak #whistlerblackcomb #latinosencanada #turistapermanente
 
 —
 Fotos: Ruth Hartnup y John Johnston (CC BY 2.0, Flickr). Mapa: © OpenStreetMap (ODbL), Sentinel-2 cloudless 2016 de EOX (CC BY 4.0), AWS Terrain Tiles. Datos: Whistler Blackcomb. Voz sintética.

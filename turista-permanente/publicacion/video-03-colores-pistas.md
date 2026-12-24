@@ -6,7 +6,7 @@ Verde, azul, negro y doble negro ⛷️ Guárdalo antes de tu primer día en Whi
 
 ¿Tú de qué color eres? 👇
 
-#whistler #esqui #snowboard #canada #consejos #turistapermanente
+#whistler #esqui #snowboard #canada #turistapermanente
 
 Fotos: Murray Foubister (CC BY-SA 2.0, Wikimedia Commons) y Ruth Hartnup (CC BY 2.0, Flickr). Mapa: © OpenStreetMap (ODbL), Sentinel-2 cloudless 2016 de EOX (CC BY 4.0), relieve AWS Terrain Tiles. Datos: Whistler Blackcomb. Voz sintética.
 Ajustes: portada = los cuatro símbolos. Activa "Contenido generado por IA".
@@ -23,7 +23,7 @@ La dificultad es relativa a cada montaña, por eso Whistler Blackcomb recomienda
 
 Guárdalo 📌 y síguenos para más guías de Whistler ❄️
 
-#whistler #whistlerblackcomb #esqui #snowboard #canada #principiantes #latinosencanada #turistapermanente
+#whistler #esqui #snowboard #latinosencanada #turistapermanente
 
 —
 Fotos: Murray Foubister (CC BY-SA 2.0, Wikimedia Commons) y Ruth Hartnup (CC BY 2.0, Flickr). Mapa: © OpenStreetMap (ODbL), Sentinel-2 cloudless 2016 de EOX (CC BY 4.0), relieve AWS Terrain Tiles. Datos: Whistler Blackcomb (Mountain Atlas 2026-27 y Mountain Information). Letreros dibujados por el canal. Voz sintética.
