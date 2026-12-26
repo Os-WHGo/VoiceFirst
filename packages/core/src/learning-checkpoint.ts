@@ -21,7 +21,17 @@ export interface LearningCheckpoint {
  progress:CourseProgress;
  session:LearningSessionState|null;
 }
+// Hashing the whole course (~900 activities per language) costs ~100 ms in pure JS; the app keeps one activities array
+// per target (useMemo), so cache the digest per array instead of recomputing it on every voice turn.
+const catalogDigests=new WeakMap<readonly SessionActivity[],string>();
 export function learningCatalogDigest(activities:readonly SessionActivity[]):string{
+ const cached=catalogDigests.get(activities);
+ if(cached!==undefined)return cached;
+ const digest=computeCatalogDigest(activities);
+ catalogDigests.set(activities,digest);
+ return digest;
+}
+function computeCatalogDigest(activities:readonly SessionActivity[]):string{
  // ASCII JSON avoids requiring TextEncoder/Buffer on native JS runtimes.
  const ascii=canonicalJSON({activities,policy:provisionalPedagogyPolicy}).replace(/[\u007f-\uffff]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
  return sha256Bytes(Uint8Array.from(ascii,c=>c.charCodeAt(0)));

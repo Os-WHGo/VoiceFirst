@@ -1,6 +1,6 @@
 /** VoiceFirst curriculum map v1 (2026-12-26): the same units for all six target languages, so every one of the
  * 30 known→target pairings follows one structure. CEFR levels are a design reference only, never a certification.
- * A1, A2 and B1 are live (playable lessons, AI-written/reviewed, no human native review yet). B2–C2 stay planned in learning-paths.ts (curriculumUnitBlueprint);
+ * A1, A2, B1 and B2 are live (playable lessons, AI-written/reviewed, no human native review yet). C1–C2 stay planned in learning-paths.ts (curriculumUnitBlueprint);
  * some have editorial drafts for en-CA, fr-CA and es that are not playable.
  */
 import type {LocalizedText} from './course.js';
@@ -11,7 +11,7 @@ const t=(en:string,fr:string,es:string,pt:string,de:string,it:string):LocalizedT
 export type UnitStatus='live';
 export interface CurriculumUnit {
  id:string;
- level:'A1'|'A2'|'B1';
+ level:'A1'|'A2'|'B1'|'B2';
  title:LocalizedText;
  /** Topic keys in teaching order. For live units each maps to one playable lesson per language. */
  topics:readonly string[];
@@ -96,16 +96,31 @@ export const b1Units:readonly CurriculumUnit[]=[
  b1('b1-conversation',t('Longer conversations','Conversations plus longues','Conversaciones más largas','Conversas mais longas','Längere Gespräche','Conversazioni più lunghe'),['follow-up-question','interrupt-politely','what-i-mean','agree-partly','end-conversation']),
 ];
 export const b1LessonCount:number=b1Units.reduce((n,unit)=>n+unit.topics.length,0);
-/** Live units in teaching order (A1, A2, B1). */
-export const courseUnits:readonly CurriculumUnit[]=[...a1Units,...a2Units,...b1Units];
-export const courseLessonCount:number=a1LessonCount+a2LessonCount+b1LessonCount;
+const b2:(id:string,title:LocalizedText,topics:readonly string[])=>CurriculumUnit=(id,title,topics)=>({id,level:'B2',status:'live',title,topics});
+/** B2: 8 units (one per blueprint family), 40 functions. Voice-first: "critical reading" and "extended writing" are taught
+ * as speaking about a text and as long formal spoken messages. Follows B1 in the prerequisite chain. */
+export const b2Units:readonly CurriculumUnit[]=[
+ b2('b2-argument',t('Arguing with evidence','Argumenter avec des preuves','Argumentar con datos','Argumentar com dados','Mit Belegen argumentieren','Argomentare con dati'),['support-claim','give-example','counter-argument','draw-conclusion','cause-effect']),
+ b2('b2-instructions',t('Complex instructions','Consignes complexes','Instrucciones complejas','Instruções complexas','Komplexe Anleitungen','Istruzioni complesse'),['explain-process','give-warning','troubleshoot','check-understood','set-conditions']),
+ b2('b2-professional',t('Professional communication','Communication professionnelle','Comunicación profesional','Comunicação profissional','Berufliche Kommunikation','Comunicazione professionale'),['formal-request','present-results','handle-objection','delegate-politely','follow-up-message']),
+ b2('b2-abstract',t('Abstract topics','Sujets abstraits','Temas abstractos','Temas abstratos','Abstrakte Themen','Temi astratti'),['past-hypothesis','speculate','express-values','weigh-abstract','generalize-carefully']),
+ b2('b2-negotiation',t('Negotiating','Négocier','Negociar','Negociar','Verhandeln','Negoziare'),['make-offer','counter-offer','find-compromise','attach-condition','close-deal']),
+ b2('b2-critical-reading',t('Talking about what you read','Parler de ce qu’on lit','Hablar de lo que lees','Falar do que você lê','Über Gelesenes sprechen','Parlare di ciò che leggi'),['summarize-text','cite-source','question-reliability','main-argument','author-view']),
+ b2('b2-formal-messages',t('Long formal messages','Longs messages formels','Mensajes formales largos','Mensagens formais longas','Lange förmliche Nachrichten','Messaggi formali lunghi'),['formal-opening','structure-message','formal-closing','request-information','formal-apology']),
+ b2('b2-debate',t('Debating','Débattre','Debatir','Debater','Diskutieren','Dibattere'),['take-the-floor','concede-point','rebut','clarify-position','sum-up-debate']),
+];
+export const b2LessonCount:number=b2Units.reduce((n,unit)=>n+unit.topics.length,0);
+/** Live units in teaching order (A1, A2, B1, B2). */
+export const courseUnits:readonly CurriculumUnit[]=[...a1Units,...a2Units,...b1Units,...b2Units];
+export const courseLessonCount:number=a1LessonCount+a2LessonCount+b1LessonCount+b2LessonCount;
 export function a2LessonId(language:TargetLanguage,topic:string):string{return `${language}-a2-${topic}`;}
 export function b1LessonId(language:TargetLanguage,topic:string):string{return `${language}-b1-${topic}`;}
+export function b2LessonId(language:TargetLanguage,topic:string):string{return `${language}-b2-${topic}`;}
 /** Lesson id of a topic inside a live unit, at that unit's level. */
 export function unitLessonId(unit:CurriculumUnit,language:TargetLanguage,topic:string):string{
- return unit.level==='A1'?a1LessonId(language,topic):unit.level==='A2'?a2LessonId(language,topic):b1LessonId(language,topic);
+ return unit.level==='A1'?a1LessonId(language,topic):unit.level==='A2'?a2LessonId(language,topic):unit.level==='B1'?b1LessonId(language,topic):b2LessonId(language,topic);
 }
-/** Whole playable course order: the prerequisite chain runs through A1, A2 and B1. */
+/** Whole playable course order: the prerequisite chain runs through A1, A2, B1 and B2. */
 export function courseLessonOrder(language:TargetLanguage):string[]{
  return courseUnits.flatMap(unit=>unit.topics.map(topic=>unitLessonId(unit,language,topic)));
 }
@@ -123,4 +138,10 @@ export const b1BlueprintCoverage:Readonly<Record<string,readonly string[]>>={
  'narrating-events':['b1-narrating'],'explaining-opinions':['b1-opinions'],'workplace-collaboration':['b1-workplace'],
  'media-and-culture':['b1-media-culture'],'handling-unexpected-situations':['b1-unexpected'],'personal-goals':['b1-goals'],
  'community-and-society':['b1-community'],'extended-conversations':['b1-conversation'],
+};
+/** Which live B2 unit covers each B2 family of the planning blueprint (learning-paths.ts). */
+export const b2BlueprintCoverage:Readonly<Record<string,readonly string[]>>={
+ 'argument-and-evidence':['b2-argument'],'complex-instructions':['b2-instructions'],'professional-communication':['b2-professional'],
+ 'abstract-topics':['b2-abstract'],'negotiation':['b2-negotiation'],'critical-reading':['b2-critical-reading'],
+ 'extended-writing':['b2-formal-messages'],'discussion-and-debate':['b2-debate'],
 };

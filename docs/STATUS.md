@@ -8,6 +8,7 @@
 - **Malla v1 y A1 completo (rama `claude/voicefirst-curriculum-a1-20261226`):** 58 lecciones A1 jugables por idioma en 11 unidades, en los seis idiomas (348 en total; antes 14 por idioma). Revisión por IA por idioma aplicada; falta revisión humana nativa y prueba física. A2–C2 sigue planificado, no jugable. No es certificación MCER ([CURRICULUM_MAP_2026_12_26.md](CURRICULUM_MAP_2026_12_26.md)).
 - **A2 jugable (rama `claude/voicefirst-curriculum-a2-20261226`):** 40 lecciones A2 por idioma en 8 unidades; el curso jugable pasa a 98 lecciones por idioma (A1 + A2). Autoría y revisión por IA; falta revisión humana nativa y prueba física. B1–C2 sigue planificado.
 - **B1 jugable (rama `claude/voicefirst-curriculum-b1-20261226`):** 40 lecciones B1 por idioma en 8 unidades; el curso jugable pasa a 138 lecciones por idioma (A1 + A2 + B1). Autoría por IA; falta revisión humana nativa y prueba física. B2–C2 sigue planificado.
+- **B2 jugable (rama `claude/voicefirst-curriculum-b2-20261226`):** 40 lecciones B2 por idioma; el curso jugable pasa a 178 lecciones por idioma (A1 a B2). Paquetes de voz de hasta 400 clips. Turnos de voz más rápidos porque la huella del catálogo se guarda y no se recalcula en cada turno. Autoría por IA; falta revisión humana nativa. C1–C2 sigue planificado.
 
 ---
 
