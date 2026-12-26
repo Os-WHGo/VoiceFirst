@@ -3,6 +3,7 @@
 - **Auditoría de continuidad:** el último avance funcional sigue siendo la PR #26 (`3362e09`, 14-11-2026 UTC): 882/882, Android compilado e iOS Simulator arrancado (`passed=true`). Las ramas `claude/*` de noviembre y diciembre no contienen código de VoiceFirst.
 - **Seguridad npm:** con el lockfile de la PR #26, la base de avisos actual da 8 hallazgos (1 crítico, 2 altos). El parche compatible dentro de SDK 57 los reduce a **3 moderados, 0 altos, 0 críticos** sin overrides ni cambios de manifiesto. El gate sigue `readyForMerge:false` por minimatch 10 en `@expo/fingerprint`. Detalle: [SECURITY_NPM_COMPATIBLE_PATCH_2026_12_26.md](SECURITY_NPM_COMPATIBLE_PATCH_2026_12_26.md).
 - Sin cambios de currículo, App.tsx, configuración nativa ni flujos Android. Pruebas físicas pendientes.
+- **Responsabilidades:** desde el 26-12-2026 Claude Code es el único desarrollador, incluido el currículo ([GOVERNANCE_2026_12_26.md](GOVERNANCE_2026_12_26.md)).
 
 ---
 
