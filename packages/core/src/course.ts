@@ -6,6 +6,7 @@ import { extendedOfflineLessons } from './extended-course.js';
 import { a1NewLessons } from './a1-course.js';
 import { courseLessonOrder } from './curriculum-map.js';
 import { a2Lessons } from './a2-course.js';
+import { b1Lessons } from './b1-course.js';
 import { matchesAnswerPattern } from './answer-patterns.js';
 
 export type CourseStage = 'listen' | 'repeat' | 'recall' | 'checkpoint';
@@ -28,7 +29,7 @@ export interface CourseExercise {
 export interface OfflineLesson {
   id: string;
   language: TargetLanguage;
-  band: 'A0'|'A1'|'A2';
+  band: 'A0'|'A1'|'A2'|'B1';
   goal: LocalizedText;
   context: string;
   exercises: readonly CourseExercise[];
@@ -78,9 +79,9 @@ export const offlineLessons: readonly OfflineLesson[] = targetLanguages.flatMap(
       exercises:[exercise('listen','help',1), exercise('repeat','help',2), exercise('recall','help',3), exercise('checkpoint','help',4)] }
   ];
 });
-/** Full playable catalogue (A1 then A2) per language, ordered by the curriculum map and chained: each lesson requires the previous one. */
+/** Full playable catalogue (A1, A2, B1) per language, ordered by the curriculum map and chained: each lesson requires the previous one. */
 const catalogue:ReadonlyMap<TargetLanguage,readonly OfflineLesson[]>=new Map(targetLanguages.map(language=>{
-  const byId=new Map([...offlineLessons,...extendedOfflineLessons,...a1NewLessons,...a2Lessons].filter(l=>l.language===language).map(l=>[l.id,l] as const));
+  const byId=new Map([...offlineLessons,...extendedOfflineLessons,...a1NewLessons,...a2Lessons,...b1Lessons].filter(l=>l.language===language).map(l=>[l.id,l] as const));
   const order=courseLessonOrder(language);
   if(order.length!==byId.size||order.some(id=>!byId.has(id)))throw new Error(`Curriculum map and lessons disagree for ${language}`);
   return [language,Object.freeze(order.map((id,i)=>{

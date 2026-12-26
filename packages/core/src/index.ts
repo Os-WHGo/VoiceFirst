@@ -198,3 +198,5 @@ export * from './a1-course.js';
 export * from './a1-review-variants.js';
 export {a2TopicKeys,a2TopicGoals,a2TopicIntent,type A2LessonTopic} from './a2-topics.js';
 export * from './a2-course.js';
+export {b1TopicKeys,b1TopicGoals,b1TopicIntent,type B1LessonTopic} from './b1-topics.js';
+export * from './b1-course.js';

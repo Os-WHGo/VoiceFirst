@@ -20,13 +20,16 @@ test('every prerequisite points to a lesson in the same language',()=>{
 test('lessons follow the curriculum map: each unit in order, each lesson requires the previous one',()=>{
  assert.equal(a1Units.length,11);
  assert.equal(a2Units.length,8);
- assert.equal(courseLessonCount,a1LessonCount+40);
+ assert.equal(courseLessonCount,a1LessonCount+80);
  for(const locale of targetLanguages){
   const lessons=lessonsFor(locale),order=courseLessonOrder(locale);
   // A2 starts right after the last A1 lesson and requires it.
   const firstA2=lessons.findIndex(l=>l.band==='A2');
   assert.equal(firstA2,a1LessonCount);
-  assert.ok(lessons.slice(0,firstA2).every(l=>l.band!=='A2')&&lessons.slice(firstA2).every(l=>l.band==='A2'));
+  const firstB1=lessons.findIndex(l=>l.band==='B1');
+  assert.equal(firstB1,a1LessonCount+40);
+  assert.ok(lessons.slice(0,firstA2).every(l=>l.band==='A0'||l.band==='A1')&&lessons.slice(firstA2,firstB1).every(l=>l.band==='A2')&&lessons.slice(firstB1).every(l=>l.band==='B1'));
+  assert.equal(lessons[firstB1].prerequisite,lessons[firstB1-1].id);
   assert.equal(lessons[firstA2].prerequisite,lessons[firstA2-1].id);
   assert.deepEqual(lessons.map(l=>l.id),order);
   assert.equal(lessons[0].id,`${locale}-a0-greeting`);
