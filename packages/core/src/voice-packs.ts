@@ -5,13 +5,31 @@
 import {authoredVoiceCues,cueFingerprint,voiceLocales,type VoiceAsset} from './voice-library.js';
 import {targetLanguages,type TargetLanguage} from './types.js';
 
+/** How a clip was produced. Absent means a human recording (schema-1 packs predate this field). */
+export type CueProduction='human-recording'|'synthetic-tts';
+/** Mandatory provenance for machine-generated narration; it is never presented as a human voice. */
+export interface SynthesisProvenance {
+  engine:string;
+  model:string;
+  /** SPDX id or licence name of the voice weights, e.g. CC0-1.0. */
+  modelLicense:string;
+  /** Where the exact weights were obtained (URL or release id). */
+  modelSource:string;
+  /** Accent actually spoken by the voice, e.g. es-ES. Must equal the pack locale. */
+  voiceLocale:string;
+}
 export interface RecordedCue extends VoiceAsset {
   bytes:number;
   durationMs:number;
   rightsOwner:string;
   rightsReference:string;
   reviewer:string;
+  production?:CueProduction;
+  synthesis?:SynthesisProvenance;
 }
+/** Synthetic narration is accepted only from voices whose weights permit redistribution of output. */
+export const permittedSyntheticVoiceLicenses:readonly string[]=['CC0-1.0','CC-BY-4.0','Apache-2.0','MIT'];
+export function cueProduction(cue:RecordedCue):CueProduction{return cue.production??'human-recording';}
 export interface VoicePack {
   schema:1;
   id:string;
@@ -59,6 +77,20 @@ export function inspectVoicePack(value:unknown):PackInspection {
     }
     if(row.license==='licensed-third-party' && (!row.permissionReference?.trim() || row.permissionReference.length>200))
       errors.push(`Recording ${index}: third-party permission missing`);
+    if(row.production!==undefined&&row.production!=='human-recording'&&row.production!=='synthetic-tts')
+      errors.push(`Recording ${index}: unknown production kind`);
+    if(row.production==='synthetic-tts'){
+      const s=row.synthesis as Partial<SynthesisProvenance>|undefined;
+      if(!s||typeof s!=='object')errors.push(`Recording ${index}: synthetic clip without provenance`);
+      else{
+        for(const key of ['engine','model','modelLicense','modelSource','voiceLocale'] as const)
+          if(typeof s[key]!=='string'||!s[key]!.trim()||s[key]!.length>200)errors.push(`Recording ${index}: missing synthesis ${key}`);
+        if(typeof s.modelLicense==='string'&&!permittedSyntheticVoiceLicenses.includes(s.modelLicense))
+          errors.push(`Recording ${index}: voice licence not permitted for redistribution`);
+        if(typeof s.voiceLocale==='string'&&s.voiceLocale!==p.locale)
+          errors.push(`Recording ${index}: synthetic voice accent differs from pack locale`);
+      }
+    }else if(row.synthesis!==undefined)errors.push(`Recording ${index}: synthesis provenance on a non-synthetic clip`);
   }
   if(errors.length)return{valid:false,errors};
   const missing=authoredVoiceCues.filter(c=>c.language===p.language&&!seenId.has(c.id)).map(c=>c.id);
