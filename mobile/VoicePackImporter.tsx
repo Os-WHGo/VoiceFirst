@@ -1,7 +1,7 @@
 /** User-initiated, local only. Scan installed bytes on demand, not self-declared claims. */
 import React,{useEffect,useRef,useState} from 'react';
 import {View,Text,Pressable,StyleSheet} from 'react-native';
-import {selectAndInstallVoicePack} from './install-voice-pack';
+import {selectAndInstallVoicePack,installVoicePackFromFolder,type VoicePackImportResult} from './install-voice-pack';
 import {inspectInstalledNarrations,type InstalledNarrationStatus} from './installed-voice-pack';
 import {playCuratedVoice,stopCuratedVoice} from './curated-voice-output';
 import {voiceCueById,type TargetLanguage} from '@voicefirst/core';
@@ -10,6 +10,7 @@ export function VoicePackImporter({target}:{target:TargetLanguage}){
  const [scanning,setScanning]=useState(false);
  const [status,setStatus]=useState('');
  const [installed,setInstalled]=useState<InstalledNarrationStatus|null>(null);
+ const [pendingReplace,setPendingReplace]=useState<Extract<VoicePackImportResult,{kind:'exists'}>|null>(null);
  const generation=useRef(0);
  const lock=useRef(false);
  const refresh=async(language:TargetLanguage)=>{
@@ -27,6 +28,13 @@ export function VoicePackImporter({target}:{target:TargetLanguage}){
   lock.current=true;setWorking(true);setStatus('');
   try{
    const r=await selectAndInstallVoicePack();
+   await report(r);
+  }catch{setStatus('La importación no pudo terminar. No se modificó un paquete anterior.');}
+  finally{lock.current=false;setWorking(false);}
+ };
+ const report=async(r:VoicePackImportResult)=>{
+   setPendingReplace(null);
+   if(r.kind==='exists'){setPendingReplace(r);setStatus(`Ya hay un paquete instalado para ${r.language}. Nada se copió. ¿Quieres reemplazarlo por el de esta carpeta?`);return;}
    if(r.kind==='installed'){
     setStatus(r.synthetic>0
      ?`Se importaron ${r.clips} clips para ${r.language} (${r.synthetic} con voz sintética generada por computadora, no grabaciones humanas); faltan ${r.missing}, que usarán la voz del sistema.`
@@ -34,7 +42,12 @@ export function VoicePackImporter({target}:{target:TargetLanguage}){
     await refresh(target);
    }else if(r.kind==='rejected')setStatus(`Importación detenida: ${r.reason}`);
    else setStatus('No se importó ninguna carpeta.');
-  }catch{setStatus('La importación no pudo terminar. No se modificó un paquete anterior.');}
+ };
+ const replace=async()=>{
+  if(lock.current||!pendingReplace)return;
+  lock.current=true;setWorking(true);
+  try{await report(await installVoicePackFromFolder(pendingReplace.folder,{replace:true}));}
+  catch{setStatus('El reemplazo no pudo terminar. Se conserva el paquete anterior.');}
   finally{lock.current=false;setWorking(false);}
  };
  const play=()=>{
@@ -53,12 +66,16 @@ export function VoicePackImporter({target}:{target:TargetLanguage}){
      :'';
  return <View style={s.wrap}>
   <Text style={s.title}>Narraciones originales · almacenamiento local</Text>
-  <Text style={s.info}>Elige una carpeta con pack.json y clips WAV originales o autorizados. Se valida la estructura real del audio, la duración, SHA-256, las rutas y los datos de derechos. No se reemplazan paquetes instalados.</Text>
+  <Text style={s.info}>Elige una carpeta con pack.json y clips WAV originales o autorizados. Se valida la estructura real del audio, la duración, SHA-256, las rutas y los datos de derechos. Un paquete instalado solo se reemplaza si lo confirmas; si algo falla, se conserva el anterior.</Text>
   {!!summary&&<Text accessibilityLiveRegion="polite" style={installed?.kind==='invalid'?s.warning:s.info}>{summary}</Text>}
   <Pressable accessibilityRole="button" disabled={working} style={s.button} onPress={()=>void select()}><Text style={s.action}>{working?'Validando archivos…':'Importar narraciones desde carpeta'}</Text></Pressable>
   <Pressable accessibilityRole="button" disabled={scanning||working} style={s.button} onPress={()=>void refresh(target)}><Text style={s.action}>{scanning?'Revisando audios…':'Verificar narraciones instaladas'}</Text></Pressable>
   {installed?.kind==='valid'&&<Pressable accessibilityRole="button" style={s.button} onPress={play}><Text style={s.action}>{installed.synthetic>0?'Escuchar un clip de prueba (voz sintética)':'Escuchar un clip grabado de prueba'}</Text></Pressable>}
   {!!status&&<Text accessibilityLiveRegion="polite" style={s.info}>{status}</Text>}
+  {pendingReplace&&<View style={{gap:8}}>
+   <Pressable accessibilityRole="button" disabled={working} style={s.button} onPress={()=>void replace()}><Text style={s.action}>{working?'Reemplazando…':`Reemplazar el paquete de ${pendingReplace.language}`}</Text></Pressable>
+   <Pressable accessibilityRole="button" disabled={working} style={s.button} onPress={()=>{setPendingReplace(null);setStatus('Se conserva el paquete instalado.');}}><Text style={s.action}>Cancelar</Text></Pressable>
+  </View>}
   <Text style={s.note}>Las 194 grabaciones planificadas aún no existen como colección oficial. Hash íntegro no equivale a firma del autor ni certificación de acento. El selector, Bluetooth y salida de audio requieren pruebas físicas iOS/Android.</Text>
  </View>;
 }
