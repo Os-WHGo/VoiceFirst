@@ -206,3 +206,5 @@ export {c1TopicKeys,c1TopicGoals,c1TopicIntent,type C1LessonTopic} from './c1-to
 export * from './c1-course.js';
 export {c2TopicKeys,c2TopicGoals,c2TopicIntent,type C2LessonTopic} from './c2-topics.js';
 export * from './c2-course.js';
+export * from './course-languages.js';
+export * from './cefr-alignment.js';

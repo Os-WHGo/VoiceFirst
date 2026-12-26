@@ -197,6 +197,29 @@ El progreso guardado con el orden antiguo de 14 lecciones se sigue cargando: una
 - **Voz:** unos 285 textos distintos por idioma, dentro del límite de 400 clips.
 - **C2 no es certificación.** La app no afirma que el alumno alcance un nivel "casi nativo": los nombres de unidad describen la función que se practica.
 
+## Alineación con el Volumen Complementario del MCER (2020)
+
+`packages/core/src/cefr-alignment.ts` relaciona cada una de las 51 unidades jugables con las escalas ilustrativas del
+Volumen Complementario. Solo guarda identificadores y nombres cortos de escala (© Consejo de Europa, 2020); no copia el
+texto de los descriptores. Es criterio editorial propio, no una certificación. `cefrCoverage()` da la matriz escala ×
+unidades × niveles, y `cefr-alignment.test.mjs` exige que toda unidad tenga escalas válidas y que ninguna escala listada
+quede sin unidad.
+
+Toda lección practica comprensión oral, control fonológico (practicado, nunca evaluado a partir de la transcripción) y
+repertorio léxico.
+
+Huecos que muestra la matriz (propuestas para nuevas unidades, pendientes de decisión):
+- **Mediación** empieza en B1. El Volumen Complementario tiene descriptores de mediación desde A1/A2 (transmitir
+  información concreta entre dos idiomas). Para una app que enseña entre seis idiomas, una unidad A2 de mediación
+  sencilla (idioma propio ↔ idioma meta) encaja muy bien.
+- **Plurilingüe** solo aparece en C1–C2. Se puede aprovechar el idioma nativo del alumno desde A2 (cognados, puentes).
+- **Pedir aclaraciones** solo en A1; conviene reciclarlo en B1–B2 (reformular, comprobar comprensión).
+- **Escuchar medios y grabaciones**, **telecomunicaciones** y **conversación entre otras personas** tienen poca
+  presencia. Son especialmente útiles en una app de voz.
+
+Recursos abiertos revisados (licencias verificadas en sus páginas primarias): `docs/CEFR_OPEN_RESOURCES_2026_12_26.md`.
+No se ha ingerido ningún dato de terceros.
+
 ## Lo que no se afirma
 
 - No es un curso certificado MCER/CEFR. Los descriptores A1 son solo una referencia de diseño.

@@ -299,7 +299,8 @@ export function LearningSessionCourse({nativeLanguage,target,guideLocale=null,ra
       void commandMic.start(commandState.current.id,{waitForNativeEnd:true});
   });
  },[choiceRetry]);
- const action=(label:string,fn:()=>void,disabled=runtime.busy||runtime.blocked||!foreground)=><Pressable accessibilityRole="button" accessibilityState={{disabled}} disabled={disabled} style={[s.button,disabled&&s.disabled]} onPress={fn}><Text style={s.text}>{label}</Text></Pressable>;
+ const action=(label:string,fn:()=>void,disabled=runtime.busy||runtime.blocked||!foreground,variant:'normal'|'primary'|'quiet'='normal')=><Pressable accessibilityRole="button" accessibilityState={{disabled}} disabled={disabled} style={[s.button,variant==='primary'&&s.primary,variant==='quiet'&&s.quiet,disabled&&s.disabled]} onPress={fn}><Text style={variant==='primary'?s.primaryText:variant==='quiet'?s.quietText:s.text}>{label}</Text></Pressable>;
+ const notReady=runtime.busy||runtime.blocked||!foreground;
  return <View style={s.wrap}>
   <Text style={s.title}>{c[0]}</Text>
   {!runtime.value&&!runtime.blocked&&<Text style={s.text}>{c[20]}</Text>}
@@ -343,10 +344,11 @@ export function LearningSessionCourse({nativeLanguage,target,guideLocale=null,ra
    })}{action(c[15]!,()=>{stop();setPendingCommand(null);})}</View>
   </>}
   {session?.status==='active'&&<>
-   <Text style={s.text}>{session.position+1} / {session.queue.length} · {activity?.goal[known]}</Text>
+   <View accessibilityRole="progressbar" accessibilityValue={{min:0,max:session.queue.length,now:session.position+1}} style={s.track}><View style={[s.trackFill,{width:`${Math.round((session.position+1)/Math.max(1,session.queue.length)*100)}%`}]}/></View>
+   <Text style={s.step}>{session.position+1} / {session.queue.length} · {activity?.goal[known]}</Text>
    <Text style={s.phrase}>{instruction}</Text>
-   {(activity?.kind==='listen'||activity?.kind==='repeat')&&<Text style={s.phrase}>{activity.model}</Text>}
-   <View style={s.row}>{action(c[3]!,()=>send({type:'pause'}))}{action(c[16]!,()=>play(instruction,known))}{action(c[4]!,()=>send({type:'continue'}))}</View>
+   {(activity?.kind==='listen'||activity?.kind==='repeat')&&<View style={s.focus}><Text style={s.model}>{activity.model}</Text></View>}
+   <View style={s.row}>{action(c[4]!,()=>send({type:'continue'}),notReady,'primary')}{action(c[16]!,()=>play(instruction,known))}{action(c[3]!,()=>send({type:'pause'}))}</View>
    {narration&&<View style={s.row}>{action(c[9]!,()=>play(narration.text,narration.language))}{action(c[10]!,()=>play(narration.text,narration.language,true))}</View>}
    {activity?.kind==='choice'&&<View style={s.row}>{(prompt?.kind==='prompt'?prompt.options:undefined)?.map((o,i)=><React.Fragment key={o.id}>{action(`${voiceChoiceLabel(known,i)}: ${o.text}`,()=>send({type:'choose',optionId:o.id}),!ready||heardActivity!==activity.id)}</React.Fragment>)}</View>}
    {activity?.kind==='choice'&&<Text style={s.note}>{voiceChoiceCommandHint(known)}</Text>}
@@ -370,7 +372,7 @@ export function LearningSessionCourse({nativeLanguage,target,guideLocale=null,ra
     <Text style={s.note}>{answerConfirmationCopy[known]}</Text>
     <View style={s.row}>{action(c[14]!,()=>send({type:'confirm'}))}{action(c[15]!,()=>send({type:'reject'}))}</View>
    </>}
-   <View style={s.row}>{action(c[11]!,()=>send({type:'hint'}))}{action(c[12]!,()=>send({type:'skip'}))}{action(c[17]!,()=>send({type:'request-corrections'}))}{action(c[13]!,()=>send({type:'finish'}))}</View>
+   <View style={s.row}>{action(c[11]!,()=>send({type:'hint'}),notReady,'quiet')}{action(c[12]!,()=>send({type:'skip'}),notReady,'quiet')}{action(c[17]!,()=>send({type:'request-corrections'}),notReady,'quiet')}{action(c[13]!,()=>send({type:'finish'}),notReady,'quiet')}</View>
    {activity&&(activity.kind==='listen'||activity.kind==='repeat')&&<>
     {action(showReading?c[23]!:c[22]!,()=>setShowReading(v=>!v))}
     {showReading&&<Text style={s.text}>{reading?`${reading.reading}\n${reading.approximateSyllables.join(' · ')}\n${reading.prominentSyllableIndex!==null?readingAidCopy[known].emphasis+': '+reading.approximateSyllables[reading.prominentSyllableIndex]+'\n':''}${reading.stressAndArticulation}\n${readingAidCopy[known].disclaimer}`:readingAidCopy[known].unavailable}</Text>}
@@ -393,4 +395,4 @@ export function LearningSessionCourse({nativeLanguage,target,guideLocale=null,ra
   <Text style={s.note}>{c[21]}</Text>
  </View>;
 }
-const s=StyleSheet.create({wrap:{backgroundColor:'#142339',borderColor:'#2B435A',borderWidth:1,borderRadius:18,padding:20,gap:12,marginTop:12},title:{color:'#F2F7FC',fontSize:20,fontWeight:'700'},text:{color:'#F2F7FC',fontSize:15,lineHeight:22},phrase:{color:'#F3DFC1',fontSize:18,lineHeight:26},warning:{color:'#FFE19C',fontSize:14,lineHeight:21},note:{color:'#A6BBD0',fontSize:12,lineHeight:18},row:{flexDirection:'row',flexWrap:'wrap',gap:8},button:{backgroundColor:'#22414A',borderColor:'#89D4C5',borderWidth:1,borderRadius:12,padding:12,minHeight:44},disabled:{opacity:0.45},input:{borderColor:'#567284',borderWidth:1,borderRadius:12,padding:12,minHeight:55,color:'#F2F7FC',fontSize:16}});
+const s=StyleSheet.create({wrap:{backgroundColor:'#142339',borderColor:'#2B435A',borderWidth:1,borderRadius:18,padding:20,gap:12,marginTop:12},title:{color:'#F2F7FC',fontSize:20,fontWeight:'700'},text:{color:'#F2F7FC',fontSize:15,lineHeight:22},phrase:{color:'#F3DFC1',fontSize:18,lineHeight:26},step:{color:'#89D4C5',fontSize:13,fontWeight:'700',lineHeight:19},track:{height:6,borderRadius:3,backgroundColor:'#22384D',overflow:'hidden'},trackFill:{height:6,borderRadius:3,backgroundColor:'#89D4C5'},focus:{backgroundColor:'#0F1D2E',borderColor:'#3D6A73',borderWidth:1,borderRadius:16,paddingVertical:22,paddingHorizontal:16,alignItems:'center'},model:{color:'#F2F7FC',fontSize:28,lineHeight:36,fontWeight:'700',textAlign:'center'},primary:{backgroundColor:'#89D4C5',borderColor:'#89D4C5'},primaryText:{color:'#0B2631',fontSize:15,fontWeight:'800',lineHeight:22},quiet:{backgroundColor:'transparent',borderColor:'#3A5468',minHeight:40,paddingVertical:9},quietText:{color:'#C4D3E0',fontSize:13,lineHeight:20},warning:{color:'#FFE19C',fontSize:14,lineHeight:21},note:{color:'#A6BBD0',fontSize:12,lineHeight:18},row:{flexDirection:'row',flexWrap:'wrap',gap:8},button:{backgroundColor:'#22414A',borderColor:'#89D4C5',borderWidth:1,borderRadius:12,padding:12,minHeight:44},disabled:{opacity:0.45},input:{borderColor:'#567284',borderWidth:1,borderRadius:12,padding:12,minHeight:55,color:'#F2F7FC',fontSize:16}});

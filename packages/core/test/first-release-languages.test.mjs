@@ -53,14 +53,15 @@ test('private beta selectability never represents C2 or public-release approval'
  assert.ok(firstPublicReleaseReadiness.blockers.includes('resolved-or-formally-reviewed-dependency-security-gate'));
 });
 
-test('mobile selectors visibly mark but disable coming-soon choices in both directions',()=>{
+test('mobile selectors gate on the complete playable A1–C2 course, still disable incomplete ones',()=>{
  const app=readFileSync(new URL('../../../mobile/App.tsx',import.meta.url),'utf8');
  assert.match(app,/targetLanguages\.map\(lang=>\{/);
  assert.match(app,/targetLanguages\.filter\(lang=>lang!==nativeLanguage\)\.map\(lang=>\{/);
- assert.match(app,/canSelectFirstReleaseLanguage\(lang\)/);
- assert.match(app,/canSelectFirstReleasePair\(nativeLanguage,lang\)/);
+ assert.match(app,/canSelectCourseLanguage\(lang\)/);
+ assert.match(app,/canSelectCoursePair\(nativeLanguage,lang\)/);
  assert.match(app,/disabled=\{!available\}/);
  assert.match(app,/disabled=\{disabled\}/);
  assert.match(app,/languageNames\[lang\]\+' · Próximamente'/);
- assert.match(app,/Lanzamiento público solo con los tres cursos completos hasta C2/);
+ assert.match(app,/aún sin revisión de hablantes nativos/);
+ assert.doesNotMatch(app,/Portugués, alemán e italiano llegarán próximamente/);
 });
