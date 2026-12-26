@@ -147,15 +147,55 @@ El progreso guardado con el orden antiguo de 14 lecciones se sigue cargando: una
   - "vous marquez un point" (fr-CA);
   - "The data clearly support/supports" (se aceptan las dos).
 
-## C1–C2 (planificado, no jugable)
+## C1 jugable (rama `claude/voicefirst-curriculum-c1-20261226`)
 
-Sigue el plan de `curriculumUnitBlueprint` en `learning-paths.ts`:
+- **40 lecciones C1 por idioma** en 8 unidades, una por familia C1 del plan (`c1BlueprintCoverage`). El curso pasa a **218 lecciones por idioma**, de A1 a C1.
 
-| Niveles | Unidades por nivel |
+| Unidad | Lecciones |
 |---|---|
-| C1–C2 | Matiz, registro, argumentación y mediación |
+| Matiz y registro | suavizar una crítica, subir el registro, afirmar con cautela, rechazar con tacto, eufemismo |
+| Lo que no se dice | leer entre líneas, insinuar, ironía, desacuerdo indirecto, expectativa implícita |
+| Argumentación académica | tesis, límites del argumento, matizar datos, perspectiva teórica, lo que aún no se sabe |
+| Presentaciones profesionales | abrir, guiar al público, pregunta difícil, recalcar, cerrar |
+| Analizar textos | tono, sesgo, comparar perspectivas, evaluar un argumento, subtexto |
+| Comunicación intercultural | malentendido, adaptarse al público, reparar una ofensa, explicar una costumbre, puntos en común |
+| Síntesis compleja | sintetizar opiniones, conciliar datos, resumir un tema complejo, sopesar, recomendar |
+| Precisión y estilo | palabra exacta, reformular, aclarar ambigüedad, descripción viva, versión concisa |
 
-Los borradores editoriales existentes (en-CA/fr-CA/es) no se publican hasta que tengan revisión. El siguiente paso es aplicar el mismo formato a C1 y C2.
+- **Revisión pendiente:**
+  - formas de "vosotros" en los modelos es-ES, con variantes en "ustedes";
+  - "macht Sinn" (de), aceptado solo como variante;
+  - concordancia en femenino de cortesía con Lei (it);
+  - patrones de lugar "Au/En {name}" (fr) y "Em/No/Na {name}" (pt).
+
+## C2 jugable (misma rama)
+
+- **40 lecciones C2 por idioma** en 8 unidades, una por familia C2 del plan (`c2BlueprintCoverage`). **La malla A1–C2 está completa en los seis idiomas: 258 lecciones por idioma** (A0 de inicio, A1 57, A2 40, B1 40, B2 40, C1 40 y C2 40), encadenadas.
+
+| Unidad | Lecciones |
+|---|---|
+| Lenguaje idiomático | modismo en contexto, juego de palabras, refrán con giro, soltura coloquial, frase hecha |
+| Implicaciones sutiles | doble sentido, advertencia velada, elogio que es crítica, vaguedad estratégica, pregunta tendenciosa |
+| Discurso especializado | lo técnico en palabras sencillas, definir un término, precisión jurídica, explicación médica, lenguaje de políticas |
+| Muchas fuentes, una visión | contrastar fuentes, mapa de un debate, resolver una contradicción, en qué coinciden, atribuir con precisión |
+| Dominio retórico | pregunta retórica, clímax, contraste, retomar una idea, cierre persuasivo |
+| Interpretación literaria | metáfora, narrador poco fiable, tema, estilo, final abierto |
+| Comunicación delicada | dar malas noticias, calmar una situación tensa, declaración de crisis, desbloquear una negociación, pésame |
+| Flexibilidad al hablar | cambiar de registro, parafrasear sobre la marcha, corregirse, humor a tiempo, improvisar |
+
+- **Modismos y refranes propios de cada idioma**, no traducidos del inglés. Algunos ejemplos:
+  - es: "al que madruga Dios le ayuda";
+  - it: "non dire gatto se non ce l’hai nel sacco";
+  - de: "der frühe Vogel…";
+  - fr-CA: "c’était pas si pire".
+- **Temas médicos y jurídicos:** frases genéricas, sin consejos y sin instituciones ni personas reales.
+- **Revisión pendiente:**
+  - juegos de palabras que dependen de la entonación de la voz sintética: "umfahren" (de) y "super/katastrophal";
+  - formas muy coloquiales de Quebec: "patente", "au feeling";
+  - "chisme" (es-ES), que significa "aparato" solo en España;
+  - vocabulario jurídico italiano muy técnico.
+- **Voz:** unos 285 textos distintos por idioma, dentro del límite de 400 clips.
+- **C2 no es certificación.** La app no afirma que el alumno alcance un nivel "casi nativo": los nombres de unidad describen la función que se practica.
 
 ## Lo que no se afirma
 
