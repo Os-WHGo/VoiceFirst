@@ -5,7 +5,8 @@ import {inspectVoicePack,type VoicePack,type RecordedCue} from './voice-packs.js
 export type WavImportPreflight={valid:true;pack:VoicePack;recordings:readonly RecordedCue[];missing:number;totalBytes:number}
  |{valid:false;errors:readonly string[]};
 export const MAX_LOCAL_AUDIO_BYTES=128*1024*1024;
-export const MAX_LOCAL_AUDIO_CLIPS=200;
+/** One clip per distinct authored phrase (A1–C2 plus dialogues ≈ 290 per language); ~50 KB each, far below the byte cap. */
+export const MAX_LOCAL_AUDIO_CLIPS=400;
 const importClipPath=/^clips\/[a-zA-Z0-9][a-zA-Z0-9_-]{0,80}\.wav$/;
 export function preflightLocalWavPack(value:unknown):WavImportPreflight{
  const inspected=inspectVoicePack(value);
