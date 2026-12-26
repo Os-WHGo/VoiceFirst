@@ -1,6 +1,6 @@
 /** VoiceFirst curriculum map v1 (2026-12-26): the same units for all six target languages, so every one of the
  * 30 known→target pairings follows one structure. CEFR levels are a design reference only, never a certification.
- * A1, A2, B1 and B2 are live (playable lessons, AI-written/reviewed, no human native review yet). C1–C2 stay planned in learning-paths.ts (curriculumUnitBlueprint);
+ * A1, A2, B1, B2 and C1 are live (playable lessons, AI-written/reviewed, no human native review yet). C2 stays planned in learning-paths.ts (curriculumUnitBlueprint);
  * some have editorial drafts for en-CA, fr-CA and es that are not playable.
  */
 import type {LocalizedText} from './course.js';
@@ -11,7 +11,7 @@ const t=(en:string,fr:string,es:string,pt:string,de:string,it:string):LocalizedT
 export type UnitStatus='live';
 export interface CurriculumUnit {
  id:string;
- level:'A1'|'A2'|'B1'|'B2';
+ level:'A1'|'A2'|'B1'|'B2'|'C1';
  title:LocalizedText;
  /** Topic keys in teaching order. For live units each maps to one playable lesson per language. */
  topics:readonly string[];
@@ -110,17 +110,31 @@ export const b2Units:readonly CurriculumUnit[]=[
  b2('b2-debate',t('Debating','Débattre','Debatir','Debater','Diskutieren','Dibattere'),['take-the-floor','concede-point','rebut','clarify-position','sum-up-debate']),
 ];
 export const b2LessonCount:number=b2Units.reduce((n,unit)=>n+unit.topics.length,0);
-/** Live units in teaching order (A1, A2, B1, B2). */
-export const courseUnits:readonly CurriculumUnit[]=[...a1Units,...a2Units,...b1Units,...b2Units];
-export const courseLessonCount:number=a1LessonCount+a2LessonCount+b1LessonCount+b2LessonCount;
+const c1:(id:string,title:LocalizedText,topics:readonly string[])=>CurriculumUnit=(id,title,topics)=>({id,level:'C1',status:'live',title,topics});
+/** C1: 8 units (one per blueprint family), 40 functions, all practised as speech. Follows B2 in the prerequisite chain. */
+export const c1Units:readonly CurriculumUnit[]=[
+ c1('c1-register',t('Nuance and register','Nuance et registre','Matiz y registro','Nuance e registro','Nuancen und Register','Sfumature e registro'),['soften-criticism','shift-register','hedge-claim','tactful-refusal','understatement']),
+ c1('c1-implicit',t('Implicit meaning','Le sens implicite','Lo que no se dice','O que fica nas entrelinhas','Unausgesprochenes','Il non detto'),['read-between-lines','hint-politely','irony','imply-disagreement','unspoken-expectation']),
+ c1('c1-academic',t('Academic argument','Argumentation universitaire','Argumentación académica','Argumentação acadêmica','Wissenschaftlich argumentieren','Argomentazione accademica'),['frame-thesis','acknowledge-limits','qualify-evidence','theoretical-view','research-gap']),
+ c1('c1-presentations',t('Professional presentations','Présentations professionnelles','Presentaciones profesionales','Apresentações profissionais','Berufliche Präsentationen','Presentazioni professionali'),['open-presentation','signpost-talk','handle-question','emphasize-key-point','close-presentation']),
+ c1('c1-text-analysis',t('Analysing texts','Analyser des textes','Analizar textos','Analisar textos','Texte analysieren','Analizzare testi'),['analyze-tone','identify-bias','compare-perspectives','evaluate-argument','interpret-subtext']),
+ c1('c1-intercultural',t('Intercultural communication','Communication interculturelle','Comunicación intercultural','Comunicação intercultural','Interkulturelle Kommunikation','Comunicazione interculturale'),['cultural-misunderstanding','adapt-to-audience','repair-offence','explain-custom','bridge-cultures']),
+ c1('c1-synthesis',t('Complex synthesis','Synthèse complexe','Síntesis compleja','Síntese complexa','Komplexe Synthese','Sintesi complessa'),['synthesize-views','reconcile-data','summarize-complex','weigh-tradeoffs','recommend-action']),
+ c1('c1-precision',t('Precision and style','Précision et style','Precisión y estilo','Precisão e estilo','Präzision und Stil','Precisione e stile'),['precise-word','rephrase-precisely','avoid-ambiguity','vivid-description','concise-version']),
+];
+export const c1LessonCount:number=c1Units.reduce((n,unit)=>n+unit.topics.length,0);
+/** Live units in teaching order (A1, A2, B1, B2, C1). */
+export const courseUnits:readonly CurriculumUnit[]=[...a1Units,...a2Units,...b1Units,...b2Units,...c1Units];
+export const courseLessonCount:number=a1LessonCount+a2LessonCount+b1LessonCount+b2LessonCount+c1LessonCount;
 export function a2LessonId(language:TargetLanguage,topic:string):string{return `${language}-a2-${topic}`;}
 export function b1LessonId(language:TargetLanguage,topic:string):string{return `${language}-b1-${topic}`;}
 export function b2LessonId(language:TargetLanguage,topic:string):string{return `${language}-b2-${topic}`;}
+export function c1LessonId(language:TargetLanguage,topic:string):string{return `${language}-c1-${topic}`;}
 /** Lesson id of a topic inside a live unit, at that unit's level. */
 export function unitLessonId(unit:CurriculumUnit,language:TargetLanguage,topic:string):string{
- return unit.level==='A1'?a1LessonId(language,topic):unit.level==='A2'?a2LessonId(language,topic):unit.level==='B1'?b1LessonId(language,topic):b2LessonId(language,topic);
+ return unit.level==='A1'?a1LessonId(language,topic):unit.level==='A2'?a2LessonId(language,topic):unit.level==='B1'?b1LessonId(language,topic):unit.level==='B2'?b2LessonId(language,topic):c1LessonId(language,topic);
 }
-/** Whole playable course order: the prerequisite chain runs through A1, A2, B1 and B2. */
+/** Whole playable course order: the prerequisite chain runs through A1, A2, B1, B2 and C1. */
 export function courseLessonOrder(language:TargetLanguage):string[]{
  return courseUnits.flatMap(unit=>unit.topics.map(topic=>unitLessonId(unit,language,topic)));
 }
@@ -144,4 +158,10 @@ export const b2BlueprintCoverage:Readonly<Record<string,readonly string[]>>={
  'argument-and-evidence':['b2-argument'],'complex-instructions':['b2-instructions'],'professional-communication':['b2-professional'],
  'abstract-topics':['b2-abstract'],'negotiation':['b2-negotiation'],'critical-reading':['b2-critical-reading'],
  'extended-writing':['b2-formal-messages'],'discussion-and-debate':['b2-debate'],
+};
+/** Which live C1 unit covers each C1 family of the planning blueprint (learning-paths.ts). */
+export const c1BlueprintCoverage:Readonly<Record<string,readonly string[]>>={
+ 'nuance-and-register':['c1-register'],'implicit-meaning':['c1-implicit'],'academic-argument':['c1-academic'],
+ 'professional-presentations':['c1-presentations'],'advanced-text-analysis':['c1-text-analysis'],'intercultural-pragmatics':['c1-intercultural'],
+ 'complex-synthesis':['c1-synthesis'],'precision-and-style':['c1-precision'],
 };

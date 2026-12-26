@@ -147,7 +147,28 @@ El progreso guardado con el orden antiguo de 14 lecciones se sigue cargando: una
   - "vous marquez un point" (fr-CA);
   - "The data clearly support/supports" (se aceptan las dos).
 
-## C1–C2 (planificado, no jugable)
+## C1 jugable (rama `claude/voicefirst-curriculum-c1-20261226`)
+
+- **40 lecciones C1 por idioma** en 8 unidades, una por familia C1 del plan (`c1BlueprintCoverage`). El curso pasa a **218 lecciones por idioma**, de A1 a C1.
+
+| Unidad | Lecciones |
+|---|---|
+| Matiz y registro | suavizar una crítica, subir el registro, afirmar con cautela, rechazar con tacto, eufemismo |
+| Lo que no se dice | leer entre líneas, insinuar, ironía, desacuerdo indirecto, expectativa implícita |
+| Argumentación académica | tesis, límites del argumento, matizar datos, perspectiva teórica, lo que aún no se sabe |
+| Presentaciones profesionales | abrir, guiar al público, pregunta difícil, recalcar, cerrar |
+| Analizar textos | tono, sesgo, comparar perspectivas, evaluar un argumento, subtexto |
+| Comunicación intercultural | malentendido, adaptarse al público, reparar una ofensa, explicar una costumbre, puntos en común |
+| Síntesis compleja | sintetizar opiniones, conciliar datos, resumir un tema complejo, sopesar, recomendar |
+| Precisión y estilo | palabra exacta, reformular, aclarar ambigüedad, descripción viva, versión concisa |
+
+- **Revisión pendiente:**
+  - formas de "vosotros" en los modelos es-ES, con variantes en "ustedes";
+  - "macht Sinn" (de), aceptado solo como variante;
+  - concordancia en femenino de cortesía con Lei (it);
+  - patrones de lugar "Au/En {name}" (fr) y "Em/No/Na {name}" (pt).
+
+## C2 (planificado, no jugable)
 
 Sigue el plan de `curriculumUnitBlueprint` en `learning-paths.ts`:
 
@@ -155,7 +176,7 @@ Sigue el plan de `curriculumUnitBlueprint` en `learning-paths.ts`:
 |---|---|
 | C1–C2 | Matiz, registro, argumentación y mediación |
 
-Los borradores editoriales existentes (en-CA/fr-CA/es) no se publican hasta que tengan revisión. El siguiente paso es aplicar el mismo formato a C1 y C2.
+Los borradores editoriales existentes (en-CA/fr-CA/es) no se publican hasta que tengan revisión. El siguiente paso es aplicar el mismo formato a C2.
 
 ## Lo que no se afirma
 
