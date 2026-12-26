@@ -4,7 +4,7 @@ import {
  firstReleaseLanguages,a1EditorialSceneTopics,startA1EditorialReview,
  currentA1EditorialReview,submitA1EditorialReview,advanceA1EditorialReview,
  a1EditorialReviewVariantKeys,a1EditorialReviewTranscript,a1EditorialAuthoredTypedExamples,expandedA1GreetingPilots,expandedA1SituationalPilots,
- lessonsFor,firstPublicReleaseReadiness,a1LessonCount} from '../dist/index.js';
+ lessonsFor,firstPublicReleaseReadiness,courseLessonCount} from '../dist/index.js';
 
 const scenes=[...expandedA1GreetingPilots,...expandedA1SituationalPilots];
 const knownFor=target=>target==='en-CA'?'fr-CA':'en-CA';
@@ -40,7 +40,7 @@ test('24 A1 scenarios have a standalone 3-question interactive private review',(
    assert.equal(currentA1EditorialReview(state).kind,'complete');
    assert.equal(currentA1EditorialReview(state).certification,false);
   }
-  assert.equal(lessonsFor(target).length,a1LessonCount);
+  assert.equal(lessonsFor(target).length,courseLessonCount);
  }
  assert.equal(firstPublicReleaseReadiness.status,'not-ready');
 });

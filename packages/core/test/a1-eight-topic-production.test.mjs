@@ -6,7 +6,7 @@ import {
  a1ExpandedExpectedAudioIds,a1SituationalAudioIds,
  auditExpandedA1SituationalPilots,auditExpandedA1GreetingPilots,
  firstReleaseEditorialPackages,auditFirstReleaseProductionPackages,
- editorialPackagePreview,lessonsFor,a1LessonCount} from '../dist/index.js';
+ editorialPackagePreview,lessonsFor,courseLessonCount} from '../dist/index.js';
 
 const launchA1=[...expandedA1GreetingPilots,...expandedA1SituationalPilots];
 
@@ -38,7 +38,7 @@ test('every one of eight A1 topic families has a six-turn draft for each first-r
    assert.equal(preview.canAwardProgress,false);
    assert.equal(preview.canAssess,false);
   }
-  assert.equal(lessonsFor(target).length,a1LessonCount,
+  assert.equal(lessonsFor(target).length,courseLessonCount,
    'draft content must remain outside historical learner sessions');
  }
 });

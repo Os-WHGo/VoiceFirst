@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {spanishSituationCandidates,auditSpanishSituationCandidates,lessonsFor,a1LessonCount} from '../dist/index.js';
+import {spanishSituationCandidates,auditSpanishSituationCandidates,lessonsFor,courseLessonCount} from '../dist/index.js';
 test('Spanish A1 A2 situations are complete but review only',()=>{
  const audit=auditSpanishSituationCandidates();
  assert.equal(audit.valid,true);
@@ -8,7 +8,7 @@ test('Spanish A1 A2 situations are complete but review only',()=>{
  assert.equal(spanishSituationCandidates.length,4);
  assert.deepEqual(spanishSituationCandidates.map(x=>x.level),['A1','A1','A2','A2']);
  assert.ok(spanishSituationCandidates.every(x=>x.locale==='es'&&x.publishable===false));
- assert.equal(lessonsFor('es').length,a1LessonCount);
+ assert.equal(lessonsFor('es').length,courseLessonCount);
 });
 test('Spanish candidates reject duplicate and unsafe publication flags',()=>{
  const first=spanishSituationCandidates[0];

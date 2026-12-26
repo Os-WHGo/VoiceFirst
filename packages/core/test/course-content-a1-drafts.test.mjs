@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
  targetLanguages,officialCefrBands,curriculumPlanFor,auditCurriculumProduction,courseSkills,
  a1EditorialDrafts,a1DraftTopics,a1VocabularyConcepts,auditA1EditorialDrafts,
- lessonsFor,a1LessonCount} from '../dist/index.js';
+ lessonsFor,courseLessonCount} from '../dist/index.js';
 
 test('six launch languages have eight substantive A1 drafts each without claiming a completed course',()=>{
  assert.equal(a1EditorialDrafts.length,48);
@@ -31,7 +31,7 @@ test('six launch languages have eight substantive A1 drafts each without claimin
    assert.equal(row.lexemes.length,4);
   }
   // Editorial drafts never bypass the existing lesson implementation and progress.
-  assert.equal(lessonsFor(language).length,a1LessonCount);
+  assert.equal(lessonsFor(language).length,courseLessonCount);
  }
 });
 test('six-language semantic concept inventory has 192 authored phrase patterns',()=>{

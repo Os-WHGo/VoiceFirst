@@ -196,3 +196,5 @@ export * from './a1-editorial-clip-player.js';
 export * from './curriculum-map.js';
 export * from './a1-course.js';
 export * from './a1-review-variants.js';
+export {a2TopicKeys,a2TopicGoals,a2TopicIntent,type A2LessonTopic} from './a2-topics.js';
+export * from './a2-course.js';

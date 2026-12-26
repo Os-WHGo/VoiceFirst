@@ -4,7 +4,7 @@ import {
  targetLanguages,a1DraftTopics,a1EditorialDrafts,a1HelpPairs,a1LocalizedPreview,
  a1AudioBaseline,a1AudioExpectedIds,a1ListeningCards,
  courseSkills,lessonsFor,portableLexiconDraftsFromA1Authoring,
- buildPortableLexiconBundle,a1LessonCount} from '../dist/index.js';
+ buildPortableLexiconBundle,courseLessonCount} from '../dist/index.js';
 
 test('eight A1 topics are distinct authored briefs in every launch language',()=>{
  assert.equal(a1DraftTopics.length,8);
@@ -37,7 +37,7 @@ test('eight A1 topics are distinct authored briefs in every launch language',()=
    }
   }
   // Editorial expansion is not a claim that the existing foreground course changed.
-  assert.equal(lessonsFor(language).length,a1LessonCount);
+  assert.equal(lessonsFor(language).length,courseLessonCount);
  }
  assert.equal(lexicalKeys.size,192);
 });

@@ -65,16 +65,46 @@ El progreso guardado con el orden antiguo de 14 lecciones se sigue cargando: una
 - El generador sintético crea un solo clip por texto distinto, unos 85 por idioma (58 lecciones + diálogos), por debajo del límite de 200 clips por paquete.
 - La cobertura se cuenta por textos distintos (`voicePackTextCoverage`).
 
-## A2–C2 (planificado, no jugable)
+## A2 jugable (rama `claude/voicefirst-curriculum-a2-20261226`)
+
+- **40 lecciones A2 por idioma** (240 en total) en 8 unidades, una por cada familia A2 del plan (`a2BlueprintCoverage`). El curso jugable pasa a **98 lecciones por idioma**. A2 empieza justo después de la última lección A1 y la requiere.
+- Unidades:
+
+| Unidad | Lecciones (tema) |
+|---|---|
+| Experiencias pasadas | el fin de semana pasado, ayer, ¿has estado en…?, de niño, un viaje |
+| Planes e invitaciones | ¿qué haces esta noche?, voy a…, proponer, cambiar el plan, confirmar |
+| Vivienda y servicios | alquilar, algo roto, cuenta bancaria, correos, peluquería |
+| Salud y bienestar | pedir cita, desde cuándo, cómo tomar un medicamento, ya estoy mejor, ejercicio |
+| Trabajo y estudios | experiencia laboral, inscribirse en un curso, plazo, qué hago en el trabajo, día libre |
+| Problemas de viaje | maleta perdida, perdí el tren, problema en la habitación, me perdí, reembolso |
+| Opiniones y preferencias | prefiero, creo que, estoy de acuerdo, no estoy de acuerdo con cortesía, recomendar |
+| Contar lo cotidiano | qué pasó, primero/después, reaccionar a una noticia, antes y ahora, describir a alguien |
+
+- **Cómo se escribió:**
+  - objetivos en seis idiomas y guía de autor por tema (`a2-topics.ts`);
+  - frases de seis agentes de IA autores nativos, uno por idioma (`a2/<idioma>.ts`);
+  - en total suman unas 1.240 variantes aceptadas y 151 patrones `{name}`.
+- **Calidad:** las pruebas automáticas (`a2-course.test.mjs`) comprueban que:
+  - no hay dígitos;
+  - no hay respuestas duplicadas dentro de una lección, entre lecciones ni contra A1;
+  - todas las respuestas son aceptadas por el evaluador real.
+- **Voz:** unos 125 textos distintos por idioma, por debajo del límite de 200 clips.
+- **Revisión pendiente:** los agentes marcaron frases dudosas para la revisión humana. Ejemplos:
+  - términos de Quebec ("c’est correct", "Ça te tente");
+  - registros coloquiales ("dopo mangiato", "Teve um acidente");
+  - grafías del ASR alemán ("Dienstag Vormittag", "frei nehmen" añadidas como variantes).
+
+## B1–C2 (planificado, no jugable)
 
 Sigue el plan de `curriculumUnitBlueprint` en `learning-paths.ts`:
 
 | Niveles | Unidades por nivel |
 |---|---|
-| A2, B1, B2 | 8 unidades temáticas (vida diaria, trabajo, salud, viajes, servicios, relaciones, opinión, problemas) |
+| B1, B2 | 8 unidades temáticas (vida diaria, trabajo, salud, viajes, servicios, relaciones, opinión, problemas) |
 | C1–C2 | Matiz, registro, argumentación y mediación |
 
-Los borradores editoriales existentes (en-CA/fr-CA/es) no se publican hasta que tengan revisión. El siguiente paso es aplicar el mismo formato a A2 en los seis idiomas.
+Los borradores editoriales existentes (en-CA/fr-CA/es) no se publican hasta que tengan revisión. El siguiente paso es aplicar el mismo formato a B1 en los seis idiomas.
 
 ## Lo que no se afirma
 

@@ -5,7 +5,7 @@ import {
  a2AudioExpectedIds,a2AudioBaseline,auditA2EditorialDrafts,
  firstReleaseLanguages,comingSoonLanguages,firstReleaseLanguagePairs,
  curriculumUnitBlueprint,courseSkills,lessonsFor,a1EditorialDrafts,
- auditCurriculumProduction,firstPublicReleaseReadiness,a1LessonCount} from '../dist/index.js';
+ auditCurriculumProduction,firstPublicReleaseReadiness,courseLessonCount} from '../dist/index.js';
 
 test('A2 has eight original, distinct, situational authoring briefs per first-release target',()=>{
  assert.deepEqual(a2DraftTopics,curriculumUnitBlueprint.A2);
@@ -41,12 +41,12 @@ test('A2 has eight original, distinct, situational authoring briefs per first-re
    assert.equal(new Set(unit.lexemes.map(x=>x.conceptId)).size,4);
    assert.ok(unit.lexemes.every(x=>x.form.trim().length>2));
   }
-  assert.equal(lessonsFor(language).length,a1LessonCount,'A2 editorial text never enters the live course');
+  assert.equal(lessonsFor(language).length,courseLessonCount,'A2 editorial text never enters the live course');
  }
  assert.deepEqual(new Set(a2EditorialDrafts.map(u=>u.targetLanguage)),new Set(firstReleaseLanguages));
  for(const language of comingSoonLanguages){
   assert.equal(a2EditorialDrafts.some(u=>u.targetLanguage===language),false);
-  assert.equal(lessonsFor(language).length,a1LessonCount,'historical six-language foundations remain intact');
+  assert.equal(lessonsFor(language).length,courseLessonCount,'historical six-language foundations remain intact');
  }
  assert.equal(a1EditorialDrafts.length,48,'earlier six-language A1 drafts are retained');
 });

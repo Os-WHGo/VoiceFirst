@@ -1,6 +1,6 @@
 /** VoiceFirst curriculum map v1 (2026-12-26): the same units for all six target languages, so every one of the
  * 30 known→target pairings follows one structure. CEFR levels are a design reference only, never a certification.
- * A1 is live (playable, unreviewed lessons). A2–C2 stay planned in learning-paths.ts (curriculumUnitBlueprint);
+ * A1 and A2 are live (playable lessons, AI-reviewed, no human native review yet). B1–C2 stay planned in learning-paths.ts (curriculumUnitBlueprint);
  * some have editorial drafts for en-CA, fr-CA and es that are not playable.
  */
 import type {LocalizedText} from './course.js';
@@ -11,7 +11,7 @@ const t=(en:string,fr:string,es:string,pt:string,de:string,it:string):LocalizedT
 export type UnitStatus='live';
 export interface CurriculumUnit {
  id:string;
- level:'A1';
+ level:'A1'|'A2';
  title:LocalizedText;
  /** Topic keys in teaching order. For live units each maps to one playable lesson per language. */
  topics:readonly string[];
@@ -68,4 +68,39 @@ export const a1BlueprintCoverage:Readonly<Record<string,readonly string[]>>={
  'food-and-shopping':['a1-food','a1-shopping'],
  'places-and-directions':['a1-getting-around'],
  'basic-needs-and-help':['a1-communication','a1-health'],
+};
+
+const a2:(id:string,title:LocalizedText,topics:readonly string[])=>CurriculumUnit=(id,title,topics)=>({id,level:'A2',status:'live',title,topics});
+/** A2: 8 units (one per blueprint family), 40 communicative functions. Follows A1 in the prerequisite chain. */
+export const a2Units:readonly CurriculumUnit[]=[
+ a2('a2-past',t('Past experiences','Expériences passées','Experiencias pasadas','Experiências passadas','Erlebnisse','Esperienze passate'),['last-weekend','yesterday','been-to','used-to','past-trip']),
+ a2('a2-plans',t('Plans and invitations','Projets et invitations','Planes e invitaciones','Planos e convites','Pläne und Verabredungen','Programmi e inviti'),['plans-tonight','going-to','suggest-plan','change-plans','confirm-plan']),
+ a2('a2-housing',t('Home and services','Logement et services','Vivienda y servicios','Moradia e serviços','Wohnen und Dienstleistungen','Casa e servizi'),['rent-apartment','something-broken','bank-account','post-office','haircut']),
+ a2('a2-health',t('Health and well-being','Santé et bien-être','Salud y bienestar','Saúde e bem-estar','Gesundheit und Wohlbefinden','Salute e benessere'),['appointment','symptoms-since','medicine-instructions','feel-better','exercise']),
+ a2('a2-work-study',t('Work and study','Travail et études','Trabajo y estudios','Trabalho e estudos','Arbeit und Ausbildung','Lavoro e studio'),['job-experience','enroll-course','ask-deadline','describe-job','day-off']),
+ a2('a2-travel',t('Travel problems','Problèmes en voyage','Problemas de viaje','Problemas na viagem','Probleme auf Reisen','Problemi in viaggio'),['lost-luggage','missed-train','hotel-problem','lost-way','refund']),
+ a2('a2-opinions',t('Opinions and preferences','Opinions et préférences','Opiniones y preferencias','Opiniões e preferências','Meinungen und Vorlieben','Opinioni e preferenze'),['prefer','opinion-think','agree','disagree-politely','recommend']),
+ a2('a2-stories',t('Everyday stories','Raconter le quotidien','Contar lo cotidiano','Histórias do dia a dia','Alltagsgeschichten','Raccontare la vita quotidiana'),['what-happened','then-after','surprise','compare-past','describe-person']),
+];
+export const a2LessonCount:number=a2Units.reduce((n,unit)=>n+unit.topics.length,0);
+/** Live units in teaching order (A1 then A2). */
+export const courseUnits:readonly CurriculumUnit[]=[...a1Units,...a2Units];
+export const courseLessonCount:number=a1LessonCount+a2LessonCount;
+export function a2LessonId(language:TargetLanguage,topic:string):string{return `${language}-a2-${topic}`;}
+/** Lesson id of a topic inside a live unit, at that unit's level. */
+export function unitLessonId(unit:CurriculumUnit,language:TargetLanguage,topic:string):string{
+ return unit.level==='A1'?a1LessonId(language,topic):a2LessonId(language,topic);
+}
+/** Whole playable course order: the prerequisite chain runs through A1 into A2. */
+export function courseLessonOrder(language:TargetLanguage):string[]{
+ return courseUnits.flatMap(unit=>unit.topics.map(topic=>unitLessonId(unit,language,topic)));
+}
+export function courseUnitForLesson(lessonId:string,language:TargetLanguage):CurriculumUnit|undefined{
+ return courseUnits.find(unit=>unit.topics.some(topic=>unitLessonId(unit,language,topic)===lessonId));
+}
+/** Which live A2 unit covers each A2 family of the planning blueprint (learning-paths.ts). */
+export const a2BlueprintCoverage:Readonly<Record<string,readonly string[]>>={
+ 'past-experiences':['a2-past'],'plans-and-invitations':['a2-plans'],'housing-and-services':['a2-housing'],
+ 'health-and-wellbeing':['a2-health'],'work-and-study':['a2-work-study'],'travel-problems':['a2-travel'],
+ 'opinions-and-preferences':['a2-opinions'],'everyday-storytelling':['a2-stories','a2-past'],
 };
