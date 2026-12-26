@@ -10,7 +10,7 @@
 import {mkdir,readFile,writeFile,lstat,copyFile,readdir,rm,rename} from 'node:fs/promises';
 import {resolve,join,dirname,basename} from 'node:path';
 import {createHash} from 'node:crypto';
-import {authoredVoiceCues,voiceLocales,cueFingerprint,inspectVoicePack,targetLanguages,inspectPcmWav} from '../packages/core/dist/index.js';
+import {authoredVoiceCues,voiceLocales,cueFingerprint,inspectVoicePack,targetLanguages,inspectPcmWav,voicePackTextCoverage} from '../packages/core/dist/index.js';
 
 const hash=v=>createHash('sha256').update(v).digest('hex');
 const fileName=cue=>`${hash(cue.id).slice(0,24)}.wav`;
@@ -88,7 +88,7 @@ async function build(lang,src,out){
     await mkdir(dirname(resolve(out)),{recursive:true});
     if(await lstat(resolve(out)).then(()=>true,()=>false))fail('Output pack appeared during construction; refusing to replace it.');
     await rename(tmp,resolve(out));
-    console.log(`Verified ${recordings.length} WAV recordings for ${lang} in ${out}; missing ${v.missingCueIds.length} cues.`);
+    {const cov=voicePackTextCoverage(lang,recordings);console.log(`Verified ${recordings.length} WAV recordings for ${lang} in ${out}; ${cov.covered}/${cov.texts} distinct phrases covered (${cov.missing} use system TTS).`);}
   }catch(e){await rm(tmp,{recursive:true,force:true});throw e;}
 }
 const [mode,first,second,third]=process.argv.slice(2);

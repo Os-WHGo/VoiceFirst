@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   authoredVoiceCues,authoringInventory,voiceCueById,audioCueForDialogue,answerAudioCuesForDialogue,
-  cueFingerprint,planVoiceOutput,targetLanguages,guidedDialogues,lessonsFor,a1LessonCount} from '../dist/index.js';
+  cueFingerprint,planVoiceOutput,targetLanguages,guidedDialogues,lessonsFor,courseLessonCount} from '../dist/index.js';
 const first=authoredVoiceCues[0];
 const asset={cueId:first.id,fingerprint:cueFingerprint(first.text),language:first.language,locale:first.locale,
   path:'voices/en-CA/example.m4a',format:'m4a',sha256:'a'.repeat(64),license:'voicefirst-original'};
@@ -67,13 +67,13 @@ test('the planner rejects invalid cue metadata',()=>{
 
 test('all authored exercises have stable cue metadata in all six languages',()=>{
  const cues=authoredVoiceCues.filter(c=>c.kind==='lesson-phrase');
- assert.equal(cues.length,24*a1LessonCount);
- assert.equal(authoredVoiceCues.length,182+24*a1LessonCount,'182 dialogue cues plus four lesson cues per lesson');
- assert.equal(new Set(cues.map(c=>c.id)).size,24*a1LessonCount);
+ assert.equal(cues.length,24*courseLessonCount);
+ assert.equal(authoredVoiceCues.length,182+24*courseLessonCount,'182 dialogue cues plus four lesson cues per lesson');
+ assert.equal(new Set(cues.map(c=>c.id)).size,24*courseLessonCount);
  for(const language of targetLanguages){
   const lessons=lessonsFor(language);
-  assert.equal(lessons.length,a1LessonCount);
-  assert.equal(cues.filter(c=>c.language===language).length,4*a1LessonCount);
+  assert.equal(lessons.length,courseLessonCount);
+  assert.equal(cues.filter(c=>c.language===language).length,4*courseLessonCount);
   for(const lesson of lessons){
    for(const exercise of lesson.exercises){
     const cue=voiceCueById(`lesson/${lesson.id}/${exercise.id}`);

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {selectLocalTextModel,lessonsFor,authorizeTutorInference,a1LessonCount} from '../dist/index.js';
+import {selectLocalTextModel,lessonsFor,authorizeTutorInference,courseLessonCount} from '../dist/index.js';
 const langs=['en-CA','fr-CA','es','pt-BR','de','it'];
 test('local model selection fails closed across six languages and every A1 lesson',()=>{
  let checks=0;
@@ -15,5 +15,5 @@ test('local model selection fails closed across six languages and every A1 lesso
    assert.equal(result.status,'ready');checks++;
   }
  }
- assert.equal(checks,36+6*a1LessonCount);
+ assert.equal(checks,36+6*courseLessonCount);
 });

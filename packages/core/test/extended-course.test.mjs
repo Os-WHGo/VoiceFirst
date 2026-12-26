@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {lessonsFor,newCourseProgress,availableLessons,a1LessonCount,a1LessonOrder,a1Units,recordCourseAttempt,targetLanguages} from '../dist/index.js';
+import {lessonsFor,newCourseProgress,availableLessons,courseLessonCount,courseLessonOrder,a1Units,a2Units,a1LessonCount,recordCourseAttempt,targetLanguages} from '../dist/index.js';
 test('six languages each expose the full A1 map as offline authored lessons',()=>{
  for(const locale of ['en-CA','fr-CA','es','pt-BR','de','it']){
   const lessons=lessonsFor(locale);
-  assert.equal(lessons.length,a1LessonCount);
-  assert.equal(new Set(lessons.map(l=>l.id)).size,a1LessonCount);
+  assert.equal(lessons.length,courseLessonCount);
+  assert.equal(new Set(lessons.map(l=>l.id)).size,courseLessonCount);
   assert.ok(lessons.every(l=>l.exercises.length===4&&l.attribution==='original'));
   assert.equal(availableLessons(newCourseProgress(locale)).length,1);
  }
@@ -19,8 +19,15 @@ test('every prerequisite points to a lesson in the same language',()=>{
 
 test('lessons follow the curriculum map: each unit in order, each lesson requires the previous one',()=>{
  assert.equal(a1Units.length,11);
+ assert.equal(a2Units.length,8);
+ assert.equal(courseLessonCount,a1LessonCount+40);
  for(const locale of targetLanguages){
-  const lessons=lessonsFor(locale),order=a1LessonOrder(locale);
+  const lessons=lessonsFor(locale),order=courseLessonOrder(locale);
+  // A2 starts right after the last A1 lesson and requires it.
+  const firstA2=lessons.findIndex(l=>l.band==='A2');
+  assert.equal(firstA2,a1LessonCount);
+  assert.ok(lessons.slice(0,firstA2).every(l=>l.band!=='A2')&&lessons.slice(firstA2).every(l=>l.band==='A2'));
+  assert.equal(lessons[firstA2].prerequisite,lessons[firstA2-1].id);
   assert.deepEqual(lessons.map(l=>l.id),order);
   assert.equal(lessons[0].id,`${locale}-a0-greeting`);
   assert.equal(lessons[0].prerequisite,undefined);
@@ -65,8 +72,8 @@ test('all A1 lessons have reachable acyclic prerequisites and distinct exercises
    }
   }
  }
- assert.equal(total,24*a1LessonCount);
- assert.equal(globalIds.size,24*a1LessonCount);
+ assert.equal(total,24*courseLessonCount);
+ assert.equal(globalIds.size,24*courseLessonCount);
 });
 
 test('progress saved under the historical 14-lesson order still loads, but forged completions do not',async()=>{

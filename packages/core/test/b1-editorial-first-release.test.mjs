@@ -6,7 +6,7 @@ import {
  a1EditorialDrafts,a2EditorialDrafts,
  firstReleaseLanguages,comingSoonLanguages,firstReleaseLanguagePairs,
  curriculumUnitBlueprint,courseSkills,lessonsFor,firstPublicReleaseReadiness,
- auditCurriculumProduction,a1LessonCount} from '../dist/index.js';
+ auditCurriculumProduction,courseLessonCount} from '../dist/index.js';
 
 test('first-release B1 contains eight original dialogue-and-task briefs in each of three languages',()=>{
  assert.deepEqual(b1DraftTopics,curriculumUnitBlueprint.B1);
@@ -42,12 +42,12 @@ test('first-release B1 contains eight original dialogue-and-task briefs in each 
    assert.equal(new Set(unit.lexemes.map(x=>x.conceptId)).size,4);
    assert.ok(unit.lexemes.every(x=>x.form.trim().length>2));
   }
-  assert.equal(lessonsFor(language).length,a1LessonCount,'B1 briefs never become playable courses');
+  assert.equal(lessonsFor(language).length,courseLessonCount,'B1 briefs never become playable courses');
  }
  assert.deepEqual(new Set(b1EditorialDrafts.map(x=>x.targetLanguage)),new Set(firstReleaseLanguages));
  for(const language of comingSoonLanguages){
   assert.equal(b1EditorialDrafts.some(x=>x.targetLanguage===language),false);
-  assert.equal(lessonsFor(language).length,a1LessonCount,'later-language foundations are not removed');
+  assert.equal(lessonsFor(language).length,courseLessonCount,'later-language foundations are not removed');
  }
  assert.equal(a1EditorialDrafts.length,48);
  assert.equal(a2EditorialDrafts.length,24);

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {targetLanguages,learningPairs,lessonsFor,offlineLessons,newCourseProgress,availableLessons,checkUtterance,recordCourseAttempt,finishLesson,normalizedUtterance,matchesAuthoredAnswer,MAX_COURSE_RESPONSE_CHARS,nextAudioStep,chooseCourseLesson,loadCourseState,courseStateToJSON,curriculumPlanFor,officialCefrBands,a1LessonCount} from '../dist/index.js';
+import {targetLanguages,learningPairs,lessonsFor,offlineLessons,newCourseProgress,availableLessons,checkUtterance,recordCourseAttempt,finishLesson,normalizedUtterance,matchesAuthoredAnswer,MAX_COURSE_RESPONSE_CHARS,nextAudioStep,chooseCourseLesson,loadCourseState,courseStateToJSON,curriculumPlanFor,officialCefrBands,courseLessonCount} from '../dist/index.js';
 const day='2026-10-16';
-test('the full A1 map is playable in every language',()=>{ assert.equal(offlineLessons.length,12);for(const lang of targetLanguages)assert.equal(lessonsFor(lang).length,a1LessonCount); });
+test('the full A1 map is playable in every language',()=>{ assert.equal(offlineLessons.length,12);for(const lang of targetLanguages)assert.equal(lessonsFor(lang).length,courseLessonCount); });
 test('30 directed language combinations can use localized help and authored target utterance',()=>{ for(const [native,target] of learningPairs()){const lesson=lessonsFor(target)[0];assert.equal(typeof lesson.goal[native],'string');assert.ok(lesson.exercises[0].meaning[native]);assert.equal(nextAudioStep(lesson,0,native).language,target); } });
 test('only prerequisite-free lesson is unlocked at start',()=>{ const p=newCourseProgress('fr-CA');assert.equal(availableLessons(p).length,1); });
 test('high confidence exact alternatives are accepted without API',()=>{const item=lessonsFor('en-CA').find(l=>l.id==='en-CA-a1-help').exercises[2];assert.equal(checkUtterance(item,'Could you give me a hand?','en-CA','high').kind,'match');});
@@ -44,7 +44,7 @@ test('all A1 lessons complete sequentially by offline response with durable six-
  for(const language of targetLanguages){
   const lessons=lessonsFor(language);
   let state=newCourseProgress(language);
-  assert.equal(lessons.length,a1LessonCount);
+  assert.equal(lessons.length,courseLessonCount);
   for(const lesson of lessons){
    const unlocked=availableLessons(state);
    assert.ok(unlocked.some(item=>item.id===lesson.id),language+' '+lesson.id);
@@ -65,15 +65,15 @@ test('all A1 lessons complete sequentially by offline response with durable six-
    assert.equal(stored.kind,'ok',lesson.id+' roundtrip');
    state=stored.progress;
   }
-  assert.equal(state.completed.length,a1LessonCount);
-  assert.equal(new Set(state.completed).size,a1LessonCount);
+  assert.equal(state.completed.length,courseLessonCount);
+  assert.equal(new Set(state.completed).size,courseLessonCount);
   assert.equal(chooseCourseLesson(state,day),null,'no phantom lessons after course finished');
  }
 });
 test('30 directed help-language pairs can traverse 14 authored lessons without localized blank content',()=>{
  for(const [known,target] of learningPairs()){
   const items=lessonsFor(target);
-  assert.equal(items.length,a1LessonCount);
+  assert.equal(items.length,courseLessonCount);
   for(const lesson of items){
    assert.ok(lesson.goal[known].trim(),known+' to '+target+' goal');
    assert.ok(lesson.exercises.every(e=>e.meaning[known].trim()),lesson.id+' localized meaning');

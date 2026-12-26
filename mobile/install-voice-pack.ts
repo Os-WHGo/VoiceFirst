@@ -1,5 +1,6 @@
 /** Explicit local folder import only. This is NOT a network download or signed publisher update.
- * Import never overwrites a working pack. Validate permissions, reviewed source,
+ * Import never overwrites a working pack unless the learner explicitly confirms a replacement; the old pack is
+ * restored if the swap fails. Validate permissions, reviewed source,
  * bounded WAV bytes and per-clip digest, then copy to a staging directory and move.
  * iOS/Android picker and storage semantics need physical device validation.
  */
@@ -9,6 +10,8 @@ import {preflightLocalWavPack,inspectPcmWav,sha256Bytes,cueProduction,voicePackT
 export type VoicePackImportResult=
  |{kind:'installed';language:string;clips:number;missing:number;synthetic:number}
  |{kind:'rejected';reason:string}
+ /** A pack is already installed for this language: nothing was copied; ask before replacing it. */
+ |{kind:'exists';language:string;folder:Directory}
  |{kind:'cancelled'};
 
 async function checkedClip(root:Directory,entry:RecordedCue):Promise<void>{
@@ -19,7 +22,7 @@ async function checkedClip(root:Directory,entry:RecordedCue):Promise<void>{
  if(bytes.byteLength!==entry.bytes||!inspectPcmWav(bytes,entry.durationMs).valid||sha256Bytes(bytes).toLowerCase()!==entry.sha256.toLowerCase())
    throw Error('El clip no coincide con el manifiesto o no es un WAV válido.');
 }
-export async function installVoicePackFromFolder(folder:Directory):Promise<VoicePackImportResult>{
+export async function installVoicePackFromFolder(folder:Directory,options:{replace?:boolean}={}):Promise<VoicePackImportResult>{
  let staging:Directory|null=null;
  try{
   const manifest=new File(folder,'pack.json');
@@ -41,7 +44,8 @@ export async function installVoicePackFromFolder(folder:Directory):Promise<Voice
   const root=new Directory(Paths.document,'voicefirst-voices');
   if(!root.exists)root.create({intermediates:true,idempotent:true});
   const dest=new Directory(root,pack.language);
-  if(dest.exists)throw Error('Ya existe un paquete instalado: no se reemplazará ni borrará.');
+  if(dest.exists&&!options.replace)return {kind:'exists',language:pack.language,folder};
+  if(new Directory(root,`.previous-${pack.language}`).exists)throw Error('Quedó un reemplazo anterior sin finalizar. No tocaremos sus archivos.');
   const incoming=new Directory(root,`.incoming-${pack.language}`);
   if(incoming.exists)throw Error('Quedó una importación anterior sin finalizar. No sobrescribiremos sus archivos.');
   incoming.create({intermediates:true});
@@ -60,8 +64,17 @@ export async function installVoicePackFromFolder(folder:Directory):Promise<Voice
   await manifest.copy(new File(incoming,'pack.json'),{overwrite:false});
   const copied=new File(incoming,'pack.json');
   if(await copied.text()!==await manifest.text())throw Error('El manifiesto cambió durante la copia.');
-  await incoming.move(dest,{overwrite:false});
-  staging=null;
+  if(new Directory(root,pack.language).exists){
+   // Explicit replacement: keep the old pack aside until the new one is in place, then remove it.
+   await new Directory(root,pack.language).move(new Directory(root,`.previous-${pack.language}`),{overwrite:false});
+   try{await new Directory(root,`.incoming-${pack.language}`).move(new Directory(root,pack.language),{overwrite:false});}
+   catch(e){await new Directory(root,`.previous-${pack.language}`).move(new Directory(root,pack.language),{overwrite:false});throw e;}
+   staging=null;
+   try{new Directory(root,`.previous-${pack.language}`).delete();}catch{/* the new pack is installed; a leftover copy is harmless */}
+  }else{
+   await incoming.move(dest,{overwrite:false});
+   staging=null;
+  }
   return {kind:'installed',language:pack.language,clips:inspection.recordings.length,missing:voicePackTextCoverage(pack.language,inspection.recordings).missing,
    synthetic:inspection.recordings.filter(r=>cueProduction(r)==='synthetic-tts').length};
  }catch(e){

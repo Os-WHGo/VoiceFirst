@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {lessonsFor,newCourseProgress,recordCourseAttempt,finishLesson,availableLessons,courseReviewQueue,courseReviewSummary,courseStateToJSON,loadCourseState,voluntaryCourseReview,a1LessonCount} from '../dist/index.js';
+import {lessonsFor,newCourseProgress,recordCourseAttempt,finishLesson,availableLessons,courseReviewQueue,courseReviewSummary,courseStateToJSON,loadCourseState,voluntaryCourseReview,courseLessonCount} from '../dist/index.js';
 const locales=['en-CA','fr-CA','es','pt-BR','de','it'];
 test('all six offline learning paths can be completed and resumed without network',()=>{
  for(const language of locales){
@@ -56,7 +56,7 @@ test('all A1 lessons reject uncertain checkpoint and accept a subsequent confirm
    assert.equal(state.completed.includes(lesson.id),true,`${lesson.id} should unlock after verified practice`);
   }
  }
- assert.equal(retried,12*a1LessonCount);
+ assert.equal(retried,12*courseLessonCount);
 });
 
 test('all completed A1 lessons survive offline persistence and expose scheduled review',()=>{
@@ -77,9 +77,9 @@ test('all completed A1 lessons survive offline persistence and expose scheduled 
    assert.ok(voluntary.every(entry=>entry.lesson.id===lesson.id));
    reviews+=voluntary.length;
   }
-  assert.equal(courseReviewQueue(progress,'2026-10-18').length,2*a1LessonCount);
+  assert.equal(courseReviewQueue(progress,'2026-10-18').length,2*courseLessonCount);
  }
- assert.equal(reviews,12*a1LessonCount);
+ assert.equal(reviews,12*courseLessonCount);
 });
 
 test('prerequisite bypass cannot complete any advanced lesson across six languages',()=>{
@@ -96,7 +96,7 @@ test('prerequisite bypass cannot complete any advanced lesson across six languag
    blocked++;
   }
  }
- assert.equal(blocked,6*a1LessonCount-6);
+ assert.equal(blocked,6*courseLessonCount-6);
 });
 
 test('fabricated lesson IDs cannot be marked completed in any supported language',()=>{
@@ -145,7 +145,7 @@ test('forged match verdicts with unrelated transcripts never count across all A1
   assert.deepEqual(forged,base,exercise.id);
   checked++;
  }
- assert.equal(checked,24*a1LessonCount);
+ assert.equal(checked,24*courseLessonCount);
 });
 
 test('locked exercises never preload scored evidence in the six offline course paths',()=>{
@@ -166,7 +166,7 @@ test('locked exercises never preload scored evidence in the six offline course p
    }
   }
  }
- assert.equal(blocked,(6*a1LessonCount-6)*4);
+ assert.equal(blocked,(6*courseLessonCount-6)*4);
 });
 
 test('altered exercise stage cannot mint mastery even when the lesson is available',()=>{

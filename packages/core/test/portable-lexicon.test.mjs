@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
  targetLanguages,lexicalSeed,portableLexiconDraftsFromSeed,portableLexiconDraftsFromCourse,lessonsFor,
- validatePortableLexicalRecord,buildPortableLexiconBundle,findPortableLexicalHints,a1LessonCount} from '../dist/index.js';
+ validatePortableLexicalRecord,buildPortableLexiconBundle,findPortableLexicalHints,courseLessonCount} from '../dist/index.js';
 
 const approved=(overrides={})=>({
  id:'original-greeting-1',locale:'es-CL',script:'Latn',kind:'phrase',
@@ -101,12 +101,12 @@ test('portable format excludes unrecognized metadata and never performs ASR or s
 
 test('the current A1 lessons are discoverable for editorial lexicon production, not pre-approved',()=>{
  const rows=portableLexiconDraftsFromCourse();
- assert.equal(rows.length,6*a1LessonCount);
- assert.equal(new Set(rows.map(x=>x.id)).size,6*a1LessonCount);
+ assert.equal(rows.length,6*courseLessonCount);
+ assert.equal(new Set(rows.map(x=>x.id)).size,6*courseLessonCount);
  assert.ok(rows.every(x=>x.review.status==='draft'&&x.rights.status==='pending'));
  for(const lang of targetLanguages){
   const own=rows.filter(x=>x.locale===lang);
-  assert.equal(own.length,a1LessonCount);
+  assert.equal(own.length,courseLessonCount);
   const course=lessonsFor(lang);
   for(const row of own){
    const lesson=course.find(x=>x.id===row.sourceLessonId);
