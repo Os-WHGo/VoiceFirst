@@ -3,6 +3,7 @@
 Decisión del propietario (26-12-2026): ChatGPT deja el proyecto. **Claude Code continúa como único desarrollador**, incluido lo que el Prompt Maestro V3 (23-10-2026) reservaba a ChatGPT:
 
 - currículo A0–C2: malla, objetivos, contenido, criterios de dominio y evaluación;
+- autorización expresa del propietario para **modificar cualquier trabajo previo de ChatGPT** con el fin de terminar la aplicación, e investigar e incorporar repositorios, modelos y herramientas de voz (TTS/ASR) e IA, con auditoría de licencias;
 - `mobile/App.tsx`, adaptadores nativos de micrófono/ASR/TTS, configuración nativa, flujos Android y scripts de emulador.
 
 Se mantienen sin cambios:
