@@ -3,8 +3,7 @@ import assert from 'node:assert/strict';
 import {
  targetLanguages,a1EditorialDrafts,portableLexiconDraftsFromA1Authoring,
  validatePortableLexicalRecord,buildPortableLexiconBundle,
- portableLexiconDraftsFromCourse,portableLexiconDraftsFromSeed
-} from '../dist/index.js';
+ portableLexiconDraftsFromCourse,portableLexiconDraftsFromSeed,a1LessonCount} from '../dist/index.js';
 
 test('A1 editorial content contributes 192 explicitly draft phrase patterns across six languages',()=>{
  const rows=portableLexiconDraftsFromA1Authoring();
@@ -37,7 +36,7 @@ test('unreviewed A1 phrase patterns cannot be exported to course, speech or subt
  }
 });
 test('A1 editorial linkage neither mutates existing seed nor pretends dictionaries are complete',()=>{
- assert.equal(portableLexiconDraftsFromCourse().length,84);
+ assert.equal(portableLexiconDraftsFromCourse().length,6*a1LessonCount);
  assert.equal(portableLexiconDraftsFromSeed().length,12);
  assert.equal(portableLexiconDraftsFromA1Authoring().length,192);
  assert.equal(a1EditorialDrafts.length,48);

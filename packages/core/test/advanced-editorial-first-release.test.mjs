@@ -5,8 +5,7 @@ import {
  advancedLocalizedPreview,auditAdvancedEditorialDrafts,
  curriculumUnitBlueprint,firstReleaseLanguages,comingSoonLanguages,
  firstReleaseLanguagePairs,courseSkills,lessonsFor,firstPublicReleaseReadiness,
- auditCurriculumProduction
-} from '../dist/index.js';
+ auditCurriculumProduction,a1LessonCount} from '../dist/index.js';
 
 test('C1/C2: 48 topic-specific drafts, none human-approved, recorded or playable',()=>{
  const report=auditAdvancedEditorialDrafts();
@@ -35,12 +34,12 @@ test('C1/C2: 48 topic-specific drafts, none human-approved, recorded or playable
     assert.ok(row.activities.every(activity=>activity.prompt.length>=35));
    }
   }
-  assert.equal(lessonsFor(language).length,14,'editorial authoring must not add playable lessons');
+  assert.equal(lessonsFor(language).length,a1LessonCount,'editorial authoring must not add playable lessons');
  }
  assert.equal(ids.size,48);
  for(const lang of comingSoonLanguages){
   assert.equal(advancedEditorialDrafts.some(row=>row.targetLanguage===lang),false);
-  assert.equal(lessonsFor(lang).length,14,'preserve earlier six-language catalog');
+  assert.equal(lessonsFor(lang).length,a1LessonCount,'preserve earlier six-language catalog');
  }
  assert.equal(advancedAudioBaseline.expected,96);
  assert.equal(advancedAudioBaseline.verified,0);

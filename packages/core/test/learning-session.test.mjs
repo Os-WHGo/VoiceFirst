@@ -32,7 +32,7 @@ test('due reviews come first, most forgotten first, then the next unlocked lesso
  model=recordActivityResult(model,r('en-CA-a1-help','en-CA-help-checkpoint-4','assisted','2026-10-12'));
  const ctx=start('en-CA','fr-CA',{},{model,completed:['en-CA-a0-greeting','en-CA-a1-help']});
  assert.deepEqual(ctx.state.queue.slice(0,2).map(q=>q.reason),['review','review']);
- assert.equal(ctx.state.queue[2].activityId,'en-CA-water-listen-1');
+ assert.equal(ctx.state.queue[2].activityId,'en-CA-introduce-listen-1','next lesson in the A1 map after the greeting');
  assert.ok(ctx.state.queue.length<=defaultSessionPreferences.maxActivities);
  const flexible=start('en-CA','fr-CA',{predictableStructure:false},{model,completed:['en-CA-a0-greeting','en-CA-a1-help']});
  assert.deepEqual(flexible.state.queue.slice(0,3).map(q=>q.reason),['new','new','review'],'reviews are interleaved for flexible structure');

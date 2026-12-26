@@ -5,8 +5,7 @@ import {
  advancedStoryboardExpectedAudioIds,advancedStoryboardAudioBaseline,
  advancedStoryboardPreview,auditAdvancedListeningStoryboards,
  firstReleaseLanguages,firstReleaseLanguagePairs,comingSoonLanguages,
- advancedEditorialDrafts,lessonsFor,firstPublicReleaseReadiness
-} from '../dist/index.js';
+ advancedEditorialDrafts,lessonsFor,firstPublicReleaseReadiness,a1LessonCount} from '../dist/index.js';
 
 test('12 C1/C2 extended scenes provide 72 original turns, 36 literal-evidence checks, no audio',()=>{
  const report=auditAdvancedListeningStoryboards();
@@ -54,7 +53,7 @@ test('12 C1/C2 extended scenes provide 72 original turns, 36 literal-evidence ch
     assert.notEqual(check.supportedInterpretation,check.unsupportedInterpretation);
    }
   }
-  assert.equal(lessonsFor(target).length,14,'scenes cannot enter learner lessons');
+  assert.equal(lessonsFor(target).length,a1LessonCount,'scenes cannot enter learner lessons');
  }
  assert.equal(ids.size,12);
  assert.equal(audio.size,72);
@@ -66,7 +65,7 @@ test('12 C1/C2 extended scenes provide 72 original turns, 36 literal-evidence ch
  assert.equal(advancedStoryboardAudioBaseline.readyForPublicRelease,false);
  for(const language of comingSoonLanguages){
   assert.equal(advancedListeningStoryboards.some(x=>x.targetLanguage===language),false);
-  assert.equal(lessonsFor(language).length,14);
+  assert.equal(lessonsFor(language).length,a1LessonCount);
  }
  assert.equal(firstPublicReleaseReadiness.status,'not-ready');
 });

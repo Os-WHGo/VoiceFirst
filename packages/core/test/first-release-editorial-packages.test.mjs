@@ -7,8 +7,7 @@ import {
  expandedA1GreetingPilots,expandedA1SituationalPilots,a1ExpandedExpectedAudioIds,auditExpandedA1GreetingPilots,
  advancedListeningStoryboards,advancedStoryboardExpectedAudioIds,auditAdvancedListeningStoryboards,
  firstReleaseLanguages,officialCefrBands,curriculumUnitBlueprint,
- lessonsFor,firstPublicReleaseReadiness
-} from '../dist/index.js';
+ lessonsFor,firstPublicReleaseReadiness,a1LessonCount} from '../dist/index.js';
 
 test('144 original first-release drafts map to three valid 48-unit offline editorial packages',()=>{
  const report=auditFirstReleaseProductionPackages();
@@ -52,7 +51,7 @@ test('144 original first-release drafts map to three valid 48-unit offline edito
      .every(a=>a.responseModes.includes('typed')));
    }
   }
-  assert.equal(lessonsFor(target).length,14,
+  assert.equal(lessonsFor(target).length,a1LessonCount,
    'editorial candidates must not leak into the existing A0/A1 learner session');
  }
  assert.equal(firstPublicReleaseReadiness.status,'not-ready');

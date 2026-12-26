@@ -85,7 +85,11 @@ async function main(){
   const asr=process.env.VOICEFIRST_ASR_PARAKEET?createAsrVerifier(sherpa,{parakeetDir:process.env.VOICEFIRST_ASR_PARAKEET,
    whisperDir:process.env.VOICEFIRST_ASR_WHISPER,language:lang,maxCer:MAX_CER}):null;
   const recordings=[],excluded=[];
+  const seenTexts=new Set();
   for(const cue of script.cues){
+   // One clip per distinct text: the app reuses it for every cue with the same words (recordingForCue).
+   if(seenTexts.has(cue.text))continue;
+   seenTexts.add(cue.text);
    let best=null;
    for(let attempt=1;attempt<=(asr?MAX_ATTEMPTS:1);attempt++){
     const audio=tts.generate({text:cue.text,sid:0,speed:1.0});

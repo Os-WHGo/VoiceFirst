@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {lessonsFor,newCourseProgress,availableLessons} from '../dist/index.js';
-test('six languages each expose fourteen offline authored lessons',()=>{
+import {lessonsFor,newCourseProgress,availableLessons,a1LessonCount,a1LessonOrder,a1Units,recordCourseAttempt,targetLanguages} from '../dist/index.js';
+test('six languages each expose the full A1 map as offline authored lessons',()=>{
  for(const locale of ['en-CA','fr-CA','es','pt-BR','de','it']){
   const lessons=lessonsFor(locale);
-  assert.equal(lessons.length,14);
-  assert.equal(new Set(lessons.map(l=>l.id)).size,14);
+  assert.equal(lessons.length,a1LessonCount);
+  assert.equal(new Set(lessons.map(l=>l.id)).size,a1LessonCount);
   assert.ok(lessons.every(l=>l.exercises.length===4&&l.attribution==='original'));
   assert.equal(availableLessons(newCourseProgress(locale)).length,1);
  }
@@ -17,40 +17,32 @@ test('every prerequisite points to a lesson in the same language',()=>{
  }
 });
 
-test('self-introduction is chained after clarification in all six languages',()=>{
- for(const locale of ['en-CA','fr-CA','es','pt-BR','de','it']){
-  const lesson=lessonsFor(locale).find(l=>l.id===`${locale}-a1-introduce`);
-  assert.ok(lesson);
-  assert.equal(lesson.prerequisite,`${locale}-a1-clarify`);
-  assert.ok(lesson.exercises.every(e=>e.alternatives.length===2));
+test('lessons follow the curriculum map: each unit in order, each lesson requires the previous one',()=>{
+ assert.equal(a1Units.length,11);
+ for(const locale of targetLanguages){
+  const lessons=lessonsFor(locale),order=a1LessonOrder(locale);
+  assert.deepEqual(lessons.map(l=>l.id),order);
+  assert.equal(lessons[0].id,`${locale}-a0-greeting`);
+  assert.equal(lessons[0].prerequisite,undefined);
+  lessons.slice(1).forEach((l,i)=>assert.equal(l.prerequisite,order[i],l.id));
+  assert.ok(lessons.every(l=>l.exercises.every(e=>e.alternatives.length===2)));
+  for(const historical of ['help','water','thanks','directions','clarify','introduce','price','hours','work','emergency','allergy','payment','transport'])
+   assert.ok(order.includes(`${locale}-a1-${historical}`),'historical lesson id kept: '+historical);
  }
 });
 
-test('shopping, opening hours and shift lessons form a sequential original path',()=>{
- for(const locale of ['en-CA','fr-CA','es','pt-BR','de','it']){
-  const lessons=lessonsFor(locale);
-  for(const [topic,previous] of [['price','introduce'],['hours','price'],['work','hours']]){
-   const lesson=lessons.find(l=>l.id===`${locale}-a1-${topic}`);
-   assert.ok(lesson);
-   assert.equal(lesson.prerequisite,`${locale}-a1-${previous}`);
-   assert.ok(lesson.exercises.every(e=>e.alternatives.length===2));
-  }
- }
+test('a lesson completed under an earlier map stays reviewable after new prerequisites are inserted before it',()=>{
+ const water=lessonsFor('es').find(l=>l.id==='es-a1-water');
+ const recall=water.exercises.find(e=>e.type==='recall');
+ const old={...newCourseProgress('es'),completed:['es-a0-greeting','es-a1-help','es-a1-water']};
+ assert.ok(!old.completed.includes(water.prerequisite),'the new prerequisite was not completed');
+ const after=recordCourseAttempt(old,recall,{kind:'match',recognized:recall.utterance},'2026-12-26');
+ assert.equal(after.correct[recall.id],1);
+ const fresh=recordCourseAttempt(newCourseProgress('es'),recall,{kind:'match',recognized:recall.utterance},'2026-12-26');
+ assert.equal(fresh.correct[recall.id],undefined,'a locked, never completed lesson still collects no evidence');
 });
 
-test('urgent help, allergy, payment and transport extend each language path',()=>{
- for(const locale of ['en-CA','fr-CA','es','pt-BR','de','it']){
-  const lessons=lessonsFor(locale);
-  for(const [topic,previous] of [['emergency','work'],['allergy','emergency'],['payment','allergy'],['transport','payment']]){
-   const lesson=lessons.find(l=>l.id===`${locale}-a1-${topic}`);
-   assert.ok(lesson);
-   assert.equal(lesson.prerequisite,`${locale}-a1-${previous}`);
-   assert.ok(lesson.exercises.every(e=>e.alternatives.length===2));
-  }
- }
-});
-
-test('all 84 lessons have reachable acyclic prerequisites and 336 distinct exercises',()=>{
+test('all A1 lessons have reachable acyclic prerequisites and distinct exercises',()=>{
  let total=0;
  const globalIds=new Set();
  for(const locale of ['en-CA','fr-CA','es','pt-BR','de','it']){
@@ -73,6 +65,23 @@ test('all 84 lessons have reachable acyclic prerequisites and 336 distinct exerc
    }
   }
  }
- assert.equal(total,336);
- assert.equal(globalIds.size,336);
+ assert.equal(total,24*a1LessonCount);
+ assert.equal(globalIds.size,24*a1LessonCount);
+});
+
+test('progress saved under the historical 14-lesson order still loads, but forged completions do not',async()=>{
+ const {loadCourseState,courseLessonStatus}=await import('../dist/index.js');
+ for(const locale of targetLanguages){
+  const lessons=lessonsFor(locale);
+  const old=['a0-greeting','a1-help','a1-water','a1-thanks'].map(x=>`${locale}-${x}`);
+  const correct={};
+  for(const id of old)for(const e of lessons.find(l=>l.id===id).exercises)if(e.type==='recall'||e.type==='checkpoint')correct[e.id]=1;
+  const loaded=loadCourseState(JSON.stringify({language:locale,completed:old,attempts:correct,correct,due:{}}),locale);
+  assert.equal(loaded.kind,'ok',locale);
+  assert.equal(courseLessonStatus(loaded.progress,lessons.find(l=>l.id===`${locale}-a1-water`)),'completed');
+  // Skipping a lesson in BOTH orders is still rejected.
+  const forged=[`${locale}-a0-greeting`,`${locale}-a1-thanks`];
+  const c2={};for(const id of forged)for(const e of lessons.find(l=>l.id===id).exercises)if(e.type==='recall'||e.type==='checkpoint')c2[e.id]=1;
+  assert.equal(loadCourseState(JSON.stringify({language:locale,completed:forged,attempts:c2,correct:c2,due:{}}),locale).kind,'invalid');
+ }
 });

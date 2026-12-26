@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {lessonsFor,newCourseProgress,recordCourseAttempt,finishLesson} from '../dist/index.js';
+import {lessonsFor,newCourseProgress,recordCourseAttempt,finishLesson,a1LessonCount} from '../dist/index.js';
 const languages=['en-CA','fr-CA','es','pt-BR','de','it'];
 test('tampered prerequisite cannot unlock any advanced lesson',()=>{
  let count=0;
@@ -13,5 +13,5 @@ test('tampered prerequisite cannot unlock any advanced lesson',()=>{
   assert.deepEqual(finishLesson(progress,forged),progress,lesson.id);
   count++;
  }
- assert.equal(count,78);
+ assert.equal(count,6*a1LessonCount-6);
 });

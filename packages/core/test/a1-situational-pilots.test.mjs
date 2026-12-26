@@ -5,8 +5,7 @@ import {
  a1SituationTopics,expandedA1GreetingPilots,expandedFirstReleasePilots,
  advancedListeningStoryboards,firstReleaseLanguages,firstReleaseEditorialPackages,
  editorialPackagePreview,auditFirstReleaseProductionPackages,
- lessonPackageDigest,validateLessonPackage,lessonsFor
-} from '../dist/index.js';
+ lessonPackageDigest,validateLessonPackage,lessonsFor,a1LessonCount} from '../dist/index.js';
 
 test('twenty-one A1 scenes have six sourced turns, 63 literal checks and 126 planned audio IDs',()=>{
  const result=auditExpandedA1SituationalPilots();
@@ -53,7 +52,7 @@ test('three lesson packages integrate twenty-one A1 scenes without changing six-
   assert.ok(structurallyValid.publicationBlockers.includes('audio-not-verified'));
   assert.ok(structurallyValid.publicationBlockers.includes('editorial-review-pending'));
   assert.equal(pack.contentSha256,lessonPackageDigest(pack.lessons));
-  assert.equal(lessonsFor(pack.targetLanguage).length,14,
+  assert.equal(lessonsFor(pack.targetLanguage).length,a1LessonCount,
    'editorial-only A1 scenarios must not change playable original lessons');
  }
  for(const scene of expandedA1SituationalPilots){
