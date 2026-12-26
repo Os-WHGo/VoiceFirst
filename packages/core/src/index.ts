@@ -200,3 +200,5 @@ export {a2TopicKeys,a2TopicGoals,a2TopicIntent,type A2LessonTopic} from './a2-to
 export * from './a2-course.js';
 export {b1TopicKeys,b1TopicGoals,b1TopicIntent,type B1LessonTopic} from './b1-topics.js';
 export * from './b1-course.js';
+export {b2TopicKeys,b2TopicGoals,b2TopicIntent,type B2LessonTopic} from './b2-topics.js';
+export * from './b2-course.js';

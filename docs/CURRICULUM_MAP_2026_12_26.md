@@ -122,16 +122,40 @@ El progreso guardado con el orden antiguo de 14 lecciones se sigue cargando: una
   - "roubo" frente a "furto";
   - adaptaciones culturales: en Canadá y Quebec se cena antes; en Alemania se tramita el Personalausweis y no se renueva la tarjeta sanitaria.
 
-## B2–C2 (planificado, no jugable)
+## B2 jugable (rama `claude/voicefirst-curriculum-b2-20261226`)
+
+- **40 lecciones B2 por idioma** (240 en total) en 8 unidades, una por familia B2 del plan (`b2BlueprintCoverage`). El curso jugable pasa a **178 lecciones por idioma**, de A1 a B2, encadenadas.
+- **Adaptación a una app de voz:** "lectura crítica" se practica como *hablar de lo que se ha leído* y "escritura extensa" como *mensajes formales largos hablados* (buzón de voz, llamada formal).
+
+| Unidad | Lecciones |
+|---|---|
+| Argumentar con datos | respaldar una afirmación, ejemplo, anticipar objeción, conclusión, causa y efecto |
+| Instrucciones complejas | proceso paso a paso, advertencia, problema técnico, comprobar que se entendió, condiciones |
+| Comunicación profesional | petición formal, presentar resultados, objeción de un cliente, delegar, seguimiento |
+| Temas abstractos | hipótesis sobre el pasado, suposiciones, valores, sopesar ideas, generalizar con cuidado |
+| Negociar | oferta, contraoferta, término medio, aceptar con condición, cerrar el acuerdo |
+| Hablar de lo que lees | resumir, citar la fuente, dudar de la fiabilidad, argumento principal, postura del autor |
+| Mensajes formales largos | abrir, estructurar, cerrar, solicitar información, disculpa formal |
+| Debatir | tomar la palabra, conceder, rebatir, pedir que aclaren, resumir el debate |
+
+- **Contenido:** 1.188 variantes aceptadas y 35 patrones. En "abrir un mensaje formal" el nombre del alumno va en un patrón `{name}`, nunca en el modelo.
+- **Voz:** unos 205 textos distintos por idioma. El límite de clips por paquete sube de 200 a 400; el tope de 128 MiB no cambia.
+- **Rendimiento:** cada turno de voz recalculaba el SHA-256 de todo el catálogo, unos 130 ms en escritorio con 178 lecciones. Ahora el resultado se guarda por catálogo y cada turno tarda menos de 1 ms.
+- **Revisión pendiente:**
+  - registro formal o coloquial ("runtergehen", "haben wir einen Deal", "não para em pé", "affare fatto");
+  - "le llamo" (es-ES);
+  - "vous marquez un point" (fr-CA);
+  - "The data clearly support/supports" (se aceptan las dos).
+
+## C1–C2 (planificado, no jugable)
 
 Sigue el plan de `curriculumUnitBlueprint` en `learning-paths.ts`:
 
 | Niveles | Unidades por nivel |
 |---|---|
-| B2 | 8 unidades (argumentar con pruebas, instrucciones complejas, comunicación profesional, temas abstractos, negociación, lectura crítica, textos extensos, debate) |
 | C1–C2 | Matiz, registro, argumentación y mediación |
 
-Los borradores editoriales existentes (en-CA/fr-CA/es) no se publican hasta que tengan revisión. El siguiente paso es aplicar el mismo formato a B2 en los seis idiomas.
+Los borradores editoriales existentes (en-CA/fr-CA/es) no se publican hasta que tengan revisión. El siguiente paso es aplicar el mismo formato a C1 y C2.
 
 ## Lo que no se afirma
 
