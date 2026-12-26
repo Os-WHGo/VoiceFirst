@@ -4,6 +4,7 @@
 - **Seguridad npm:** con el lockfile de la PR #26, la base de avisos actual da 8 hallazgos (1 crítico, 2 altos). El parche compatible dentro de SDK 57 los reduce a **3 moderados, 0 altos, 0 críticos** sin overrides ni cambios de manifiesto. El gate sigue `readyForMerge:false` por minimatch 10 en `@expo/fingerprint`. Detalle: [SECURITY_NPM_COMPATIBLE_PATCH_2026_12_26.md](SECURITY_NPM_COMPATIBLE_PATCH_2026_12_26.md).
 - Sin cambios de currículo, App.tsx, configuración nativa ni flujos Android. Pruebas físicas pendientes.
 - **Responsabilidades:** desde el 26-12-2026 Claude Code es el único desarrollador, incluido el currículo ([GOVERNANCE_2026_12_26.md](GOVERNANCE_2026_12_26.md)).
+- **Voz sintética offline (rama `claude/voicefirst-synthetic-voice-packs-20261226`):** paquetes WAV pregenerados con voces Piper CC0/CC BY para es, pt-BR, de e it: 342/345 frases, controladas por ASR independiente (CER ≤ 15 %). Se marcan como `synthetic-tts` y la app las anuncia como voz sintética. en-CA y fr-CA siguen con la voz del sistema por falta de una voz canadiense con licencia. Falta revisión humana y prueba física ([VOICE_SYNTHETIC_PACKS_2026_12_26.md](VOICE_SYNTHETIC_PACKS_2026_12_26.md)).
 
 ---
 

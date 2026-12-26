@@ -4,10 +4,10 @@
  * iOS/Android picker and storage semantics need physical device validation.
  */
 import {Directory,File,Paths} from 'expo-file-system';
-import {preflightLocalWavPack,inspectPcmWav,sha256Bytes,type RecordedCue} from '@voicefirst/core';
+import {preflightLocalWavPack,inspectPcmWav,sha256Bytes,cueProduction,type RecordedCue} from '@voicefirst/core';
 
 export type VoicePackImportResult=
- |{kind:'installed';language:string;clips:number;missing:number}
+ |{kind:'installed';language:string;clips:number;missing:number;synthetic:number}
  |{kind:'rejected';reason:string}
  |{kind:'cancelled'};
 
@@ -62,7 +62,8 @@ export async function installVoicePackFromFolder(folder:Directory):Promise<Voice
   if(await copied.text()!==await manifest.text())throw Error('El manifiesto cambió durante la copia.');
   await incoming.move(dest,{overwrite:false});
   staging=null;
-  return {kind:'installed',language:pack.language,clips:inspection.recordings.length,missing:inspection.missing};
+  return {kind:'installed',language:pack.language,clips:inspection.recordings.length,missing:inspection.missing,
+   synthetic:inspection.recordings.filter(r=>cueProduction(r)==='synthetic-tts').length};
  }catch(e){
   if(staging?.exists){try{staging.delete();}catch{/* leave staging for explicit inspection; never touch installed packs */}}
   return {kind:'rejected',reason:e instanceof Error?e.message:'No se pudo validar o copiar el paquete.'};

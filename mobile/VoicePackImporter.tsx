@@ -28,7 +28,9 @@ export function VoicePackImporter({target}:{target:TargetLanguage}){
   try{
    const r=await selectAndInstallVoicePack();
    if(r.kind==='installed'){
-    setStatus(`Se importaron ${r.clips} grabaciones para ${r.language}, faltan ${r.missing} del catálogo. Se revisarán para usarlas.`);
+    setStatus(r.synthetic>0
+     ?`Se importaron ${r.clips} clips para ${r.language} (${r.synthetic} con voz sintética generada por computadora, no grabaciones humanas); faltan ${r.missing}, que usarán la voz del sistema.`
+     :`Se importaron ${r.clips} grabaciones para ${r.language}, faltan ${r.missing} del catálogo. Se revisarán para usarlas.`);
     await refresh(target);
    }else if(r.kind==='rejected')setStatus(`Importación detenida: ${r.reason}`);
    else setStatus('No se importó ninguna carpeta.');
@@ -43,7 +45,7 @@ export function VoicePackImporter({target}:{target:TargetLanguage}){
  };
  const summary=scanning?'Revisando los clips grabados…':
    installed?.kind==='valid'
-     ?`Verificados: ${installed.verified} clips WAV de ${target}. Faltan ${installed.missing} por producir. Revisión del autor y acento todavía pendiente.`
+     ?`Verificados: ${installed.verified} clips WAV de ${target}${installed.synthetic>0?` (${installed.synthetic} con voz sintética, generada por computadora; no es una persona)`:''}. Faltan ${installed.missing}; esas frases usan la voz del sistema. Revisión humana de pronunciación y acento todavía pendiente.`
      :installed?.kind==='invalid'
      ?`Paquete instalado no confiable: ${installed.reason} Clips revisados antes del problema: ${installed.verified}. No se reproducirá automáticamente.`
      :installed?.kind==='not-installed'
@@ -55,7 +57,7 @@ export function VoicePackImporter({target}:{target:TargetLanguage}){
   {!!summary&&<Text accessibilityLiveRegion="polite" style={installed?.kind==='invalid'?s.warning:s.info}>{summary}</Text>}
   <Pressable accessibilityRole="button" disabled={working} style={s.button} onPress={()=>void select()}><Text style={s.action}>{working?'Validando archivos…':'Importar narraciones desde carpeta'}</Text></Pressable>
   <Pressable accessibilityRole="button" disabled={scanning||working} style={s.button} onPress={()=>void refresh(target)}><Text style={s.action}>{scanning?'Revisando audios…':'Verificar narraciones instaladas'}</Text></Pressable>
-  {installed?.kind==='valid'&&<Pressable accessibilityRole="button" style={s.button} onPress={play}><Text style={s.action}>Escuchar un clip grabado de prueba</Text></Pressable>}
+  {installed?.kind==='valid'&&<Pressable accessibilityRole="button" style={s.button} onPress={play}><Text style={s.action}>{installed.synthetic>0?'Escuchar un clip de prueba (voz sintética)':'Escuchar un clip grabado de prueba'}</Text></Pressable>}
   {!!status&&<Text accessibilityLiveRegion="polite" style={s.info}>{status}</Text>}
   <Text style={s.note}>Las 194 grabaciones planificadas aún no existen como colección oficial. Hash íntegro no equivale a firma del autor ni certificación de acento. El selector, Bluetooth y salida de audio requieren pruebas físicas iOS/Android.</Text>
  </View>;

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 /** Copyright-free authoring utility: no network or generative inference.
+ * (Synthetic narration is produced separately by scripts/voice/generate-synthetic-voice-pack.mjs.)
  * Usage:
  *  node scripts/voice-pack.mjs plan <lang> <folder>
  *  node scripts/voice-pack.mjs build <lang> <source-folder> <output-folder>
@@ -72,7 +73,10 @@ async function build(lang,src,out){
       await copyFile(original,join(tmp,file));
       recordings.push({cueId:c.id,fingerprint:cueFingerprint(c.text),language:lang,locale:voiceLocales[lang],path:file,format:'wav',sha256:hash(buffer),bytes:buffer.length,durationMs,
         license:rightsEntry.license,rightsOwner:rightsEntry.rightsOwner,rightsReference:rightsEntry.rightsReference,reviewer:rightsEntry.reviewer,
-        ...(rightsEntry.license==='licensed-third-party'?{permissionReference:rightsEntry.permissionReference}:{})});
+        ...(rightsEntry.license==='licensed-third-party'?{permissionReference:rightsEntry.permissionReference}:{}),
+        // Machine-generated narration keeps its declared provenance; the validator enforces it.
+        ...(rightsEntry.production!==undefined?{production:rightsEntry.production}:{}),
+        ...(rightsEntry.synthesis!==undefined?{synthesis:rightsEntry.synthesis}:{})});
     }
     const result={schema:1,id:`voicefirst-${lang}-v1`,language:lang,locale:voiceLocales[lang],complete:recordings.length===cues.length,recordings};
     const v=inspectVoicePack(result);if(!v.valid)fail(v.errors.join('; '));
