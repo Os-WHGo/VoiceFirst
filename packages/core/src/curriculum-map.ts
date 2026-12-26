@@ -1,6 +1,6 @@
 /** VoiceFirst curriculum map v1 (2026-12-26): the same units for all six target languages, so every one of the
  * 30 known→target pairings follows one structure. CEFR levels are a design reference only, never a certification.
- * A1, A2, B1, B2 and C1 are live (playable lessons, AI-written/reviewed, no human native review yet). C2 stays planned in learning-paths.ts (curriculumUnitBlueprint);
+ * A1 to C2 are all live (playable lessons, AI-written/reviewed, no human native review yet). Nothing stays planned in learning-paths.ts (curriculumUnitBlueprint);
  * some have editorial drafts for en-CA, fr-CA and es that are not playable.
  */
 import type {LocalizedText} from './course.js';
@@ -11,7 +11,7 @@ const t=(en:string,fr:string,es:string,pt:string,de:string,it:string):LocalizedT
 export type UnitStatus='live';
 export interface CurriculumUnit {
  id:string;
- level:'A1'|'A2'|'B1'|'B2'|'C1';
+ level:'A1'|'A2'|'B1'|'B2'|'C1'|'C2';
  title:LocalizedText;
  /** Topic keys in teaching order. For live units each maps to one playable lesson per language. */
  topics:readonly string[];
@@ -123,18 +123,33 @@ export const c1Units:readonly CurriculumUnit[]=[
  c1('c1-precision',t('Precision and style','Précision et style','Precisión y estilo','Precisão e estilo','Präzision und Stil','Precisione e stile'),['precise-word','rephrase-precisely','avoid-ambiguity','vivid-description','concise-version']),
 ];
 export const c1LessonCount:number=c1Units.reduce((n,unit)=>n+unit.topics.length,0);
-/** Live units in teaching order (A1, A2, B1, B2, C1). */
-export const courseUnits:readonly CurriculumUnit[]=[...a1Units,...a2Units,...b1Units,...b2Units,...c1Units];
-export const courseLessonCount:number=a1LessonCount+a2LessonCount+b1LessonCount+b2LessonCount+c1LessonCount;
+const c2:(id:string,title:LocalizedText,topics:readonly string[])=>CurriculumUnit=(id,title,topics)=>({id,level:'C2',status:'live',title,topics});
+/** C2: 8 units (one per blueprint family), 40 functions, all practised as speech. Follows C1 in the prerequisite chain.
+ * No claim of "near-native" attainment is made for learners: the unit name describes the practised function. */
+export const c2Units:readonly CurriculumUnit[]=[
+ c2('c2-idiomatic',t('Idiomatic language','Langue idiomatique','Lenguaje idiomático','Linguagem idiomática','Idiomatische Sprache','Lingua idiomatica'),['idiom-in-context','play-on-words','proverb-twist','colloquial-ease','set-phrase']),
+ c2('c2-implications',t('Subtle implications','Sous-entendus subtils','Implicaciones sutiles','Implicações sutis','Feine Andeutungen','Implicazioni sottili'),['double-meaning','veiled-warning','damning-praise','strategic-vagueness','loaded-question']),
+ c2('c2-specialized',t('Specialized discourse','Discours spécialisé','Discurso especializado','Discurso especializado','Fachsprache','Linguaggio specialistico'),['technical-to-lay','define-term','legal-precision','medical-explanation','policy-language']),
+ c2('c2-multi-source',t('Many sources, one view','Plusieurs sources, une vue d’ensemble','Muchas fuentes, una visión','Muitas fontes, uma visão','Viele Quellen, ein Überblick','Molte fonti, una visione'),['triangulate-sources','map-debate','resolve-contradiction','meta-summary','attribute-nuance']),
+ c2('c2-rhetoric',t('Rhetorical control','Maîtrise rhétorique','Dominio retórico','Domínio retórico','Rhetorische Wirkung','Controllo retorico'),['rhetorical-question','build-climax','contrast-device','callback','persuasive-close']),
+ c2('c2-literary',t('Literary interpretation','Interprétation littéraire','Interpretación literaria','Interpretação literária','Literarische Deutung','Interpretazione letteraria'),['interpret-metaphor','narrator-reliability','theme-analysis','style-comment','ambiguous-ending']),
+ c2('c2-high-stakes',t('High-stakes communication','Communication à fort enjeu','Comunicación delicada','Comunicação delicada','Heikle Kommunikation','Comunicazione delicata'),['deliver-bad-news','de-escalate','crisis-statement','negotiate-deadlock','formal-condolence']),
+ c2('c2-flexibility',t('Flexible speaking','Aisance et souplesse','Flexibilidad al hablar','Flexibilidade ao falar','Flexibel sprechen','Flessibilità nel parlare'),['switch-register-mid','paraphrase-on-the-fly','self-correct-gracefully','humour-timing','improvise-answer']),
+];
+export const c2LessonCount:number=c2Units.reduce((n,unit)=>n+unit.topics.length,0);
+/** Live units in teaching order (A1 to C2). */
+export const courseUnits:readonly CurriculumUnit[]=[...a1Units,...a2Units,...b1Units,...b2Units,...c1Units,...c2Units];
+export const courseLessonCount:number=a1LessonCount+a2LessonCount+b1LessonCount+b2LessonCount+c1LessonCount+c2LessonCount;
 export function a2LessonId(language:TargetLanguage,topic:string):string{return `${language}-a2-${topic}`;}
 export function b1LessonId(language:TargetLanguage,topic:string):string{return `${language}-b1-${topic}`;}
 export function b2LessonId(language:TargetLanguage,topic:string):string{return `${language}-b2-${topic}`;}
 export function c1LessonId(language:TargetLanguage,topic:string):string{return `${language}-c1-${topic}`;}
+export function c2LessonId(language:TargetLanguage,topic:string):string{return `${language}-c2-${topic}`;}
 /** Lesson id of a topic inside a live unit, at that unit's level. */
 export function unitLessonId(unit:CurriculumUnit,language:TargetLanguage,topic:string):string{
- return unit.level==='A1'?a1LessonId(language,topic):unit.level==='A2'?a2LessonId(language,topic):unit.level==='B1'?b1LessonId(language,topic):unit.level==='B2'?b2LessonId(language,topic):c1LessonId(language,topic);
+ return unit.level==='A1'?a1LessonId(language,topic):unit.level==='A2'?a2LessonId(language,topic):unit.level==='B1'?b1LessonId(language,topic):unit.level==='B2'?b2LessonId(language,topic):unit.level==='C1'?c1LessonId(language,topic):c2LessonId(language,topic);
 }
-/** Whole playable course order: the prerequisite chain runs through A1, A2, B1, B2 and C1. */
+/** Whole playable course order: the prerequisite chain runs from A1 through C2. */
 export function courseLessonOrder(language:TargetLanguage):string[]{
  return courseUnits.flatMap(unit=>unit.topics.map(topic=>unitLessonId(unit,language,topic)));
 }
@@ -164,4 +179,10 @@ export const c1BlueprintCoverage:Readonly<Record<string,readonly string[]>>={
  'nuance-and-register':['c1-register'],'implicit-meaning':['c1-implicit'],'academic-argument':['c1-academic'],
  'professional-presentations':['c1-presentations'],'advanced-text-analysis':['c1-text-analysis'],'intercultural-pragmatics':['c1-intercultural'],
  'complex-synthesis':['c1-synthesis'],'precision-and-style':['c1-precision'],
+};
+/** Which live C2 unit covers each C2 family of the planning blueprint (learning-paths.ts). */
+export const c2BlueprintCoverage:Readonly<Record<string,readonly string[]>>={
+ 'idiomatic-mastery':['c2-idiomatic'],'subtle-implications':['c2-implications'],'specialized-discourse':['c2-specialized'],
+ 'multi-source-synthesis':['c2-multi-source'],'rhetorical-control':['c2-rhetoric'],'literary-interpretation':['c2-literary'],
+ 'high-stakes-communication':['c2-high-stakes'],'near-native-flexibility':['c2-flexibility'],
 };

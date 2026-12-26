@@ -20,7 +20,7 @@ test('every prerequisite points to a lesson in the same language',()=>{
 test('lessons follow the curriculum map: each unit in order, each lesson requires the previous one',()=>{
  assert.equal(a1Units.length,11);
  assert.equal(a2Units.length,8);
- assert.equal(courseLessonCount,a1LessonCount+160);
+ assert.equal(courseLessonCount,a1LessonCount+200);
  for(const locale of targetLanguages){
   const lessons=lessonsFor(locale),order=courseLessonOrder(locale);
   // A2 starts right after the last A1 lesson and requires it.
@@ -28,7 +28,8 @@ test('lessons follow the curriculum map: each unit in order, each lesson require
   assert.equal(firstA2,a1LessonCount);
   const firstB1=lessons.findIndex(l=>l.band==='B1');
   assert.equal(firstB1,a1LessonCount+40);
-  assert.ok(lessons.slice(0,firstA2).every(l=>l.band==='A0'||l.band==='A1')&&lessons.slice(firstA2,firstB1).every(l=>l.band==='A2')&&lessons.slice(firstB1,firstB1+40).every(l=>l.band==='B1')&&lessons.slice(firstB1+40,firstB1+80).every(l=>l.band==='B2')&&lessons.slice(firstB1+80).every(l=>l.band==='C1'));
+  assert.ok(lessons.slice(0,firstA2).every(l=>l.band==='A0'||l.band==='A1')&&lessons.slice(firstA2,firstB1).every(l=>l.band==='A2')&&lessons.slice(firstB1,firstB1+40).every(l=>l.band==='B1')&&lessons.slice(firstB1+40,firstB1+80).every(l=>l.band==='B2')&&lessons.slice(firstB1+80,firstB1+120).every(l=>l.band==='C1')&&lessons.slice(firstB1+120).every(l=>l.band==='C2'));
+  assert.equal(lessons[firstB1+120].prerequisite,lessons[firstB1+119].id);
   assert.equal(lessons[firstB1+80].prerequisite,lessons[firstB1+79].id);
   assert.equal(lessons[firstB1+40].prerequisite,lessons[firstB1+39].id);
   assert.equal(lessons[firstB1].prerequisite,lessons[firstB1-1].id);

@@ -23,7 +23,7 @@ export interface PortableLexicalRecord{
  senseId:string;
  /** Optional exact source linkage, not a dictionary translation or CEFR claim. */
  sourceLessonId?:string;
- band?:'A0'|'A1'|'A2'|'B1'|'B2'|'C1';
+ band?:'A0'|'A1'|'A2'|'B1'|'B2'|'C1'|'C2';
  register:'neutral'|'polite'|'informal'|'vulgar';
  review:{status:LexiconReview;evidenceRef?:string};
  rights:{
@@ -69,7 +69,7 @@ export function validatePortableLexicalRecord(value:unknown):string|null{
  if(!safeText(r.form,600)||r.form!==r.form.trim())return 'Invalid original form';
  if(typeof r.senseId!=='string'||!idRE.test(r.senseId))return 'Invalid sense ID';
  if(r.sourceLessonId!==undefined&&(typeof r.sourceLessonId!=='string'||!(/^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$/).test(r.sourceLessonId)))return 'Invalid source lesson';
- if(r.band!==undefined&&r.band!=='A0'&&r.band!=='A1'&&r.band!=='A2'&&r.band!=='B1'&&r.band!=='B2'&&r.band!=='C1')return 'Invalid course band';
+ if(r.band!==undefined&&r.band!=='A0'&&r.band!=='A1'&&r.band!=='A2'&&r.band!=='B1'&&r.band!=='B2'&&r.band!=='C1'&&r.band!=='C2')return 'Invalid course band';
  if(!['neutral','polite','informal','vulgar'].includes(r.register as string))return 'Invalid register';
  if(!Array.isArray(r.alternatives)||r.alternatives.length>20||
     r.alternatives.some((v:unknown)=>!safeText(v,600)||v!==v.trim()))return 'Invalid alternatives';

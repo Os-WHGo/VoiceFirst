@@ -168,15 +168,34 @@ El progreso guardado con el orden antiguo de 14 lecciones se sigue cargando: una
   - concordancia en femenino de cortesía con Lei (it);
   - patrones de lugar "Au/En {name}" (fr) y "Em/No/Na {name}" (pt).
 
-## C2 (planificado, no jugable)
+## C2 jugable (misma rama)
 
-Sigue el plan de `curriculumUnitBlueprint` en `learning-paths.ts`:
+- **40 lecciones C2 por idioma** en 8 unidades, una por familia C2 del plan (`c2BlueprintCoverage`). **La malla A1–C2 está completa en los seis idiomas: 258 lecciones por idioma** (A0 de inicio, A1 57, A2 40, B1 40, B2 40, C1 40 y C2 40), encadenadas.
 
-| Niveles | Unidades por nivel |
+| Unidad | Lecciones |
 |---|---|
-| C1–C2 | Matiz, registro, argumentación y mediación |
+| Lenguaje idiomático | modismo en contexto, juego de palabras, refrán con giro, soltura coloquial, frase hecha |
+| Implicaciones sutiles | doble sentido, advertencia velada, elogio que es crítica, vaguedad estratégica, pregunta tendenciosa |
+| Discurso especializado | lo técnico en palabras sencillas, definir un término, precisión jurídica, explicación médica, lenguaje de políticas |
+| Muchas fuentes, una visión | contrastar fuentes, mapa de un debate, resolver una contradicción, en qué coinciden, atribuir con precisión |
+| Dominio retórico | pregunta retórica, clímax, contraste, retomar una idea, cierre persuasivo |
+| Interpretación literaria | metáfora, narrador poco fiable, tema, estilo, final abierto |
+| Comunicación delicada | dar malas noticias, calmar una situación tensa, declaración de crisis, desbloquear una negociación, pésame |
+| Flexibilidad al hablar | cambiar de registro, parafrasear sobre la marcha, corregirse, humor a tiempo, improvisar |
 
-Los borradores editoriales existentes (en-CA/fr-CA/es) no se publican hasta que tengan revisión. El siguiente paso es aplicar el mismo formato a C2.
+- **Modismos y refranes propios de cada idioma**, no traducidos del inglés. Algunos ejemplos:
+  - es: "al que madruga Dios le ayuda";
+  - it: "non dire gatto se non ce l’hai nel sacco";
+  - de: "der frühe Vogel…";
+  - fr-CA: "c’était pas si pire".
+- **Temas médicos y jurídicos:** frases genéricas, sin consejos y sin instituciones ni personas reales.
+- **Revisión pendiente:**
+  - juegos de palabras que dependen de la entonación de la voz sintética: "umfahren" (de) y "super/katastrophal";
+  - formas muy coloquiales de Quebec: "patente", "au feeling";
+  - "chisme" (es-ES), que significa "aparato" solo en España;
+  - vocabulario jurídico italiano muy técnico.
+- **Voz:** unos 285 textos distintos por idioma, dentro del límite de 400 clips.
+- **C2 no es certificación.** La app no afirma que el alumno alcance un nivel "casi nativo": los nombres de unidad describen la función que se practica.
 
 ## Lo que no se afirma
 
