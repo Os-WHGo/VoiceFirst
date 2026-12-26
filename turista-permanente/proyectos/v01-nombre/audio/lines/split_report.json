@@ -1,0 +1,178 @@
+[
+ {
+  "id": 1,
+  "take": "T01_open",
+  "start": 0.0,
+  "end": 3.523,
+  "speech_s": 2.69,
+  "letters": 48,
+  "lps": 17.87,
+  "text": "Vivo en Whistler. Y sigo mir\u00e1ndolo como si acabara de llegar.",
+  "flag": false
+ },
+ {
+  "id": 2,
+  "take": "T02_nombre",
+  "start": 0.116,
+  "end": 2.621,
+  "speech_s": 1.72,
+  "letters": 31,
+  "lps": 18.05,
+  "text": "Pero esta monta\u00f1a no siempre se llam\u00f3 as\u00ed.",
+  "flag": false
+ },
+ {
+  "id": 3,
+  "take": "T02_nombre",
+  "start": 2.621,
+  "end": 7.734,
+  "speech_s": 3.47,
+  "letters": 66,
+  "lps": 19.04,
+  "text": "En los mapas oficiales, desde 1932, era London Mountain.",
+  "flag": false
+ },
+ {
+  "id": 4,
+  "take": "T02_nombre",
+  "start": 7.734,
+  "end": 14.568,
+  "speech_s": 4.38,
+  "letters": 82,
+  "lps": 18.72,
+  "text": "\u00bfPor qu\u00e9 London? Por una mina: en 1903 se registr\u00f3 aqu\u00ed una concesi\u00f3n minera con ese nombre.",
+  "flag": false
+ },
+ {
+  "id": 5,
+  "take": "T02_nombre",
+  "start": 14.568,
+  "end": 20.14,
+  "speech_s": 3.06,
+  "letters": 61,
+  "lps": 19.92,
+  "text": "Pero los vecinos nunca la llamaron as\u00ed. Para ellos era Whistler: la que silba.",
+  "flag": false
+ },
+ {
+  "id": 6,
+  "take": "T02_nombre",
+  "start": 20.14,
+  "end": 26.791,
+  "speech_s": 4.03,
+  "letters": 73,
+  "lps": 18.13,
+  "text": "\u00bfQui\u00e9n silba? Las marmotas. Cuando ven peligro, lanzan un silbido que se oye en toda la ladera.",
+  "flag": false
+ },
+ {
+  "id": 7,
+  "take": "T03_esqui",
+  "start": 0.119,
+  "end": 4.504,
+  "speech_s": 3.59,
+  "letters": 63,
+  "lps": 17.54,
+  "text": "En los a\u00f1os sesenta, unos empresarios quisieron abrir aqu\u00ed una estaci\u00f3n de esqu\u00ed.",
+  "flag": false
+ },
+ {
+  "id": 8,
+  "take": "T03_esqui",
+  "start": 4.504,
+  "end": 9.128,
+  "speech_s": 2.38,
+  "letters": 41,
+  "lps": 17.23,
+  "text": "Y en su publicidad no dec\u00edan London. Dec\u00edan Whistler.",
+  "flag": false
+ },
+ {
+  "id": 9,
+  "take": "T03_esqui",
+  "start": 9.128,
+  "end": 15.804,
+  "speech_s": 4.41,
+  "letters": 94,
+  "lps": 21.3,
+  "text": "En 1965 el gobierno lo hizo oficial. London Mountain pas\u00f3 a llamarse Whistler Mountain.",
+  "flag": false
+ },
+ {
+  "id": 10,
+  "take": "T03_esqui",
+  "start": 15.804,
+  "end": 17.617,
+  "speech_s": 1.04,
+  "letters": 18,
+  "lps": 17.36,
+  "text": "Ganaron las marmotas.",
+  "flag": false
+ },
+ {
+  "id": 11,
+  "take": "T04_numeros",
+  "start": 0.0,
+  "end": 3.197,
+  "speech_s": 2.46,
+  "letters": 47,
+  "lps": 19.08,
+  "text": "Hoy hay m\u00e1s de 3.300 hect\u00e1reas para esquiar.",
+  "flag": false
+ },
+ {
+  "id": 12,
+  "take": "T04_numeros",
+  "start": 3.197,
+  "end": 6.782,
+  "speech_s": 2.13,
+  "letters": 37,
+  "lps": 17.39,
+  "text": "En la cima caen unos diez metros de nieve al a\u00f1o.",
+  "flag": false
+ },
+ {
+  "id": 13,
+  "take": "T04_numeros",
+  "start": 6.782,
+  "end": 11.108,
+  "speech_s": 2.86,
+  "letters": 60,
+  "lps": 20.98,
+  "text": "Y una g\u00f3ndola cuelga a 436 metros sobre el valle.",
+  "flag": false
+ },
+ {
+  "id": 14,
+  "take": "T04_numeros",
+  "start": 11.108,
+  "end": 15.532,
+  "speech_s": 2.85,
+  "letters": 52,
+  "lps": 18.28,
+  "text": "Cruzar tarda unos once minutos. Suficiente para arrepentirse.",
+  "flag": false
+ },
+ {
+  "id": 15,
+  "take": "T05_cierre",
+  "start": 0.0,
+  "end": 2.369,
+  "speech_s": 1.63,
+  "letters": 27,
+  "lps": 16.52,
+  "text": "Vivir aqu\u00ed no se cura con el tiempo.",
+  "flag": false
+ },
+ {
+  "id": 16,
+  "take": "T05_cierre",
+  "start": 2.369,
+  "end": 5.754,
+  "speech_s": 1.83,
+  "letters": 34,
+  "lps": 18.57,
+  "text": "Sigo siendo turista. Solo que permanente.",
+  "flag": false
+ }
+]

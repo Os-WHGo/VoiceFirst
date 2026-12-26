@@ -1,0 +1,164 @@
+{
+ "id": "v02",
+ "titulo": "Turista Permanente: el tren que nadie estrelló",
+ "fecha": "2026-12-18",
+ "paleta": 3,
+ "lineas": [
+  {
+   "id": 1,
+   "text": "Al sur de Whistler, en pleno bosque, hay vagones de tren llenos de grafiti.",
+   "foto": "P01",
+   "etiqueta": "TRAIN WRECK",
+   "etiqueta_en": "vagones"
+  },
+  {
+   "id": 2,
+   "text": "Lo raro: los árboles de alrededor están intactos.",
+   "foto": "P02",
+   "sello": {
+    "texto": "INTACTOS",
+    "en": "intactos",
+    "color": "rojo"
+   }
+  },
+  {
+   "id": 3,
+   "text": "¿Cómo se estrella un tren sin tumbar árboles?",
+   "foto": "P03",
+   "grande": {
+    "texto": "¿CÓMO?",
+    "en": "estrella",
+    "color": "rojo"
+   },
+   "pausa": 0.6
+  },
+  {
+   "id": 4,
+   "text": "11 de agosto de 1956. Un tren de carga sale de Lillooet con cuatro locomotoras.",
+   "spoken": "Once de agosto de mil novecientos cincuenta y seis. Un tren de carga sale de Lillooet con cuatro locomotoras.",
+   "foto": "P04",
+   "etiqueta": "FERROCARRIL PGE · 1912",
+   "etiqueta_en": "ferrocarril",
+   "grande": {
+    "texto": "11·08·1956",
+    "en": "agosto",
+    "color": "tinta",
+    "tam": 430
+   }
+  },
+  {
+   "id": 5,
+   "text": "Va con sobrepeso: lo parten en dos y se atrasa.",
+   "sello": {
+    "texto": "SOBREPESO",
+    "en": "sobrepeso",
+    "color": "rojo",
+    "tam": 420
+   },
+   "fondo": "ATRASADOS"
+  },
+  {
+   "id": 6,
+   "text": "Para recuperar tiempo, aceleran. Creen ir a 24 kilómetros por hora: el límite.",
+   "spoken": "Para recuperar tiempo, aceleran. Creen ir a veinticuatro kilómetros por hora: el límite.",
+   "contador": {
+    "valor": 24,
+    "sufijo": " KM/H",
+    "en": "veinticuatro",
+    "color": "tinta",
+    "pie": "LO QUE CREÍAN"
+   }
+  },
+  {
+   "id": 7,
+   "text": "El registro de la locomotora dice 56.",
+   "spoken": "El registro de la locomotora dice: cincuenta y seis.",
+   "contador": {
+    "valor": 56,
+    "sufijo": " KM/H",
+    "en": "cincuenta",
+    "color": "rojo",
+    "pie": "LO QUE IBAN"
+   },
+   "pausa": 0.5
+  },
+  {
+   "id": 8,
+   "text": "La cuarta locomotora voltea un riel, y el tren se descarrila.",
+   "foto": "P05",
+   "sello": {
+    "texto": "DESCARRILADO",
+    "en": "descarrila",
+    "color": "rojo",
+    "tam": 300
+   }
+  },
+  {
+   "id": 9,
+   "text": "Tres vagones de madera quedan atorados entre la roca. El ferrocarril no puede moverlos.",
+   "foto": "P06",
+   "grande": {
+    "texto": "3 VAGONES",
+    "en": "tres",
+    "color": "tinta"
+   }
+  },
+  {
+   "id": 10,
+   "text": "Llaman a los Valleau, una familia de leñadores, con un par de bulldozers.",
+   "foto": "P07",
+   "grande": {
+    "texto": "D8 CAT",
+    "en": "bulldozers",
+    "color": "lago",
+    "tam": 520
+   }
+  },
+  {
+   "id": 11,
+   "text": "Los arrastran hasta el bosque. El tren no chocó entre esos árboles: lo llevaron ahí.",
+   "foto": "P08",
+   "grande": {
+    "texto": "LO LLEVARON",
+    "en": "llevaron",
+    "color": "rojo",
+    "tam": 430
+   }
+  },
+  {
+   "id": 12,
+   "text": "¿Y el maquinista y la tripulación? Despedidos.",
+   "sello": {
+    "texto": "DESPEDIDOS",
+    "en": "despedidos",
+    "color": "rojo",
+    "tam": 420
+   },
+   "pausa": 0.5
+  },
+  {
+   "id": 13,
+   "text": "Durante años fue un misterio. En 2013 el museo de Whistler preguntó en el periódico, y los Valleau contestaron.",
+   "spoken": "Durante años fue un misterio. En dos mil trece el museo de Whistler preguntó en el periódico, y los Valleau contestaron.",
+   "grande": {
+    "texto": "2013",
+    "en": "dos mil",
+    "color": "lago",
+    "tam": 560
+   },
+   "fondo": "MISTERIO"
+  },
+  {
+   "id": 14,
+   "text": "Hoy llegas por un sendero corto y un puente colgante sobre el río.",
+   "foto": "P09",
+   "etiqueta": "RÍO CHEAKAMUS",
+   "etiqueta_en": "puente"
+  },
+  {
+   "id": 15,
+   "text": "Si vienes a Whistler, ve. Ya sabes el secreto.",
+   "fondo": "SECRETO"
+  }
+ ]
+}

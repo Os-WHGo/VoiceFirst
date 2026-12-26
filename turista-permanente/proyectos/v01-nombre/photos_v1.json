@@ -1,0 +1,84 @@
+{
+ "grade": "natural",
+ "photos": [
+  {
+   "id": "P01",
+   "what": "Green Lake and Whistler Mountain (opening postcard)",
+   "kind": "photo",
+   "commons": "File:Green Lake and Whistler Mountain (2431306652).jpg",
+   "file": "P01_Green_Lake_and_Whistler_Mountain_2431306652_.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:Green_Lake_and_Whistler_Mountain_(2431306652).jpg",
+   "credit": "Ruth Hartnup from Vancouver, Canada",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0",
+   "date": "2008-04-20 11:14",
+   "license_ok": true
+  },
+  {
+   "id": "P02",
+   "what": "Whistler Mountain viewed from the north",
+   "kind": "photo",
+   "commons": "File:Whistler Mountain.jpg",
+   "file": "P02_Whistler_Mountain.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:Whistler_Mountain.jpg",
+   "credit": "Murray Foubister",
+   "license": "CC BY-SA 2.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "date": "2006-04-22 18:19:48",
+   "license_ok": true
+  },
+  {
+   "id": "P03",
+   "what": "Hoary marmot, Whistler",
+   "kind": "photo",
+   "commons": "File:Hoary marmot (Marmota caligata cascadensis) Whistler 2.jpg",
+   "file": "P03_Hoary_marmot_Marmota_caligata_cascadensis_Whistl.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:Hoary_marmot_(Marmota_caligata_cascadensis)_Whistler_2.jpg",
+   "credit": "Charles J. Sharp",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "date": "2026-06-30 11:39:46",
+   "license_ok": true
+  },
+  {
+   "id": "P04",
+   "what": "Steep ski run, Whistler Blackcomb",
+   "kind": "photo",
+   "commons": "File:Pretty steep run - (15967258219).jpg",
+   "file": "P04_Pretty_steep_run_15967258219_.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:Pretty_steep_run_-_(15967258219).jpg",
+   "credit": "Murray Foubister",
+   "license": "CC BY-SA 2.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+   "date": "2010-03-05 12:00:41",
+   "license_ok": true
+  },
+  {
+   "id": "P05",
+   "what": "Winter at Whistler Peak",
+   "kind": "photo",
+   "commons": "File:Winter chills at Whistler Peak (31487993415).jpg",
+   "file": "P05_Winter_chills_at_Whistler_Peak_31487993415_.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:Winter_chills_at_Whistler_Peak_(31487993415).jpg",
+   "credit": "Ruth Hartnup from Vancouver, Canada",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0",
+   "date": "2016-12-04 11:18",
+   "license_ok": true
+  },
+  {
+   "id": "P06",
+   "what": "PEAK 2 PEAK Gondola",
+   "kind": "photo",
+   "commons": "File:Good morning, Peak 2 Peak (15718320103).jpg",
+   "file": "P06_Good_morning_Peak_2_Peak_15718320103_.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:Good_morning,_Peak_2_Peak_(15718320103).jpg",
+   "credit": "Ruth Hartnup from Vancouver, Canada",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0",
+   "date": "2015-01-01 09:45",
+   "license_ok": true
+  }
+ ],
+ "recreations": []
+}

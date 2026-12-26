@@ -1,0 +1,10 @@
+{
+ "zoom": 14,
+ "tx0": 2592,
+ "ty0": 5546,
+ "w": 2304,
+ "h": 2560,
+ "credit": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016)",
+ "license": "CC BY 4.0",
+ "source": "https://s2maps.eu"
+}
