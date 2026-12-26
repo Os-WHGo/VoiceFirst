@@ -3,6 +3,8 @@
  */
 import { targetLanguages, type TargetLanguage } from './types.js';
 import { extendedOfflineLessons } from './extended-course.js';
+import { a1NewLessons } from './a1-course.js';
+import { a1LessonOrder } from './curriculum-map.js';
 import { matchesAnswerPattern } from './answer-patterns.js';
 
 export type CourseStage = 'listen' | 'repeat' | 'recall' | 'checkpoint';
@@ -61,7 +63,7 @@ const originals: Record<TargetLanguage, {greet: readonly string[]; help: readonl
   de: {greet:['Hallo!', 'Guten Tag!'], help:['Kannst du mir helfen?', 'Können Sie mir helfen?']},
   it: {greet:['Ciao!', 'Buongiorno!'], help:['Mi puoi aiutare?', 'Puoi darmi una mano?']},
 };
-/** Two foundation micro-lessons per language; additional authored lessons are imported above. */
+/** Two foundation micro-lessons per language; the rest of A1 comes from extended-course.ts and a1-course.ts. */
 export const offlineLessons: readonly OfflineLesson[] = targetLanguages.flatMap(language => {
   const phrases = originals[language];
   function exercise(stage: CourseStage, topic: 'greet' | 'help', index: number): CourseExercise {
@@ -75,7 +77,30 @@ export const offlineLessons: readonly OfflineLesson[] = targetLanguages.flatMap(
       exercises:[exercise('listen','help',1), exercise('repeat','help',2), exercise('recall','help',3), exercise('checkpoint','help',4)] }
   ];
 });
-export function lessonsFor(target: TargetLanguage) {return [...offlineLessons,...extendedOfflineLessons].filter(l=>l.language===target);}
+/** Full A1 catalogue per language, ordered by the curriculum map and chained: each lesson requires the previous one. */
+const catalogue:ReadonlyMap<TargetLanguage,readonly OfflineLesson[]>=new Map(targetLanguages.map(language=>{
+  const byId=new Map([...offlineLessons,...extendedOfflineLessons,...a1NewLessons].filter(l=>l.language===language).map(l=>[l.id,l] as const));
+  const order=a1LessonOrder(language);
+  if(order.length!==byId.size||order.some(id=>!byId.has(id)))throw new Error(`Curriculum map and lessons disagree for ${language}`);
+  return [language,Object.freeze(order.map((id,i)=>{
+    const {prerequisite:_old,...lesson}=byId.get(id)!;
+    return Object.freeze(i===0?lesson:{...lesson,prerequisite:order[i-1]!});
+  }))] as const;
+}));
+export function lessonsFor(target: TargetLanguage):OfflineLesson[] {return [...(catalogue.get(target)??[])];}
+/** Prerequisite chain of the 14 historical lessons before map v1 (2026-12-26). Saved progress made under that
+ * order stays valid: a completed lesson needs evidence plus its current OR its historical prerequisite. */
+const legacyOrder=['a0-greeting','a1-help','a1-water','a1-thanks','a1-directions','a1-clarify','a1-introduce','a1-price','a1-hours','a1-work','a1-emergency','a1-allergy','a1-payment','a1-transport'];
+export function legacyPrerequisite(lessonId:string,language:TargetLanguage):string|undefined{
+  const index=legacyOrder.findIndex(suffix=>lessonId===`${language}-${suffix}`);
+  return index>0?`${language}-${legacyOrder[index-1]}`:undefined;
+}
+/** True when the lesson's prerequisite is completed under the current map or, for historical lessons, the old one. */
+export function prerequisiteSatisfied(lesson:OfflineLesson,completed:readonly string[]):boolean{
+  if(!lesson.prerequisite||completed.includes(lesson.prerequisite))return true;
+  const legacy=legacyPrerequisite(lesson.id,lesson.language);
+  return legacy!==undefined&&completed.includes(legacy);
+}
 export function newCourseProgress(language: TargetLanguage): CourseProgress {return {language,completed:[],attempts:{},correct:{},due:{}};}
 export function availableLessons(progress: CourseProgress): OfflineLesson[] {return lessonsFor(progress.language).filter(l=>!l.prerequisite || progress.completed.includes(l.prerequisite));}
 /** A transcript matcher, NOT a pronunciation or CEFR assessment. Real ASR uncertainty must not count as failure. */
@@ -109,7 +134,8 @@ export function recordCourseAttempt(progress:CourseProgress, exercise:CourseExer
   if(!owner)return progress;
   // Do not collect mastery evidence for a locked lesson. Completion already checked
   // prerequisites, but attempts previously could be preloaded before unlocking.
-  if(owner.prerequisite&&!progress.completed.includes(owner.prerequisite))return progress;
+  // A lesson already completed stays reviewable even if a later map version inserted a prerequisite before it.
+  if(owner.prerequisite&&!progress.completed.includes(owner.prerequisite)&&!progress.completed.includes(owner.id))return progress;
   const canonical=owner.exercises.find(item=>item.id===exercise.id)!;
   if(canonical.type!==exercise.type)return progress;
   // Listen and repeat provide exposure and imitation, never scored retrieval.

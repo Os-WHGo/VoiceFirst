@@ -1,5 +1,5 @@
 /** Validated persistence and resume for the authored micro-course. No raw transcripts or audio. */
-import {lessonsFor,newCourseProgress,type CourseProgress,type OfflineLesson} from './course.js';
+import {lessonsFor,newCourseProgress,prerequisiteSatisfied,type CourseProgress,type OfflineLesson} from './course.js';
 import {targetLanguages,type TargetLanguage} from './types.js';
 export type CourseStateResult={kind:'ok';progress:CourseProgress}|{kind:'invalid';reason:string};
 function isDay(s:unknown):s is string{
@@ -33,7 +33,7 @@ export function loadCourseState(raw:string,target:TargetLanguage):CourseStateRes
   }
   for(const lessonId of val.completed){
     const lesson=lessons.find(x=>x.id===lessonId)!;
-    if(lesson.prerequisite&&!val.completed.includes(lesson.prerequisite))return {kind:'invalid',reason:'Completed lesson missing prerequisite'};
+    if(!prerequisiteSatisfied(lesson,val.completed as string[]))return {kind:'invalid',reason:'Completed lesson missing prerequisite'};
     const recall=lesson.exercises.find(x=>x.type==='recall');
     const checkpoint=lesson.exercises.find(x=>x.type==='checkpoint');
     if(!recall||!checkpoint||!((correct[recall.id]??0)>0)||!((correct[checkpoint.id]??0)>0))return {kind:'invalid',reason:'Completed lesson lacks evidence'};
@@ -57,8 +57,8 @@ export function chooseCourseLesson(state:CourseProgress,day:string):OfflineLesso
 /** Explicit review: do not erase evidence of earlier learning. Review-only sessions can increment evidence. */
 export function courseLessonStatus(state:CourseProgress,lesson:OfflineLesson):'locked'|'new'|'review'|'completed'{
   if(state.language!==lesson.language)throw new Error('Language mismatch');
+  if(state.completed.includes(lesson.id))return 'completed';
   if(lesson.prerequisite&&!state.completed.includes(lesson.prerequisite))return 'locked';
-  if(!state.completed.includes(lesson.id))return 'new';
-  return 'completed';
+  return 'new';
 }
 export function initialCourseState(lang:TargetLanguage){return newCourseProgress(lang);}

@@ -4,8 +4,7 @@ import {
  expandedA1GreetingPilots,a1ExpandedExpectedAudioIds,auditExpandedA1GreetingPilots,
  advancedListeningStoryboards,advancedStoryboardExpectedAudioIds,auditAdvancedListeningStoryboards,
  firstReleaseEditorialPackages,editorialPackagePreview,auditFirstReleaseProductionPackages,
- validateLessonPackage,lessonPackageDigest,lessonsFor
-} from '../dist/index.js';
+ validateLessonPackage,lessonPackageDigest,lessonsFor,a1LessonCount} from '../dist/index.js';
 
 test('all A1 greeting pilots contain grounded original six-turn scripts without promotion',()=>{
  const result=auditExpandedA1GreetingPilots();
@@ -29,7 +28,7 @@ test('all A1 greeting pilots contain grounded original six-turn scripts without 
    assert.ok(view.lesson.activities.some(a=>a.kind==='choice'&&
     a.options.some(o=>o.text===check.verbatimEvidence)));
   }
-  assert.equal(lessonsFor(scene.targetLanguage).length,14);
+  assert.equal(lessonsFor(scene.targetLanguage).length,a1LessonCount);
  }
 });
 

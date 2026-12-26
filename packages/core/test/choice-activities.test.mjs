@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {targetLanguages,learningPairs,loadA0CandidateCatalog,auditChoiceItems,a0AuditItems,a0ChoiceActivities,courseComprehensionActivities,courseActivities,seededOptionOrder,servesFunction,
- planLearningSession,stepSession,sessionOpening,sessionToJSON,sessionFromJSON,completeSession,defaultSessionPreferences,newLearnerModel,newCourseProgress,recordKey} from '../dist/index.js';
+ planLearningSession,stepSession,sessionOpening,sessionToJSON,sessionFromJSON,completeSession,defaultSessionPreferences,newLearnerModel,newCourseProgress,recordKey,a1LessonCount} from '../dist/index.js';
 
 const asset=JSON.parse(readFileSync(new URL('../../../mobile/assets/VoiceFirst_A0_Functional_6Langs_v0.2.json',import.meta.url),'utf8'));
 const a0=loadA0CandidateCatalog(asset).lessons;
@@ -73,7 +73,7 @@ test('an option that is also valid is reviewed, not counted as an error',()=>{
 test('course listening comprehension: options in the known language, hint removes a wrong option',()=>{
  for(const target of targetLanguages){
   const checks=courseComprehensionActivities(target);
-  assert.equal(checks.length,14);
+  assert.equal(checks.length,a1LessonCount);
   for(const c of checks){
    assert.equal(c.options.length,3);assert.equal(new Set(c.options.map(o=>o.id)).size,3);
    for(const k of targetLanguages)assert.equal(new Set(c.options.map(o=>o.text[k])).size,3,`${c.id} ${k}`);

@@ -5,8 +5,7 @@ import {
  advancedStoryboardTopics,firstReleaseLanguagePairs,
  auditAdvancedSceneLocalAudio,startAdvancedRehearsal,
  advancedRehearsalCurrent,advanceAdvancedRehearsal,
- advancedEditorialAudioRequest,lessonsFor
-} from '../dist/index.js';
+ advancedEditorialAudioRequest,lessonsFor,a1LessonCount} from '../dist/index.js';
 
 const hex='c'.repeat(64);
 const target=advancedListeningStoryboards[0];
@@ -171,7 +170,7 @@ test('24 directed C1/C2 script paths provide ten non-scoring offline editorial s
   }
  }
  assert.equal(rehearsals,24);
- for(const locale of ['en-CA','es','fr-CA'])assert.equal(lessonsFor(locale).length,14);
+ for(const locale of ['en-CA','es','fr-CA'])assert.equal(lessonsFor(locale).length,a1LessonCount);
 });
 
 test('editorial controller rejects invalid routes, malformed state and forged audio readiness',async()=>{

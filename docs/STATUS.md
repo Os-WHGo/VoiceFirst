@@ -5,6 +5,7 @@
 - Sin cambios de currículo, App.tsx, configuración nativa ni flujos Android. Pruebas físicas pendientes.
 - **Responsabilidades:** desde el 26-12-2026 Claude Code es el único desarrollador, incluido el currículo ([GOVERNANCE_2026_12_26.md](GOVERNANCE_2026_12_26.md)).
 - **Voz sintética offline (rama `claude/voicefirst-synthetic-voice-packs-20261226`):** paquetes WAV pregenerados con voces Piper CC0/CC BY para es, pt-BR, de e it: 342/345 frases, controladas por ASR independiente (CER ≤ 15 %). Se marcan como `synthetic-tts` y la app las anuncia como voz sintética. en-CA y fr-CA siguen con la voz del sistema por falta de una voz canadiense con licencia. Falta revisión humana y prueba física ([VOICE_SYNTHETIC_PACKS_2026_12_26.md](VOICE_SYNTHETIC_PACKS_2026_12_26.md)).
+- **Malla v1 y A1 completo (rama `claude/voicefirst-curriculum-a1-20261226`):** 58 lecciones A1 jugables por idioma en 11 unidades, en los seis idiomas (348 en total; antes 14 por idioma). Revisión por IA por idioma aplicada; falta revisión humana nativa y prueba física. A2–C2 sigue planificado, no jugable. No es certificación MCER ([CURRICULUM_MAP_2026_12_26.md](CURRICULUM_MAP_2026_12_26.md)).
 
 ---
 

@@ -102,3 +102,19 @@ export function voicePackInventory(pack:VoicePack){
   if(!result.valid)return {valid:false,errors:result.errors};
   return {valid:true,language:pack.language,recorded:result.recordings.length,missing:result.missingCueIds.length};
 }
+/** One clip serves every authored cue with the same text (a lesson repeats its phrase in listen, repeat, recall
+ * and checkpoint). Exact cue id first; otherwise a validated recording of another authored cue with identical text. */
+export function recordingForCue(recordings:readonly RecordedCue[],cue:{id:string;language:TargetLanguage;text:string}):RecordedCue|undefined{
+  const exact=recordings.find(r=>r.cueId===cue.id);
+  if(exact)return exact;
+  const fingerprint=cueFingerprint(cue.text);
+  return recordings.find(r=>r.language===cue.language&&r.fingerprint===fingerprint&&
+    authoredVoiceCues.some(a=>a.id===r.cueId&&a.text===cue.text));
+}
+/** Coverage by distinct authored texts, which is what a learner hears. */
+export function voicePackTextCoverage(language:TargetLanguage,recordings:readonly RecordedCue[]):{texts:number;covered:number;missing:number}{
+  const texts=new Set(authoredVoiceCues.filter(c=>c.language===language).map(c=>c.text));
+  const byId=new Map(authoredVoiceCues.map(c=>[c.id,c.text]));
+  const covered=new Set(recordings.filter(r=>r.language===language).map(r=>byId.get(r.cueId)).filter((x):x is string=>!!x&&texts.has(x)));
+  return {texts:texts.size,covered:covered.size,missing:texts.size-covered.size};
+}

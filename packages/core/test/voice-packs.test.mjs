@@ -4,7 +4,7 @@ import {execFileSync,spawnSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import {mkdtemp,mkdir,readFile,writeFile,rm} from 'node:fs/promises';
 import {join} from 'node:path';
-import {authoredVoiceCues,cueFingerprint,inspectVoicePack,voicePackInventory,cueProduction} from '../dist/index.js';
+import {authoredVoiceCues,cueFingerprint,inspectVoicePack,voicePackInventory,cueProduction,recordingForCue,voicePackTextCoverage} from '../dist/index.js';
 import {createHash} from 'node:crypto';
 const cue=authoredVoiceCues.find(x=>x.language==='en-CA');
 const hash=s=>createHash('sha256').update(s).digest('hex');
@@ -49,4 +49,17 @@ test('synthetic narration must declare engine, permitted licence and matching ac
     {synthesis},
     {production:'cloned-voice'},
   ])assert.equal(inspectVoicePack(single(bad)).valid,false,JSON.stringify(bad));
+});
+
+test('one recording serves every authored cue with the same text, never a different text',()=>{
+  const lessonCues=authoredVoiceCues.filter(c=>c.kind==='lesson-phrase'&&c.language==='es');
+  const [first,...rest]=lessonCues.filter(c=>c.text===lessonCues[0].text);
+  assert.ok(rest.length>=3,'listen, repeat, recall and checkpoint share one phrase');
+  const rec={cueId:first.id,fingerprint:cueFingerprint(first.text),language:'es',locale:first.locale};
+  for(const c of rest)assert.equal(recordingForCue([rec],c),rec);
+  const other=lessonCues.find(c=>c.text!==first.text);
+  assert.equal(recordingForCue([rec],other),undefined);
+  assert.equal(recordingForCue([{...rec,fingerprint:cueFingerprint(other.text)}],other),undefined,'a forged fingerprint does not match a cue with other text');
+  const cov=voicePackTextCoverage('es',[rec]);
+  assert.equal(cov.covered,1);assert.equal(cov.missing,cov.texts-1);
 });

@@ -193,3 +193,6 @@ export * from './a1-editorial-feedback-review.js';
 export * from './a1-editorial-listening-rehearsal.js';
 export * from './a1-editorial-six-turn-audio.js';
 export * from './a1-editorial-clip-player.js';
+export * from './curriculum-map.js';
+export * from './a1-course.js';
+export * from './a1-review-variants.js';

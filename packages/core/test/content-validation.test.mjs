@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {targetLanguages,lessonPackageFromCourse,lessonPackageFromDialogues,validateLessonPackage,lessonPackageDigest,canonicalJSON,packageVariantsFor} from '../dist/index.js';
+import {targetLanguages,lessonPackageFromCourse,lessonPackageFromDialogues,validateLessonPackage,lessonPackageDigest,canonicalJSON,packageVariantsFor,a1LessonCount} from '../dist/index.js';
 
 const clone=x=>JSON.parse(JSON.stringify(x));
 const reseal=p=>({...p,contentSha256:lessonPackageDigest(p.lessons)});
@@ -17,7 +17,7 @@ test('the built-in course and dialogues validate in all six languages, but are n
   assert.deepEqual(v.publicationBlockers,['asr-not-validated','audio-not-verified','editorial-review-pending']);
   lessons+=v.lessons;activities+=v.activities;
  }
- assert.equal(lessons,108);assert.equal(activities,468,'384 authored activities plus 84 listening-comprehension checks');
+ assert.equal(lessons,6*a1LessonCount+24);assert.equal(activities,30*a1LessonCount+48,'24 exercises per lesson-set, 48 dialogue turns and one listening-comprehension check per lesson');
 });
 test('integrity digest detects any content change and is key-order independent',()=>{
  const p=base();

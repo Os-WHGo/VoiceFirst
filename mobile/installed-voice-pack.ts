@@ -3,7 +3,7 @@
  * A future installer must verify and atomically copy a pack here first.
  */
 import {File,Directory,Paths} from 'expo-file-system';
-import {inspectVoicePack,inspectPcmWav,sha256Bytes,cueProduction,type VoiceCue,type VoicePack,type RecordedCue,type TargetLanguage} from '@voicefirst/core';
+import {inspectVoicePack,inspectPcmWav,sha256Bytes,cueProduction,recordingForCue,voicePackTextCoverage,type VoiceCue,type VoicePack,type RecordedCue,type TargetLanguage} from '@voicefirst/core';
 
 export type LocalCueResult={kind:'not-installed'|'not-in-pack'}|{kind:'invalid';reason:string}|
   {kind:'verified';uri:string;durationMs:number;cue:RecordedCue};
@@ -18,7 +18,7 @@ export async function findVerifiedRecordedCue(line:VoiceCue):Promise<LocalCueRes
     const check=inspectVoicePack(pack);
     if(!check.valid||pack.language!==line.language||pack.id!==`voicefirst-${line.language}-v1`)
       return{kind:'invalid',reason:'Metadatos de audio incorrectos'};
-    const entry=check.recordings.find(x=>x.cueId===line.id);
+    const entry=recordingForCue(check.recordings,line);
     if(!entry)return{kind:'not-in-pack'};
     const recording=new File(Paths.document,'voicefirst-voices',line.language,...entry.path.split('/'));
     if(!recording.exists||recording.size!==entry.bytes)
@@ -63,7 +63,7 @@ export async function inspectInstalledNarrations(language:TargetLanguage):Promis
     return{kind:'invalid',language,verified,reason:'Un audio no coincide con el manifiesto.'};
    verified++;
   }
-  return{kind:'valid',language,verified,missing:checked.missingCueIds.length,sampleCueId:checked.recordings[0]!.cueId,
+  return{kind:'valid',language,verified,missing:voicePackTextCoverage(language,checked.recordings).missing,sampleCueId:checked.recordings[0]!.cueId,
     synthetic:checked.recordings.filter(r=>cueProduction(r)==='synthetic-tts').length};
  }catch{return{kind:'invalid',language,verified,reason:'No se pudo revisar el almacenamiento local.'};}
 }

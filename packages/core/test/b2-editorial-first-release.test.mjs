@@ -5,8 +5,7 @@ import {
  auditB2EditorialDrafts,b2LocalizedPreview,
  firstReleaseLanguages,comingSoonLanguages,firstReleaseLanguagePairs,
  curriculumUnitBlueprint,courseSkills,lessonsFor,firstPublicReleaseReadiness,
- auditCurriculumProduction
-} from '../dist/index.js';
+ auditCurriculumProduction,a1LessonCount} from '../dist/index.js';
 
 test('B2 contains 24 distinct, evidence-grounded, unreviewed dialogue briefs',()=>{
  assert.deepEqual(b2DraftTopics,curriculumUnitBlueprint.B2);
@@ -40,11 +39,11 @@ test('B2 contains 24 distinct, evidence-grounded, unreviewed dialogue briefs',()
    assert.equal(dialogues.has(dialogueKey),false,dialogueKey);
    dialogues.add(dialogueKey);
   }
-  assert.equal(lessonsFor(target).length,14,'editorial briefs cannot become playable lessons');
+  assert.equal(lessonsFor(target).length,a1LessonCount,'editorial briefs cannot become playable lessons');
  }
  for(const lang of comingSoonLanguages){
   assert.equal(b2EditorialDrafts.some(x=>x.targetLanguage===lang),false);
-  assert.equal(lessonsFor(lang).length,14,'preserve legacy content for later languages');
+  assert.equal(lessonsFor(lang).length,a1LessonCount,'preserve legacy content for later languages');
  }
  assert.equal(firstPublicReleaseReadiness.status,'not-ready');
  assert.equal(new Set(b2AudioExpectedIds).size,48);
