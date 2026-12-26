@@ -95,16 +95,43 @@ El progreso guardado con el orden antiguo de 14 lecciones se sigue cargando: una
   - registros coloquiales ("dopo mangiato", "Teve um acidente");
   - grafías del ASR alemán ("Dienstag Vormittag", "frei nehmen" añadidas como variantes).
 
-## B1–C2 (planificado, no jugable)
+## B1 jugable (rama `claude/voicefirst-curriculum-b1-20261226`)
+
+- **40 lecciones B1 por idioma** (240 en total) en 8 unidades, una por cada familia B1 del plan (`b1BlueprintCoverage`). El curso jugable pasa a **138 lecciones por idioma**. B1 empieza justo después de la última lección A2 y la requiere.
+
+| Unidad | Lecciones (tema) |
+|---|---|
+| Contar historias | empezar una anécdota, qué estabas haciendo, ya había pasado, cómo me sentí, terminar la historia |
+| Explicar opiniones | por qué, ventajas y desventajas, depende, cambié de opinión, convencer |
+| Trabajar en equipo | proponer una idea, repartir tareas, informar del avance, pedir opinión, resolver un desacuerdo |
+| Medios y cultura | recomendar una película, de qué trata un libro, una noticia, gustos musicales, diferencia cultural |
+| Cuando algo sale mal | queja, denunciar un robo, pedido equivocado, explicar un retraso, pedir otra opción |
+| Metas y deseos | metas, progreso en un idioma, si pudiera…, me habría gustado…, dar un consejo |
+| Comunidad y sociedad | voluntariado, problema del barrio, medio ambiente, evento local, servicio público |
+| Conversaciones más largas | pregunta de seguimiento, interrumpir con cortesía, lo que quiero decir, de acuerdo en parte, despedirse |
+
+- **Contenido:**
+  - objetivos en seis idiomas (`b1-topics.ts`);
+  - frases de seis agentes de IA autores nativos (`b1/<idioma>.ts`);
+  - 1.213 variantes aceptadas y 114 patrones;
+  - las mismas pruebas automáticas que A2 (`b1-course.test.mjs`).
+- **Voz:** unos 165 textos distintos por idioma, por debajo del límite de 200 clips. Para B2 hará falta ampliar ese límite.
+- **Revisión pendiente:**
+  - modismos peninsulares aceptados como variantes ("¿te apuntas?", "no me va mucho");
+  - formas de Quebec sin "ne" aceptadas como variantes;
+  - "roubo" frente a "furto";
+  - adaptaciones culturales: en Canadá y Quebec se cena antes; en Alemania se tramita el Personalausweis y no se renueva la tarjeta sanitaria.
+
+## B2–C2 (planificado, no jugable)
 
 Sigue el plan de `curriculumUnitBlueprint` en `learning-paths.ts`:
 
 | Niveles | Unidades por nivel |
 |---|---|
-| B1, B2 | 8 unidades temáticas (vida diaria, trabajo, salud, viajes, servicios, relaciones, opinión, problemas) |
+| B2 | 8 unidades (argumentar con pruebas, instrucciones complejas, comunicación profesional, temas abstractos, negociación, lectura crítica, textos extensos, debate) |
 | C1–C2 | Matiz, registro, argumentación y mediación |
 
-Los borradores editoriales existentes (en-CA/fr-CA/es) no se publican hasta que tengan revisión. El siguiente paso es aplicar el mismo formato a B1 en los seis idiomas.
+Los borradores editoriales existentes (en-CA/fr-CA/es) no se publican hasta que tengan revisión. El siguiente paso es aplicar el mismo formato a B2 en los seis idiomas.
 
 ## Lo que no se afirma
 

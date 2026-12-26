@@ -1,6 +1,6 @@
 /** VoiceFirst curriculum map v1 (2026-12-26): the same units for all six target languages, so every one of the
  * 30 known→target pairings follows one structure. CEFR levels are a design reference only, never a certification.
- * A1 and A2 are live (playable lessons, AI-reviewed, no human native review yet). B1–C2 stay planned in learning-paths.ts (curriculumUnitBlueprint);
+ * A1, A2 and B1 are live (playable lessons, AI-written/reviewed, no human native review yet). B2–C2 stay planned in learning-paths.ts (curriculumUnitBlueprint);
  * some have editorial drafts for en-CA, fr-CA and es that are not playable.
  */
 import type {LocalizedText} from './course.js';
@@ -11,7 +11,7 @@ const t=(en:string,fr:string,es:string,pt:string,de:string,it:string):LocalizedT
 export type UnitStatus='live';
 export interface CurriculumUnit {
  id:string;
- level:'A1'|'A2';
+ level:'A1'|'A2'|'B1';
  title:LocalizedText;
  /** Topic keys in teaching order. For live units each maps to one playable lesson per language. */
  topics:readonly string[];
@@ -83,15 +83,29 @@ export const a2Units:readonly CurriculumUnit[]=[
  a2('a2-stories',t('Everyday stories','Raconter le quotidien','Contar lo cotidiano','Histórias do dia a dia','Alltagsgeschichten','Raccontare la vita quotidiana'),['what-happened','then-after','surprise','compare-past','describe-person']),
 ];
 export const a2LessonCount:number=a2Units.reduce((n,unit)=>n+unit.topics.length,0);
-/** Live units in teaching order (A1 then A2). */
-export const courseUnits:readonly CurriculumUnit[]=[...a1Units,...a2Units];
-export const courseLessonCount:number=a1LessonCount+a2LessonCount;
+const b1:(id:string,title:LocalizedText,topics:readonly string[])=>CurriculumUnit=(id,title,topics)=>({id,level:'B1',status:'live',title,topics});
+/** B1: 8 units (one per blueprint family), 40 communicative functions. Follows A2 in the prerequisite chain. */
+export const b1Units:readonly CurriculumUnit[]=[
+ b1('b1-narrating',t('Telling stories','Raconter des histoires','Contar historias','Contar histórias','Geschichten erzählen','Raccontare storie'),['tell-anecdote','was-doing','had-already','how-felt','story-ending']),
+ b1('b1-opinions',t('Explaining opinions','Expliquer ses opinions','Explicar opiniones','Explicar opiniões','Meinungen begründen','Spiegare le opinioni'),['explain-why','pros-cons','it-depends','change-mind','convince']),
+ b1('b1-workplace',t('Working together','Travailler en équipe','Trabajar en equipo','Trabalhar em equipe','Zusammenarbeiten','Lavorare in squadra'),['propose-idea','divide-tasks','give-update','ask-feedback','solve-conflict']),
+ b1('b1-media-culture',t('Media and culture','Médias et culture','Medios y cultura','Mídia e cultura','Medien und Kultur','Media e cultura'),['recommend-film','describe-book','news-story','music-taste','cultural-difference']),
+ b1('b1-unexpected',t('When things go wrong','Quand ça ne va pas comme prévu','Cuando algo sale mal','Quando algo dá errado','Wenn etwas schiefgeht','Quando qualcosa va storto'),['make-complaint','report-theft','wrong-order','explain-delay','ask-alternative']),
+ b1('b1-goals',t('Goals and wishes','Objectifs et souhaits','Metas y deseos','Objetivos e desejos','Ziele und Wünsche','Obiettivi e desideri'),['future-goals','learning-progress','if-could','wish-regret','give-advice']),
+ b1('b1-community',t('Community and society','Communauté et société','Comunidad y sociedad','Comunidade e sociedade','Gemeinschaft und Gesellschaft','Comunità e società'),['volunteer','neighbourhood-problem','environment','local-event','public-services']),
+ b1('b1-conversation',t('Longer conversations','Conversations plus longues','Conversaciones más largas','Conversas mais longas','Längere Gespräche','Conversazioni più lunghe'),['follow-up-question','interrupt-politely','what-i-mean','agree-partly','end-conversation']),
+];
+export const b1LessonCount:number=b1Units.reduce((n,unit)=>n+unit.topics.length,0);
+/** Live units in teaching order (A1, A2, B1). */
+export const courseUnits:readonly CurriculumUnit[]=[...a1Units,...a2Units,...b1Units];
+export const courseLessonCount:number=a1LessonCount+a2LessonCount+b1LessonCount;
 export function a2LessonId(language:TargetLanguage,topic:string):string{return `${language}-a2-${topic}`;}
+export function b1LessonId(language:TargetLanguage,topic:string):string{return `${language}-b1-${topic}`;}
 /** Lesson id of a topic inside a live unit, at that unit's level. */
 export function unitLessonId(unit:CurriculumUnit,language:TargetLanguage,topic:string):string{
- return unit.level==='A1'?a1LessonId(language,topic):a2LessonId(language,topic);
+ return unit.level==='A1'?a1LessonId(language,topic):unit.level==='A2'?a2LessonId(language,topic):b1LessonId(language,topic);
 }
-/** Whole playable course order: the prerequisite chain runs through A1 into A2. */
+/** Whole playable course order: the prerequisite chain runs through A1, A2 and B1. */
 export function courseLessonOrder(language:TargetLanguage):string[]{
  return courseUnits.flatMap(unit=>unit.topics.map(topic=>unitLessonId(unit,language,topic)));
 }
@@ -103,4 +117,10 @@ export const a2BlueprintCoverage:Readonly<Record<string,readonly string[]>>={
  'past-experiences':['a2-past'],'plans-and-invitations':['a2-plans'],'housing-and-services':['a2-housing'],
  'health-and-wellbeing':['a2-health'],'work-and-study':['a2-work-study'],'travel-problems':['a2-travel'],
  'opinions-and-preferences':['a2-opinions'],'everyday-storytelling':['a2-stories','a2-past'],
+};
+/** Which live B1 unit covers each B1 family of the planning blueprint (learning-paths.ts). */
+export const b1BlueprintCoverage:Readonly<Record<string,readonly string[]>>={
+ 'narrating-events':['b1-narrating'],'explaining-opinions':['b1-opinions'],'workplace-collaboration':['b1-workplace'],
+ 'media-and-culture':['b1-media-culture'],'handling-unexpected-situations':['b1-unexpected'],'personal-goals':['b1-goals'],
+ 'community-and-society':['b1-community'],'extended-conversations':['b1-conversation'],
 };
