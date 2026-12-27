@@ -17,6 +17,7 @@ import {AdvancedEditorialReview} from './AdvancedEditorialReview';
 import {A1EditorialPractice} from './A1EditorialPractice';
 import {A2B2EditorialPractice} from './A2B2EditorialPractice';
 import {stopCuratedVoice} from './curated-voice-output';
+import {MumuTutor} from './MumuTutor';
 import { useLearningPreferences } from './use-learning-preferences';
 import { useLanguageProfile } from './use-language-profile';
 import { missionsFor, languageNames, targetLanguages, canSelectCourseLanguage, canSelectCoursePair, courseReadingLocale, uiText, interfaceLanguageNames, interfaceLanguages, withNativeLanguage, withTarget, withInterfaceLanguage, type LanguageVariant, type CefrBand, type TargetLanguage, type LearningFocus, type A0LessonCandidate } from '@voicefirst/core';
@@ -74,7 +75,7 @@ export default function App() {
         <Text accessibilityRole="header" style={styles.title}>{t.title}</Text>
         <Text style={styles.sub}>{t.subtitle}</Text>
         <View style={styles.card}>
-          <View style={styles.orbitOuter}><View style={styles.orbitMid}><View style={styles.orbitInner}><Text style={styles.orbitIcon}>{speaking ? '♫' : '◦'}</Text></View></View></View>
+          <View style={styles.orbitOuter}><View style={styles.orbitMid}><View style={styles.orbitInner}><MumuTutor state={speaking ? 'habla' : 'saludo'} speaking={speaking} size={150} language={interfaceLanguage}/></View></View></View>
           <Text style={styles.centerHeading}>{speaking ? t.playingExample : t.yourSpace}</Text>
           <Text style={styles.centerSub}>{t.betaShort}</Text>
           <Pressable accessibilityRole="button" style={styles.primary} onPress={speaking ? stop : preview}>

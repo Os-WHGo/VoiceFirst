@@ -157,7 +157,8 @@ export interface MumuFrame {
 type SpeechSource =
   | { kind: 'cues'; cues: MumuMouthCue[]; startMs: number }
   | { kind: 'amplitude'; startMs: number; viseme: MumuViseme; lastMs: number }
-  | { kind: 'boundary'; startMs: number; pulses: number[] };
+  | { kind: 'boundary'; startMs: number; pulses: number[] }
+  | { kind: 'procedural'; startMs: number; rnd: () => number; v: MumuViseme; until: number; n: number };
 
 export class MumuFaceController {
   private state: MumuTutorState = 'espera';
@@ -173,6 +174,7 @@ export class MumuFaceController {
   private altCounter = 0;
   private lastVisemeKey = '';
   private lastMouth = '';
+  private speechCount = 0;
 
   constructor(private readonly manifest: MumuFaceManifest, options: MumuFaceOptions = {}) {
     const problems = validateMumuManifest(manifest);
@@ -194,6 +196,13 @@ export class MumuFaceController {
   get currentState(): MumuTutorState { return this.state; }
 
   setAudioLatency(ms: number): void { this.opts.audioLatencyMs = Math.max(0, ms); }
+  /** Follow the OS / user "reduce motion" preference at runtime. */
+  setReducedMotion(on: boolean): void {
+    this.opts.reducedMotion = on;
+    this.opts.crossFadeMs = on ? 0 : 120;
+    this.opts.blinkEveryMs = on ? [5000, 9000] : [2600, 6000];
+    this.opts.doubleBlink = on ? 0 : 0.15;
+  }
 
   setState(state: MumuTutorState, nowMs: number): void {
     if (state === this.state) return;
@@ -203,13 +212,20 @@ export class MumuFaceController {
   }
 
   /** Start talking. `cues` from Rhubarb for a known clip; otherwise 'amplitude' or 'boundary'. */
-  startSpeech(nowMs: number, source: { cues: readonly MumuMouthCue[] } | 'amplitude' | 'boundary'): void {
+  /**
+   * `procedural`: talk animation with a syllable-like rhythm when no timing data exists (system TTS
+   * without boundary events). It is NOT lip-sync and must not be described as such.
+   */
+  startSpeech(nowMs: number, source: { cues: readonly MumuMouthCue[] } | 'amplitude' | 'boundary' | 'procedural'): void {
     this.prevSprite = this.speech ? null : this.idleSprite();
     this.stateSince = nowMs;
     if (typeof source === 'object') {
       this.speech = { kind: 'cues', cues: stabilizeCues(source.cues, this.opts.minHoldMs), startMs: nowMs };
     } else if (source === 'amplitude') {
       this.speech = { kind: 'amplitude', startMs: nowMs, viseme: 'X', lastMs: nowMs };
+    } else if (source === 'procedural') {
+      this.speechCount++;
+      this.speech = { kind: 'procedural', startMs: nowMs, rnd: mulberry32(this.opts.seed * 7919 + this.speechCount), v: 'X', until: nowMs, n: 0 };
     } else {
       this.speech = { kind: 'boundary', startMs: nowMs, pulses: [] };
     }
@@ -272,6 +288,19 @@ export class MumuFaceController {
       // No fresh sample for 250 ms → treat as silence.
       const v = nowMs - s.lastMs > 250 ? 'X' : s.viseme;
       return { v, key: `a${v}` };
+    }
+    if (s.kind === 'procedural') {
+      // Syllables of 70–150 ms alternating open/closed shapes; a short rest every 4–7 syllables.
+      while (t >= s.until) {
+        s.n++;
+        const rest = s.n % (4 + Math.floor(s.rnd() * 4)) === 0;
+        if (rest) { s.v = 'X'; s.until += 140 + s.rnd() * 120; continue; }
+        const shapes: readonly MumuViseme[] = s.v === 'X' || s.v === 'A' || s.v === 'B' ? ['C', 'D', 'E', 'C', 'F'] : ['B', 'A', 'B', 'G', 'H'];
+        s.v = shapes[Math.floor(s.rnd() * shapes.length)]!;
+        s.until += 70 + s.rnd() * 80;
+        if (s.until < t - 1000) s.until = t; // after a long stall, resume at the current time
+      }
+      return { v: s.v, key: `p${s.n}` };
     }
     // Boundary pulses: each word opens the mouth ~90 ms, then half-open, then closes.
     const last = s.pulses[s.pulses.length - 1];

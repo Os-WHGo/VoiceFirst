@@ -213,3 +213,4 @@ export * from './cefr-alignment.js';
 export * from './ui-text.js';
 export * from './language-profile.js';
 export * from './mumu-face-controller.js';
+export * from './mumu-tutor-state.js';

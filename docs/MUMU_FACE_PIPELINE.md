@@ -1,9 +1,9 @@
 # MUMU face library: pipeline, manifest, controller and sync tests
 
-Status: **prototype**. The art comes from the owner's private Drive folder *MUMU Biblioteca de Caras*
-(four PNG sheets) and is **not stored in this public repository**. Distribution permission for the
-MUMU character is still pending (see the MUMU project README). Only code, the mapping and measured
-QA numbers live here. Nothing in this branch is wired into lessons yet.
+Status: **prototype in the app**. The art comes from the owner's MUMU face library (four PNG sheets
+in a private Drive folder). On 2026-12-27 the owner authorised adding the processed art to this
+repository: `mobile/assets/mumu/` (rights note in its README). The source sheets stay in Drive.
+MUMU is shown on the home screen and at the top of the lesson card.
 
 ## Palette (owner decision, 2026-12-27)
 
@@ -123,6 +123,17 @@ The controller is pure TypeScript: no timers and no rendering. The caller passes
 - **Reduced motion:** a user preference, not a label. It means no cross-fade, open/closed mouths only, and slower, rarer blinks. `mobile/MumuFace.tsx` also respects the OS setting.
 - **Microphone:** the controller never touches the microphone. `isSpeaking` is the signal the hands-free turn manager uses to keep capture closed while MUMU talks. Mic opening stays with `voice-pipeline.ts`, which already blocks barge-in on the speaker without echo cancellation.
 
+**In the app (`mobile/MumuTutor.tsx`):**
+- `mumuTutorStateFor` (`packages/core/src/mumu-tutor-state.ts`) picks the state from signals the lesson already has:
+  - microphone open → escucha;
+  - local recognition processing → pensamiento;
+  - tutor voice playing → habla;
+  - otherwise the latest feedback, hint or message, and the session status.
+- Reaction poses (saludo, celebración, corrección amable, pista, no entendí, explicación) hold for 2.8 s, then settle to espera so MUMU can blink again.
+- While the tutor voice plays, the mouth uses `startSpeech(now, 'procedural')`: a deterministic open/close rhythm of 70–150 ms syllables with short rests. **This is a talk animation, not lip-sync.** expo-speech and the clip player give no phoneme timing. Real lip-sync needs Rhubarb cues stored next to each voice-pack clip, a planned next step.
+- The OS "reduce motion" setting is followed at runtime.
+- MUMU never opens or closes the microphone.
+
 **Web use:** the same `@voicefirst/core` build runs in a browser. Use an `<img>` stack or a canvas with `requestAnimationFrame`, and pass `audio.currentTime * 1000` as `nowMs`.
 
 ## Sync test plan
@@ -151,5 +162,7 @@ The controller is pure TypeScript: no timers and no rendering. The caller passes
 5. **Performance:**
    - 40 sprites of 384² RGBA are about 590 KB each when decoded. Preload only the 12 mouths, the 5 blink patches and the current pose, about 10 MB.
    - Measure dropped frames during speech on a low-end Android device.
+
+App assets: `python3 -I scripts/mumu/export_app_assets.py --out build/mumu` writes 68 palette PNGs (about 1.1 MB in total) and regenerates `mobile/mumu-sources.ts`.
 
 Not verified yet: device sync, Bluetooth latency, memory on device, iOS. Nothing here claims native mobile compatibility until those tests run.

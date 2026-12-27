@@ -242,6 +242,7 @@ function voiceHarness(options={}){
   react:h.react,'react-native':{AppState:appState,Pressable:'Pressable',Text:'Text',TextInput:'TextInput',View:'View',StyleSheet:{create:x=>x}},
   '@voicefirst/core':core,'./use-learning-session':{useLearningSession:()=>runtime},
   './use-on-device-answer':{useOnDeviceAnswer:(language,cb)=>{callbacks.set(language,cb);return language==='en-CA'?mic:commandMic;}},
+  './MumuTutor':{MumuTutor:'MumuTutor'},
   './curated-voice-output':{stopCuratedVoice:async()=>{},playCuratedVoice:async(cue,rate,done,error)=>{audio.push({cue,rate,done,error,settled:false});}},
  });
  const render=()=>h.render(()=>api.LearningSessionCourse({target:'en-CA',nativeLanguage:'es'}));
@@ -487,6 +488,7 @@ test('actual course UI requires completed listening before a comprehension choic
   react:h.react,'react-native':{AppState:{currentState:'active',addEventListener:()=>({remove(){}})},Pressable:'Pressable',Text:'Text',TextInput:'TextInput',View:'View',StyleSheet:{create:x=>x}},
   '@voicefirst/core':core,'./use-learning-session':{useLearningSession:()=>runtime},
   './use-on-device-answer':{useOnDeviceAnswer:(_target,cb)=>{if(_target==='en-CA')onDictation=cb;return mic;}},
+  './MumuTutor':{MumuTutor:'MumuTutor'},
   './curated-voice-output':{stopCuratedVoice:async()=>{},playCuratedVoice:async(_cue,_rate,done)=>{onDone=done;}},
  });
  const render=()=>h.render(()=>api.LearningSessionCourse({target:'en-CA',nativeLanguage:'es'}));
