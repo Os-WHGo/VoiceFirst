@@ -1,0 +1,74 @@
+# Mumu Talk V3 «Planeta MUMU»: implementación y diferencias
+
+Rama de revisión: `claude/mumu-talk-v3-planeta` (parte de `claude/mumu-talk-skyviolet-redesign`, commit `948d0d6`). **Prototipo pendiente de revisión de Oscar: no se ha publicado ni fusionado.**
+
+## Fuentes de diseño
+- Carpeta oficial de entrega V3 (Drive): Kit_Claude, Mockups_Movil (32 pantallas de 390×844 más variantes de scroll), Mockups_Web (1440×900) y Referencias_Recortes.
+- Leídos antes de editar: `DIRECCION_V3_PLANETA_MUMU.md`, `HISTORIA_PLANETA_MUMU.md`, `screen_specs.json`, `Sistema.png`, `Storyboard.png` y las vistas de ejemplo.
+- Los ZIP originales no se copian al repositorio. Solo se incorporan los recursos necesarios para la app, en `mobile/assets/v3/`:
+  - **Fuentes:** Nunito Bold y Regular, DM Sans Regular y Bold, en TTF locales. Licencia SIL OFL 1.1, con sus textos de licencia junto a las fuentes.
+  - **Iconos:** 23 iconos PNG en 1x, 2x y 3x.
+  - **Ilustraciones:** el fondo Planeta MUMU, convertido a JPG de 1400×787 (36 KB), y el logo histórico de Makers Unbound.
+
+## Qué cambia
+- **Sistema visual** (`mobile/mumu-talk-ui.tsx`):
+  - Colores del kit: fondo #FBFCFE, texto #182941, coral #C84436, celeste #6EC6F0 / #47AADA y tonos de estado.
+  - Tipografía Nunito Bold y DM Sans, con tamaños mínimos de toque de 44, 46, 48 y 52 px.
+  - Componentes reutilizables: botones, chips, filas de lista, avisos, barra «Detener voz y micrófono», escena del planeta, cabeceras y estado de voz.
+  - Las fuentes se cargan localmente con `expo-font` (MIT, módulo oficial de Expo que ya estaba instalado como dependencia transitiva).
+- **Inicio** (`MumuTalkIntro.tsx`): transición local de 2,4 s según el storyboard.
+  - Logo MU sobre azul marino, después la banda del planeta con MUMU, después MUMU saludando con «Mumu Talk · by Makers Unbound», y finalmente la bienvenida.
+  - No usa video. Se puede saltar tocando cualquier punto o con «Saltar».
+  - Con movimiento reducido muestra un fotograma fijo durante 1,2 s.
+  - Se superpone a la app ya montada, así que no retrasa la carga del motor.
+  - Se puede desactivar en Ajustes.
+- **Bienvenida** (3 pasos): MUMU en el planeta, los tres selectores de idioma independientes y las preferencias de ritmo y estímulos. El último paso incluye el acceso para instalar narraciones.
+- **Hoy:** escena Planeta MUMU, siguiente lección real del curso, «Empezar sesión» o «Reanudar», lecciones y repasos, interruptor de guía de voz, «Escuchar ejemplo» y resumen.
+- **Curso:** niveles A1–C2 plegables, unidades y lecciones con estado en texto e icono (completada, disponible o bloqueada) y «Ver las N lecciones».
+- **Clase** (pantalla completa, sin planeta):
+  - Cabecera con lección, paso y progreso; MUMU sin círculo; estado de voz con punto de color y texto.
+  - Tarjeta de frase «Escucha en {idioma}», avisos de micrófono cerrado y de pronunciación no evaluada.
+  - Barra fija con Repetir, Más lento, Pausar/Reanudar, Más opciones, Comando de voz, Continuar y Detener.
+  - En pausa, el botón principal pasa a «Reanudar».
+- **Paneles de la clase:**
+  - Más opciones: acciones existentes más «Más rápido» y «Solo escuchar», que antes solo existían por voz y ahora tienen equivalente táctil.
+  - Qué puedo decir: solo comandos que la clase acepta, en el idioma que el usuario habla. Cada frase se verifica con `parseVoiceCommand`.
+  - Terminar y guardar.
+- **Resumen:** MUMU de despedida, «Lo que practicaste», escuchar el resumen y aviso MCER/certificación.
+- **Practicar:** lista con iconos y subpantallas para Diálogo guiado, Situaciones, Pragmática, Regiones, Laboratorio A0 y Recursos. Los componentes de práctica existentes pasan a la paleta clara y a las fuentes V3 sin cambiar su lógica.
+- **Ajustes:** grupos Idiomas / Preferencias / Voces y modelos locales / Avisos y subpantallas de Idiomas, Preferencias (con animación de inicio y «Ver bienvenida otra vez»), Voces y narraciones, Modelos locales y Acerca de.
+- **Web (≥ 840 px):**
+  - Riel lateral de 234 px con navegación, curso actual y botón de detener.
+  - Barra superior con BETA PRIVADA y columna lateral de avisos.
+  - En la clase, columna de controles de 370 px.
+- **Textos:** todos los nuevos están en los seis idiomas de interfaz, en `packages/core/src/mumu-talk-ui-text.ts`, y las pruebas comprueban que existen en todos.
+
+## Lo que se conserva
+- Motor pedagógico, datos, lecciones, progreso, repasos, preferencias, narraciones y modelos locales sin cambios de lógica.
+- Los tres idiomas (hablado, de aprendizaje y de la app) siguen siendo campos independientes.
+- Detener voz y micrófono está siempre visible: barra fija en el móvil, riel en la web y barra en clase.
+- Avisos de voz sintética, pronunciación no evaluada y ausencia de certificación MCER.
+- **Web sin reconocimiento:** `getRecognizer()` devuelve `null` en web, porque el reconocimiento del navegador puede enviar el audio a un servidor y no es local. La app lo dice y ofrece texto y botones. No se simula reconocimiento.
+
+## Decisiones
+- **MUMU:** los sprites del kit son idénticos byte a byte a la biblioteca clásica (`mobile/assets/mumu/light`), así que V3 usa esa biblioteca. SkyViolet queda como candidata desactivada (`USE_SKYVIOLET_CANDIDATE = false` en `MumuTutor.tsx`).
+- **Planeta MUMU** solo aparece en bienvenida, Hoy e inicio, nunca en clase.
+
+## Diferencias conocidas con los mockups
+- Los títulos de lección aparecen en el idioma que el usuario habla, como el resto de explicaciones, no siempre en español como en el mockup.
+- Los pasos 2 y 3 de la bienvenida mantienen la marca arriba y un indicador «Bienvenida · n de 3» en lugar del título centrado del mockup.
+- Las frases de «Qué puedo decir» van en minúscula, tal como las reconoce el analizador de comandos.
+- El mockup de Practicar muestra una nota («Algunas prácticas están disponibles solo en español actualmente») que no se añadió porque no describe el estado real.
+- Los botones internos de los componentes de práctica (Situaciones, Pragmática, Regiones) conservan su estilo secundario. Solo «Escuchar ejemplo» de Situaciones usa el coral principal.
+- La guía de voz en Hoy muestra el aviso completo de limitaciones, más largo que el subtítulo del mockup.
+- En la web, el texto grande no se pudo emular, porque el navegador no aplica la escala de fuente del sistema. Los textos usan tamaños escalables de React Native y deben verificarse en un teléfono con texto grande.
+
+## Verificación realizada
+- `npm run check`: 964/964 pruebas, comprobación de tipos móvil y paquetes Android/iOS de Metro exportados. No es un instalable nativo.
+- Capturas web con Playwright a 390×844 y 1440×900 recorriendo:
+  - intro, intro con movimiento reducido y bienvenida en sus 3 pasos;
+  - Hoy, Curso, Practicar y sus 6 subpantallas, Ajustes y sus 5 subpantallas;
+  - clase, Más opciones, Qué puedo decir, pausa, terminar y resumen;
+  - Hoy en los seis idiomas de interfaz.
+- Sin errores de consola y ningún control táctil por debajo de 44 px.
+- **No verificado:** dispositivos Android/iOS reales, Bluetooth, auriculares, manos libres, lector de pantalla real y texto grande del sistema. No se afirma compatibilidad sin esas pruebas.

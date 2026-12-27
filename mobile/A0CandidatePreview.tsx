@@ -3,7 +3,7 @@ import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {View,Text,Pressable,StyleSheet} from 'react-native';
 import {a0LessonRoutes,nextA0LessonId,evaluateA0Choice,alsoValidNote,practiceUi,practiceText,type A0LessonCandidate,type TargetLanguage} from '@voicefirst/core';
 import {useA0Session,type A0CatalogPreflight} from './use-a0-session';
-const palette={background:'#142339',text:'#F2F7FC',secondary:'#A6BBD0',accent:'#89D4C5'};
+const palette={background:'#FFFFFF',text:'#182941',secondary:'#53657A',accent:'#176A53',border:'#DCE6ED'};
 export function A0CandidatePreview({target,nativeLanguage,interfaceLanguage=nativeLanguage,lessons,preflight}:{target:TargetLanguage;nativeLanguage:TargetLanguage;interfaceLanguage?:TargetLanguage;lessons:readonly A0LessonCandidate[];preflight:A0CatalogPreflight}){
  const u=practiceUi(interfaceLanguage);
  const eligible=useMemo(()=>lessons.filter(l=>l.targetLanguage===target&&l.publishable===false&&l.humanReviewRequired===true).sort((a,b)=>a.sequence-b.sequence),[target,lessons]);
@@ -70,4 +70,4 @@ export function A0CandidatePreview({target,nativeLanguage,interfaceLanguage=nati
   </View>:null}
  </View>;
 }
-const styles=StyleSheet.create({card:{backgroundColor:palette.background,padding:18,borderRadius:16,gap:10},content:{gap:12},heading:{color:palette.text,fontWeight:'700',fontSize:17},text:{color:palette.text,fontSize:15},small:{color:palette.secondary,fontSize:12},options:{flexDirection:'row',flexWrap:'wrap',gap:8},tab:{padding:10,borderWidth:1,borderColor:palette.accent,borderRadius:8},option:{padding:14,borderWidth:1,borderColor:palette.accent,borderRadius:10}});
+const styles=StyleSheet.create({card:{backgroundColor:palette.background,borderColor:palette.border,borderWidth:1,padding:18,borderRadius:13,gap:10},content:{gap:12},heading:{color:palette.text,fontFamily:'Nunito-Bold',textTransform:'uppercase',letterSpacing:0.6,fontSize:12},text:{color:palette.text,fontSize:15,fontFamily:'DMSans-Regular'},small:{color:palette.secondary,fontSize:12,fontFamily:'DMSans-Regular'},options:{flexDirection:'row',flexWrap:'wrap',gap:8},tab:{padding:10,borderWidth:1,borderColor:palette.accent,borderRadius:8},option:{padding:14,borderWidth:1,borderColor:palette.accent,borderRadius:10}});

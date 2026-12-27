@@ -26,8 +26,11 @@ function compile(path,modules){
  return module.exports;
 }
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
-// Design tokens only; the class screen renders its controls with plain Pressable/Text, so the stub needs no components.
-const themeStub={color:new Proxy({},{get:()=>'#000000'}),fill:(t,v)=>t.replace(/\{(\w+)\}/g,(m,k)=>k in v?String(v[k]):m)};
+// Design tokens and presentational components only. The class screen renders its controls with plain
+// Pressable/Text, so components from the theme (icons, MUMU's planet scene, voice-state line) stay unrendered names.
+const tokens=new Proxy({},{get:(_t,k)=>k===Symbol.iterator?undefined:'#000000'});
+const themeStub=new Proxy({fill:(t,v)=>t.replace(/\{(\w+)\}/g,(m,k)=>k in v?String(v[k]):m),useWide:()=>false,isWeb:false,
+ MumuIcon:'MumuIcon',PlanetScene:'PlanetScene',VoiceStatus:'VoiceStatus'},{get:(t,k)=>k in t?t[k]:tokens});
 test('course control vocabulary covers Portuguese, German and Italian with strict matching',()=>{
  for(const [type,phrases] of Object.entries({PAUSE:['pausar aula','Lektion pausieren','metti in pausa'],RESUME:['retomar aula','Lektion fortsetzen','riprendi la lezione'],STOP:['encerrar aula','Lektion beenden','termina la lezione'],SLOWER:['mais devagar','langsamer bitte','più lentamente'],HELP:['uma dica','gib mir einen Hinweis','dammi un indizio'],SUMMARY:['o que aprendi','Zusammenfassung','cosa ho imparato']})){
   for(const phrase of phrases){assert.equal(core.parseVoiceCommand(phrase)?.type,type);assert.equal(core.parseVoiceCommand(`I said ${phrase}`),null);}

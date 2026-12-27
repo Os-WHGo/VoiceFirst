@@ -3,12 +3,12 @@
  */
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {AppState,Modal,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
-import {courseUnits,unitLessonId,courseLessonStatus,defaultExperiencePreferences,deviceLocalDay,dueObjectiveReviews,lessonsFor,parseVoiceCommand,spokenCommandApproval,voiceCommandProposalPrompt,voiceCommandRetryPrompt,pronunciationReadingFor,readingAidCopy,sessionOpening,sessionNarration,SessionNarrator,resolveSessionVoiceCommand,fasterSessionPlaybackRate,effectivePlaybackRate,voiceChoiceIndex,voiceChoiceConfirmation,voiceChoiceCommandHint,voiceChoiceLabel,summarizeSession,mumuTutorStateFor,mumuTalkUi,type ExperiencePreferences,type LearningSessionEvent,type TargetLanguage,type VoiceCommand} from '@voicefirst/core';
+import {courseUnits,unitLessonId,courseLessonStatus,defaultExperiencePreferences,deviceLocalDay,dueObjectiveReviews,lessonsFor,parseVoiceCommand,spokenCommandApproval,voiceCommandProposalPrompt,voiceCommandRetryPrompt,pronunciationReadingFor,readingAidCopy,sessionOpening,sessionNarration,SessionNarrator,resolveSessionVoiceCommand,fasterSessionPlaybackRate,effectivePlaybackRate,voiceChoiceIndex,voiceChoiceConfirmation,voiceChoiceCommandHint,voiceChoiceLabel,summarizeSession,mumuTutorStateFor,mumuTalkUi,languageNameIn,classCommandExamples,type CommandTouch,type CurriculumUnit,type OfflineLesson,type ExperiencePreferences,type LearningSessionEvent,type TargetLanguage,type VoiceCommand} from '@voicefirst/core';
 import {useLearningSession} from './use-learning-session';
 import {useOnDeviceAnswer} from './use-on-device-answer';
 import {playCuratedVoice,stopCuratedVoice} from './curated-voice-output';
 import {MumuTutor} from './MumuTutor';
-import {color,fill} from './mumu-talk-ui';
+import {color,fill,fonts,isWeb,MumuIcon,PlanetScene,type,useWide,VoiceStatus,type MumuIconName,type VoiceTone} from './mumu-talk-ui';
 
 // Original draft UI copy, pending native-language review like the session engine's copy.
 const labels:Record<TargetLanguage,readonly string[]>={
@@ -69,7 +69,7 @@ const guideCopy:Record<TargetLanguage,{enable:string;disable:string;notice:strin
 export type CourseScreen='today'|'course'|'models'|'hidden';
 /** One mounted instance owns the session, narration and microphones. `screen` picks what it draws in place
  * (Today, Course, the speech-model section of Settings, or nothing); the class and its summary open full screen. */
-export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLanguage,target,guideLocale=null,rate=0.88,experience=defaultExperiencePreferences,screen='today',onClassChange,stopSignal=0,showStop=true}:{nativeLanguage:TargetLanguage;interfaceLanguage?:TargetLanguage;target:TargetLanguage;guideLocale?:string|null;rate?:number;experience?:ExperiencePreferences;screen?:CourseScreen;onClassChange?:(visible:boolean)=>void;stopSignal?:number;/** False when the host already shows a global stop control. */showStop?:boolean}){
+export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLanguage,target,guideLocale=null,rate=0.88,experience=defaultExperiencePreferences,screen='today',onClassChange,stopSignal=0,showStop=true,extra=null}:{nativeLanguage:TargetLanguage;interfaceLanguage?:TargetLanguage;target:TargetLanguage;guideLocale?:string|null;rate?:number;experience?:ExperiencePreferences;screen?:CourseScreen;onClassChange?:(visible:boolean)=>void;stopSignal?:number;/** False when the host already shows a global stop control. */showStop?:boolean;/** Host row shown on Today under the voice guide. */extra?:React.ReactNode}){
  const runtime=useLearningSession(target,nativeLanguage,experience);
  const session=runtime.value?.session;
  const known=session?.status!=='finished'&&session?session.known:nativeLanguage;
@@ -306,224 +306,353 @@ export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLa
       void commandMic.start(commandState.current.id,{waitForNativeEnd:true});
   });
  },[choiceRetry]);
- const action=(label:string,fn:()=>void,disabled=runtime.busy||runtime.blocked||!foreground,variant:'normal'|'primary'|'quiet'|'stop'='normal')=><Pressable accessibilityRole="button" accessibilityState={{disabled}} disabled={disabled} style={[s.button,variant==='primary'&&s.primary,variant==='quiet'&&s.quiet,variant==='stop'&&s.stopBtn,disabled&&s.disabled]} onPress={fn}><Text style={variant==='primary'?s.primaryText:variant==='quiet'?s.quietText:variant==='stop'?s.stopText:s.text}>{label}</Text></Pressable>;
+ const wide=useWide();
+ const action=(label:string,fn:()=>void,disabled=runtime.busy||runtime.blocked||!foreground,variant:'normal'|'primary'|'quiet'|'stop'='normal',icon?:MumuIconName)=>{
+  const fg=disabled?color.disabledText:variant==='primary'?color.onPrimary:variant==='stop'?color.stop:variant==='quiet'?color.primary:color.text;
+  return <Pressable accessibilityRole="button" accessibilityState={{disabled}} disabled={disabled} style={[s.button,variant==='primary'&&s.primary,variant==='quiet'&&s.quiet,variant==='stop'&&s.stopBtn,disabled&&s.disabled]} onPress={fn}>
+   {icon&&<MumuIcon name={icon} size={variant==='stop'?14:20} tint={fg}/>}
+   <Text style={[variant==='stop'?s.stopText:s.btnText,{color:fg}]}>{label}</Text>
+  </Pressable>;
+ };
+ /** Square control of the fixed class dock (Repetir / Más lento / Pausar). */
+ const tile=(label:string,icon:MumuIconName,fn:()=>void,disabled:boolean)=><Pressable accessibilityRole="button" accessibilityState={{disabled}} disabled={disabled} onPress={fn} style={[s.tile,disabled&&s.tileOff]}>
+  <MumuIcon name={icon} size={22} tint={disabled?color.disabledText:color.text}/>
+  <Text style={[s.tileText,disabled&&{color:color.disabledText}]}>{label}</Text>
+ </Pressable>;
  const notReady=runtime.busy||runtime.blocked||!foreground;
  const mumuState=mumuTutorStateFor({sessionStatus:session?.status??null,listening:mic.listening||commandMic.listening,
   processing:mic.capturePhase==='processing'||commandMic.capturePhase==='processing',narrating,outputs:runtime.outputs});
- // --- Mumu Talk layout: the same session instance drives Today, Course, the full-screen class and Settings.
+ // --- Mumu Talk V3 layout: the same session instance drives Today, Course, the full-screen class and Settings.
  const u=mumuTalkUi(ui);
  const prevStatus=useRef(session?.status);
  const [summaryFor,setSummaryFor]=useState<string|null>(null);
+ const [pausedFor,setPausedFor]=useState<string|null>(null);
  useEffect(()=>{
-  // The summary screen opens only for a session that finished while the app was open.
+  // The summary screen opens only for a session that finished while the app was open; a pause taken in class
+  // keeps the class open on its paused state until the learner leaves it.
   if(prevStatus.current==='active'&&session?.status==='finished')setSummaryFor(session.sessionId);
+  if(prevStatus.current==='active'&&session?.status==='paused')setPausedFor(session.sessionId);
   prevStatus.current=session?.status;
  },[session?.status,session?.sessionId]);
  const showSummary=!!session&&session.status==='finished'&&summaryFor===session.sessionId;
- const inClass=session?.status==='active';
+ const pausedInClass=!!session&&session.status==='paused'&&pausedFor===session.sessionId;
+ const inClass=session?.status==='active'||pausedInClass;
  const classVisible=inClass||showSummary;
  useEffect(()=>{onClassChange?.(classVisible);},[classVisible]);
  const lastStop=useRef(stopSignal);
  useEffect(()=>{if(stopSignal!==lastStop.current){lastStop.current=stopSignal;halt();}},[stopSignal]);
- const [more,setMore]=useState(false),[confirmClose,setConfirmClose]=useState(false);
+ const [panel,setPanel]=useState<'class'|'more'|'say'|'finish'>('class');
  const [openLevel,setOpenLevel]=useState<string|null>(null);
- useEffect(()=>{if(!inClass){setConfirmClose(false);setMore(false);}},[inClass]);
+ const [allLessons,setAllLessons]=useState<string|null>(null);
+ useEffect(()=>{if(!inClass)setPanel('class');},[inClass]);
+ const leaveClass=()=>{halt();setPausedFor(null);setPanel('class');};
  const listening=mic.listening||commandMic.listening;
  const processing=mic.capturePhase==='processing'||commandMic.capturePhase==='processing';
- const statusLine=listening?guideCopy[ui].listening:narrating?guideCopy[ui].speaking:processing?processingCopy[ui]:'';
- const micLabel=mic.listening?u.micListening:narrating?u.micSpeaking:mic.capturePhase==='processing'?u.micProcessing:!mic.available||mic.model==='missing'?u.micUnavailable:u.micIdle;
+ const micLabel=mic.listening?u.stListening:narrating?u.micClosed:mic.capturePhase==='processing'?u.stProcessing:!mic.available||mic.model==='missing'?u.stUnavailable:u.stYourTurn;
  const totalLessons=new Set(runtime.activities.map(a=>a.lessonId)).size;
  const due=runtime.value?dueObjectiveReviews(runtime.value.model,deviceLocalDay()).length:0;
- const stopBar=action(c[8]!,halt,false,'stop');
- const commandButton=session&&session.status!=='finished'&&action(commandLabel[ui],()=>{stop();setPendingCommand(null);void commandMic.start(commandState.current.id);},notReady||!commandMic.available||commandMic.model==='missing','quiet');
+ const languageName=cap(languageNameIn[ui][target]);
+ // Course order (level → unit → topic) and where each lesson lives, for Today, the class header and Course.
+ const courseIndex=useMemo(()=>{
+  const lessons=new Map(lessonsFor(target).map(l=>[l.id,l] as const));
+  const order:{unit:CurriculumUnit;lesson:OfflineLesson}[]=[];
+  for(const unit of courseUnits)for(const topic of unit.topics){const lesson=lessons.get(unitLessonId(unit,target,topic));if(lesson)order.push({unit,lesson});}
+  return {order,byId:new Map(order.map(x=>[x.lesson.id,x] as const))};
+ },[target]);
+ const progress=runtime.value?.progress;
+ const nextLesson=progress?courseIndex.order.find(x=>courseLessonStatus(progress,x.lesson)==='new'):undefined;
+ const classLesson=activity?courseIndex.byId.get(activity.lessonId):undefined;
+ const stopBar=action(c[8]!,halt,false,'stop','stop');
+ const commandButton=session&&session.status!=='finished'&&action(commandLabel[ui],()=>{stop();setPendingCommand(null);void commandMic.start(commandState.current.id);},notReady||!commandMic.available||commandMic.model==='missing','normal','mic');
  const modelNeedsAttention=mic.model==='missing'||(known!==target&&commandMic.model==='missing')||!!mic.issue||(known!==target&&!!commandMic.issue);
  const legal=<Text style={s.note}>{c[21]}</Text>;
  const restoring=<>
   {!runtime.value&&!runtime.blocked&&<Text style={s.text}>{c[20]}</Text>}
   {runtime.blocked&&<Text accessibilityRole="alert" style={s.warning}>{c[19]}</Text>}
  </>;
- const guideToggle=runtime.value&&<>
-  {action(guided?guideCopy[ui].disable:guideCopy[ui].enable,()=>{if(guided){halt();return;}stop();guidedRef.current=true;setGuided(true);})}
-  <Text style={s.note}>{guideCopy[ui].notice} · {playbackRate.toFixed(2)}×</Text>
- </>;
+ const toggleGuide=()=>{if(guided){halt();return;}stop();guidedRef.current=true;setGuided(true);};
+ const guideButton=runtime.value&&action(guided?guideCopy[ui].disable:guideCopy[ui].enable,toggleGuide);
+ const guideNotice=<Text style={s.note}>{guideCopy[ui].notice} · {playbackRate.toFixed(2)}×</Text>;
  const modelBlock=<>
   {mic.canDownload&&<View style={s.block}>
    <Text style={s.note}>{offlineModelCopy[ui].target} ({target}): {offlineModelCopy[ui][mic.model]}</Text>
-   <View style={s.row}>{action(modelActions[ui][0],()=>{stop();void mic.downloadModel();})}{action(modelActions[ui][1],()=>void mic.checkModel())}</View>
+   <View style={s.col}>{action(modelActions[ui][0],()=>{stop();void mic.downloadModel();},undefined,'primary')}{action(modelActions[ui][1],()=>void mic.checkModel())}</View>
   </View>}
   {commandMic.canDownload&&known!==target&&<View style={s.block}>
    <Text style={s.note}>{offlineModelCopy[ui].command} ({known}): {offlineModelCopy[ui][commandMic.model]}</Text>
-   <View style={s.row}>{action(offlineModelCopy[ui].prepare,()=>{stop();void commandMic.downloadModel();})}{action(offlineModelCopy[ui].check,()=>void commandMic.checkModel())}</View>
+   <View style={s.col}>{action(offlineModelCopy[ui].prepare,()=>{stop();void commandMic.downloadModel();})}{action(offlineModelCopy[ui].check,()=>void commandMic.checkModel())}</View>
   </View>}
-  {!mic.canDownload&&!commandMic.canDownload&&<Text style={s.note}>{mic.available?offlineModelCopy[ui][mic.model]:u.micUnavailable}</Text>}
+  {!mic.canDownload&&!commandMic.canDownload&&<View style={s.block}><Text style={s.note}>{mic.available?offlineModelCopy[ui][mic.model]:u.stUnavailable}</Text></View>}
   {!!mic.issue&&<Text accessibilityRole="alert" style={s.warning}>{mic.issue}</Text>}
   {!!commandMic.issue&&known!==target&&<Text accessibilityRole="alert" style={s.warning}>{commandMic.issue}</Text>}
  </>;
- const pendingCommandBlock=pendingCommand&&pendingCommand.sessionId===session?.sessionId&&pendingCommand.revision===session?.revision&&<View style={s.block}>
-  <Text style={s.text}>{commandLabel[ui]}: {pendingCommand.text}</Text>
-  <View style={s.row}>{action(c[14]!,()=>{
-   // Revalidate against the current session: recognition and confirmation may be separated by a state change.
-   const decision=resolveSessionVoiceCommand(pendingCommand.command,session?.status??'finished',deviceLocalDay(),!!session?.current?.pendingConfirmation);
-   setPendingCommand(null);
-   switch(decision.kind){
-    case 'event':send(decision.event);return;
-    case 'speed-up':stop();setPlaybackRate(previous=>fasterSessionPlaybackRate(previous));return;
-    case 'play-summary':if(summary&&session)play(summary.statements.join(' '),session.known);return;
-    case 'play-current':if(activity)play(activity.cue??activity.model,target);return;
-    case 'unsupported':return;
-   }
-  })}{action(c[15]!,()=>{stop();setPendingCommand(null);})}</View>
+ const runDecision=(command:VoiceCommand)=>{
+  // Revalidate against the current session: recognition and confirmation may be separated by a state change.
+  const decision=resolveSessionVoiceCommand(command,session?.status??'finished',deviceLocalDay(),!!session?.current?.pendingConfirmation);
+  switch(decision.kind){
+   case 'event':send(decision.event);return;
+   case 'speed-up':stop();setPlaybackRate(previous=>fasterSessionPlaybackRate(previous));return;
+   case 'play-summary':if(summary&&session)play(summary.statements.join(' '),session.known);return;
+   case 'play-current':if(activity)play(activity.cue??activity.model,target);return;
+   case 'unsupported':return;
+  }
+ };
+ const pendingCommandBlock=pendingCommand&&pendingCommand.sessionId===session?.sessionId&&pendingCommand.revision===session?.revision&&<View style={s.confirmBox}>
+  <Text style={s.kicker}>{commandLabel[ui]}</Text>
+  <Text style={s.text}>«{pendingCommand.text}»</Text>
+  <View style={s.col}>{action(c[14]!,()=>{const command=pendingCommand.command;setPendingCommand(null);runDecision(command);},undefined,'primary')}{action(c[15]!,()=>{stop();setPendingCommand(null);})}</View>
  </View>;
+ const messageCards=<View accessibilityLiveRegion="polite" style={s.col}>{runtime.outputs.flatMap((o,i)=>{
+  const tone=o.kind==='feedback'?(o.outcome==='correct'?s.msgCorrect:s.msgRetry):o.kind==='hint'?s.msgHint:s.msgInfo;
+  const texts=o.kind==='feedback'||o.kind==='message'||o.kind==='hint'||o.kind==='model'||o.kind==='confirm-request'?[o.text]:o.kind==='corrections'?[...o.items]:[];
+  return texts.map((text,j)=><Text key={`${i}-${j}`} style={[s.feedback,tone]}>{text}</Text>);
+ })}</View>;
 
- const classScreen=session?.status==='active'&&<View style={s.classRoot}>
-  <View style={s.topBar}>
-   <Pressable accessibilityRole="button" accessibilityLabel={u.classClose} onPress={()=>{stop();setConfirmClose(v=>!v);}} style={s.close}><Text style={s.closeText}>✕</Text></Pressable>
-   <View accessibilityRole="progressbar" accessibilityValue={{min:0,max:session.queue.length,now:session.position+1}} style={s.track}><View style={[s.trackFill,{width:`${Math.round((session.position+1)/Math.max(1,session.queue.length)*100)}%`}]}/></View>
-   <Text style={s.stepCount}>{fill(u.classStep,{n:session.position+1,total:session.queue.length})}</Text>
+ // ---- Class (mockups 06–14, 32): no planet, no circle; fixed controls at the bottom.
+ const confirming=!!session?.current?.pendingConfirmation||!!(proposedChoice&&proposedChoice.sessionId===session?.sessionId&&proposedChoice.revision===session?.revision&&activity?.id===proposedChoice.activityId);
+ const lastFeedback=[...runtime.outputs].reverse().find(o=>o.kind==='feedback');
+ const paused=session?.status==='paused';
+ const status:[VoiceTone,string]=paused?['paused',u.stPaused]:audioIssue?['unavailable',u.stUnavailable]:listening?['listening',u.stListening]:narrating?['speaking',u.stSpeaking]:
+  processing?['processing',u.stProcessing]:confirming?['processing',u.stConfirm]:
+  lastFeedback&&lastFeedback.kind==='feedback'?(lastFeedback.outcome==='correct'?['correct',u.stCorrect]:['idle',u.stRetry]):
+  runtime.outputs.some(o=>o.kind==='hint')?['idle',u.stHint]:activity?.kind==='choice'&&heardActivity!==activity.id?['idle',u.stListenFirst]:['idle',u.stYourTurn];
+ const heading=paused?u.pausedTitle:audioIssue?u.noVoiceTitle:session?.current?.pendingConfirmation?u.proposedTitle:instruction;
+ const header=session&&<View style={s.topBar}>
+  <Pressable accessibilityRole="button" accessibilityLabel={u.classClose} onPress={()=>{stop();if(paused){leaveClass();return;}setPanel(panel==='finish'?'class':'finish');}} style={s.close}><MumuIcon name="close" size={20} tint={color.text}/></Pressable>
+  <View style={{flex:1,minWidth:0}}>
+   {!!classLesson&&<Text style={s.kicker} numberOfLines={1}>{classLesson.unit.title[nativeLanguage]} · {classLesson.lesson.band}</Text>}
+   <Text style={s.lessonTitle} numberOfLines={2}>{classLesson?.lesson.goal[nativeLanguage]??activity?.goal[known]}</Text>
   </View>
-  {confirmClose&&<View style={s.sheet}>
-   <Text accessibilityRole="header" style={s.sheetTitle}>{u.classConfirmTitle}</Text>
-   <Text style={s.note}>{u.classConfirmBody}</Text>
-   {action(c[13]!,()=>{setConfirmClose(false);send({type:'finish'});},notReady,'primary')}
-   {action(u.classPauseExit,()=>{setConfirmClose(false);send({type:'pause'});},notReady)}
-   {action(u.classKeepGoing,()=>setConfirmClose(false),false,'quiet')}
+  <View style={s.stepPill}><Text style={s.stepText}>{fill(u.classStep,{n:Math.min(session.position+1,session.queue.length),total:session.queue.length})}</Text></View>
+ </View>;
+ const track=session&&<View accessibilityRole="progressbar" accessibilityValue={{min:0,max:session.queue.length,now:session.position+1}} style={s.track}><View style={[s.trackFill,{width:`${Math.round((session.position+1)/Math.max(1,session.queue.length)*100)}%`}]}/></View>;
+ const classBody=session&&inClass&&<>
+  <View style={s.mumu}><MumuTutor state={mumuState} speaking={narrating} size={wide?176:150} language={ui}/></View>
+  <VoiceStatus tone={status[0]} label={status[1]}/>
+  <Text accessibilityRole="header" style={s.heading}>{heading}</Text>
+  {paused&&<Text style={s.sub}>{u.pausedBody}</Text>}
+  {!paused&&!!audioIssue&&<View style={s.noteBox}><Text style={s.noteWarn}>{audioIssue}</Text></View>}
+  {!paused&&activity&&!session.current?.pendingConfirmation&&!audioIssue&&<Text style={s.goal}>{activity.goal[known]}</Text>}
+  {!paused&&(activity?.kind==='listen'||activity?.kind==='repeat')&&<View style={s.phraseCard}>
+   <Text style={[s.kicker,{color:'#1F5F80'}]}>{fill(u.listenIn,{language:languageNameIn[ui][target]})}</Text>
+   <Text style={[s.phrase,activity.model.length>28&&s.phraseLong]}>{activity.model}</Text>
   </View>}
-  <ScrollView style={s.classScroll} contentContainerStyle={s.classBody} keyboardShouldPersistTaps="handled">
-   <View style={s.mumuStage}><MumuTutor state={mumuState} speaking={narrating} size={168} language={ui}/></View>
-   <Text accessibilityLiveRegion="polite" style={s.status}>{statusLine}</Text>
-   {(mic.available||commandMic.available)&&<Text style={s.note}>{unverifiedInputCopy[ui]}</Text>}
-   <Text style={s.step}>{activity?.goal[known]}</Text>
-   <Text style={s.phrase}>{instruction}</Text>
-   {(activity?.kind==='listen'||activity?.kind==='repeat')&&<View style={s.focus}><Text style={s.model}>{activity.model}</Text></View>}
-   {activity?.kind==='choice'&&<View style={s.col}>{(prompt?.kind==='prompt'?prompt.options:undefined)?.map((o,i)=><React.Fragment key={o.id}>{action(`${voiceChoiceLabel(known,i)}: ${o.text}`,()=>send({type:'choose',optionId:o.id}),!ready||heardActivity!==activity.id)}</React.Fragment>)}</View>}
-   {activity?.kind==='choice'&&<Text style={s.note}>{voiceChoiceCommandHint(known)}</Text>}
-   {proposedChoice&&proposedChoice.sessionId===session.sessionId&&proposedChoice.revision===session.revision&&
-    activity?.id===proposedChoice.activityId&&<View style={s.confirmBox}>
-     <Text accessibilityLiveRegion="polite" style={s.phrase}>{voiceChoiceConfirmation(known,proposedChoice.index,proposedChoice.optionText)}</Text>
-     <View style={s.row}>
-      {action(c[14]!,()=>send({type:'choose',optionId:proposedChoice.optionId}),!ready,'primary')}
-      {action(c[15]!,()=>{commandMic.stop();setProposedChoice(null);setChoiceRetry(n=>n+1);},!ready)}
-     </View>
-    </View>}
-   {session.current?.pendingConfirmation&&<View style={s.confirmBox}>
-    <Text style={s.phrase}>{session.current.pendingConfirmation}</Text>
-    <Text style={s.note}>{answerConfirmationCopy[known]}</Text>
-    <View style={s.row}>{action(c[14]!,()=>send({type:'confirm'}),notReady,'primary')}{action(c[15]!,()=>send({type:'reject'}))}</View>
+  {!paused&&activity?.kind==='choice'&&<View style={s.col}>{(prompt?.kind==='prompt'?prompt.options:undefined)?.map((o,i)=><React.Fragment key={o.id}>{action(`${voiceChoiceLabel(known,i)}: ${o.text}`,()=>send({type:'choose',optionId:o.id}),!ready||heardActivity!==activity.id)}</React.Fragment>)}</View>}
+  {!paused&&activity?.kind==='choice'&&<Text style={s.note}>{voiceChoiceCommandHint(known)}</Text>}
+  {proposedChoice&&proposedChoice.sessionId===session.sessionId&&proposedChoice.revision===session.revision&&
+   activity?.id===proposedChoice.activityId&&<View style={s.confirmBox}>
+    <Text style={s.kicker}>{u.proposedLabel}</Text>
+    <Text accessibilityLiveRegion="polite" style={s.proposal}>{voiceChoiceConfirmation(known,proposedChoice.index,proposedChoice.optionText)}</Text>
+    <View style={s.col}>
+     {action(c[14]!,()=>send({type:'choose',optionId:proposedChoice.optionId}),!ready,'primary','check')}
+     {action(c[15]!,()=>{commandMic.stop();setProposedChoice(null);setChoiceRetry(n=>n+1);},!ready,'normal','repeat')}
+    </View>
    </View>}
-   {activity&&activity.kind!=='listen'&&<View style={s.answerRow}>
-    <TextInput accessibilityLabel={c[5]} placeholder={c[5]} placeholderTextColor="#8E8AB8" style={s.input} value={answer} onChangeText={text=>{setAnswer(text);setSpeechAnswer(false);}} autoCorrect={false}/>
-    {action(c[6]!,()=>send({type:'answer',response:answer,source:speechAnswer?{kind:'speech',confidence:'unknown'}:{kind:'typed'}}),!ready||!answer.trim()||activity.kind==='choice'&&heardActivity!==activity.id)}
-   </View>}
-   <View accessibilityLiveRegion="polite">{messages.map((text,i)=><Text style={s.feedback} key={i}>{text}</Text>)}</View>
-   {showReading&&<Text style={s.text}>{reading?`${reading.reading}\n${reading.approximateSyllables.join(' · ')}\n${reading.prominentSyllableIndex!==null?readingAidCopy[known].emphasis+': '+reading.approximateSyllables[reading.prominentSyllableIndex]+'\n':''}${reading.stressAndArticulation}\n${readingAidCopy[known].disclaimer}`:readingAidCopy[known].unavailable}</Text>}
-   {pendingCommandBlock}
-   {session.known!==nativeLanguage&&<Text style={s.warning}>{c[27]}: {session.known}</Text>}
-   {!!audioIssue&&<Text style={s.warning}>{audioIssue}</Text>}
-   {!!mic.issue&&<Text accessibilityRole="alert" style={s.warning}>{mic.issue}</Text>}
-  </ScrollView>
-  <View style={s.dock}>
-   {activity&&activity.kind!=='listen'&&activity.kind!=='choice'&&<Pressable accessibilityRole="button" accessibilityState={{disabled:!ready||!mic.available||mic.model==='missing'}}
+  {session.current?.pendingConfirmation&&<View style={s.confirmBox}>
+   <Text style={s.kicker}>{u.proposedLabel}</Text>
+   <Text style={s.proposal}>{session.current.pendingConfirmation}</Text>
+   <Text style={s.note}>{answerConfirmationCopy[known]}</Text>
+   <View style={s.col}>{action(c[14]!,()=>send({type:'confirm'}),notReady,'primary','check')}{action(c[15]!,()=>send({type:'reject'}),undefined,'normal','repeat')}</View>
+  </View>}
+  {!paused&&activity&&activity.kind!=='listen'&&activity.kind!=='choice'&&<View style={s.micRow}>
+   <Pressable accessibilityRole="button" accessibilityState={{disabled:!ready||!mic.available||mic.model==='missing'}}
      disabled={!ready||!mic.available||mic.model==='missing'}
      onPress={()=>{if(mic.listening){stop();return;}stop();void mic.start(`${activity.id}:${session.revision}`);}}
-     style={[s.mic,mic.listening&&s.micOn,narrating&&s.micBusy,(!ready||!mic.available||mic.model==='missing')&&s.disabled]}>
-    <View style={[s.micDot,mic.listening&&s.micDotOn]}/>
-    <Text style={s.micText}>{mic.listening?c[8]!:c[7]!}</Text>
-   </Pressable>}
-   {activity&&activity.kind!=='listen'&&activity.kind!=='choice'&&<Text accessibilityLiveRegion="polite" style={s.micState}>{micLabel}</Text>}
-   {activity&&activity.kind!=='listen'&&(!mic.available||mic.model==='missing')&&<Text style={s.note}>{u.micTypeInstead}</Text>}
-   <View style={s.dockRow}>
-    {narration?action(c[9]!,()=>play(narration.text,narration.language)):action(c[16]!,()=>play(instruction,known))}
-    {narration&&action(c[10]!,()=>play(narration.text,narration.language,true))}
-    {action(c[4]!,()=>send({type:'continue'}),notReady,'primary')}
-   </View>
-   <View style={s.dockRow}>
-    {commandButton&&<View style={s.half}>{commandButton}</View>}
-    <View style={s.half}>{action(more?u.classLess:u.classMore,()=>setMore(v=>!v),false,'quiet')}</View>
-   </View>
-   {more&&<View style={s.moreGrid}>
-    {action(c[16]!,()=>play(instruction,known))}
-    {action(c[11]!,()=>send({type:'hint'}),notReady)}
-    {action(c[12]!,()=>send({type:'skip'}),notReady)}
-    {action(c[17]!,()=>send({type:'request-corrections'}),notReady)}
-    {action(c[3]!,()=>send({type:'pause'}),notReady)}
-    {activity&&(activity.kind==='listen'||activity.kind==='repeat')&&action(showReading?c[23]!:c[22]!,()=>setShowReading(v=>!v))}
-    {guideToggle}
-   </View>}
-   {stopBar}
+     style={[s.micBtn,mic.listening&&s.micOn,(!ready||!mic.available||mic.model==='missing')&&s.disabled]}>
+    <MumuIcon name={mic.listening?'mic_off':'mic'} size={20} tint={mic.listening?color.onPrimary:(!ready||!mic.available||mic.model==='missing')?color.disabledText:color.text}/>
+    <Text style={[s.btnText,{color:mic.listening?color.onPrimary:color.text}]}>{mic.listening?c[8]!:c[7]!}</Text>
+   </Pressable>
+   <Text accessibilityLiveRegion="polite" style={s.micState}>{micLabel}</Text>
+  </View>}
+  {!paused&&activity&&activity.kind!=='listen'&&<View style={s.answerRow}>
+   <TextInput accessibilityLabel={c[5]} placeholder={u.typeHere} placeholderTextColor={color.secondaryText} style={s.input} value={answer} onChangeText={text=>{setAnswer(text);setSpeechAnswer(false);}} autoCorrect={false}/>
+   {action(c[6]!,()=>send({type:'answer',response:answer,source:speechAnswer?{kind:'speech',confidence:'unknown'}:{kind:'typed'}}),!ready||!answer.trim()||activity.kind==='choice'&&heardActivity!==activity.id)}
+  </View>}
+  {!paused&&!!audioIssue&&!guided&&action(u.reactivateGuide,toggleGuide)}
+  {messageCards}
+  {showReading&&<Text style={s.reading}>{reading?`${reading.reading}\n${reading.approximateSyllables.join(' · ')}\n${reading.prominentSyllableIndex!==null?readingAidCopy[known].emphasis+': '+reading.approximateSyllables[reading.prominentSyllableIndex]+'\n':''}${reading.stressAndArticulation}\n${readingAidCopy[known].disclaimer}`:readingAidCopy[known].unavailable}</Text>}
+  {pendingCommandBlock}
+  {narrating&&<Text style={s.noteCenter}>{u.micClosed}</Text>}
+  <Text style={s.noteCenter}>{u.notScored}</Text>
+  {(mic.available||commandMic.available)&&<Text style={s.noteCenter}>{unverifiedInputCopy[ui]}</Text>}
+  {isWeb&&!wide&&<View style={s.noteBox}><Text style={s.noteWarn}>{u.webNoVoice}</Text></View>}
+  {session.known!==nativeLanguage&&<Text style={s.warning}>{c[27]}: {session.known}</Text>}
+  {!!mic.issue&&<Text accessibilityRole="alert" style={s.warning}>{mic.issue}</Text>}
+ </>;
+ const controls=session&&inClass&&<>
+  <View style={s.tiles}>
+   {narration?tile(c[9]!,'repeat',()=>play(narration.text,narration.language),notReady||paused):tile(c[16]!,'sound',()=>play(instruction,known),notReady||paused)}
+   {narration&&tile(c[10]!,'speed',()=>play(narration.text,narration.language,true),notReady||paused)}
+   {paused?tile(c[2]!,'play',()=>{setPausedFor(null);send({type:'resume',day:deviceLocalDay()});},notReady):tile(c[3]!,'pause',()=>send({type:'pause'}),notReady)}
   </View>
+  <View style={wide?s.col:s.dockRow}>
+   <View style={wide?undefined:s.half}>{action(u.moreTitle,()=>{stop();setPanel('more');},paused)}</View>
+   {commandButton&&<View style={wide?undefined:s.half}>{commandButton}</View>}
+  </View>
+  {paused?action(c[2]!,()=>{setPausedFor(session.sessionId);send({type:'resume',day:deviceLocalDay()});},notReady,'primary','play')
+   :action(c[4]!,()=>send({type:'continue'}),notReady||confirming,'primary','arrow')}
+  {stopBar}
+ </>;
+ const morePanel=session&&<ScrollView style={s.flex} contentContainerStyle={s.panelBody}>
+  <Text accessibilityRole="header" style={s.panelTitle}>{u.moreTitle}</Text>
+  <Text style={s.sub}>{classLesson?.lesson.goal[nativeLanguage]??activity?.goal[known]} · {fill(u.classStep,{n:Math.min(session.position+1,session.queue.length),total:session.queue.length})}</Text>
+  <View style={s.col}>
+   {guideButton}
+   {guideNotice}
+   {action(c[16]!,()=>play(instruction,known),undefined,'normal','sound')}
+   {action(c[11]!,()=>{setPanel('class');send({type:'hint'});},notReady)}
+   {activity&&(activity.kind==='listen'||activity.kind==='repeat')&&action(showReading?c[23]!:c[22]!,()=>{setShowReading(v=>!v);setPanel('class');})}
+   {action(c[17]!,()=>{setPanel('class');send({type:'request-corrections'});},notReady)}
+   {action(c[12]!,()=>{setPanel('class');send({type:'skip'});},notReady)}
+   {summary&&action(c[18]!,()=>play(summary.statements.join(' '),session.known),undefined,'normal','sound')}
+   {action(u.faster,()=>{stop();setPlaybackRate(previous=>fasterSessionPlaybackRate(previous));},notReady,'normal','speed')}
+   {activity&&action(u.onlyListen,()=>{setPanel('class');play(activity.cue??activity.model,target);},notReady,'normal','sound')}
+   {action(u.whatCanISay,()=>setPanel('say'),false,'normal','chat')}
+   {action(c[13]!,()=>setPanel('finish'),false,'quiet')}
+  </View>
+ </ScrollView>;
+ const touchFor:Record<CommandTouch,string>={pauseResume:`${c[3]} / ${c[2]}`,repeat:c[9]!,slowerFaster:`${c[10]} / ${u.faster}`,hint:c[11]!,skip:c[12]!,summary:c[18]!,onlyListen:u.onlyListen,finish:c[13]!,confirmReject:`${c[14]} / ${c[15]}`};
+ const sayPanel=<ScrollView style={s.flex} contentContainerStyle={s.panelBody}>
+  <Text accessibilityRole="header" style={s.panelTitle}>{u.sayTitle}</Text>
+  <Text style={s.sub}>{u.saySub}</Text>
+  <View style={s.listCard}>{classCommandExamples[known].map((row,i)=><View key={row.touch} style={[s.sayRow,i>0&&s.sayRowSep]}>
+   <View style={s.num}><Text style={s.numText}>{String(i+1).padStart(2,'0')}</Text></View>
+   <View style={{flex:1}}><Text style={s.sayPhrase}>{row.phrases.map(p=>`«${p}»`).join(' / ')}</Text><Text style={s.note}>{touchFor[row.touch]}</Text></View>
+  </View>)}</View>
+  <Text style={s.note}>{u.sayHow}</Text>
+ </ScrollView>;
+ const finishPanel=session&&<ScrollView style={s.flex} contentContainerStyle={s.panelBody}>
+  <Text accessibilityRole="header" style={[s.panelTitle,{textAlign:'center'}]}>{u.finishTitle}</Text>
+  <Text style={[s.sub,{textAlign:'center'}]}>{u.finishBody}</Text>
+  <View style={s.cardBox}>
+   <Text style={s.lessonTitle}>{classLesson?.lesson.goal[nativeLanguage]??activity?.goal[known]}</Text>
+   <Text style={s.note}>{classLesson?`${classLesson.unit.title[nativeLanguage]} · `:''}{fill(u.classStep,{n:Math.min(session.position+1,session.queue.length),total:session.queue.length})}</Text>
+  </View>
+  <View style={s.col}>
+   {action(c[13]!,()=>{setPanel('class');send({type:'finish'});},notReady,'primary')}
+   {action(u.keepPracticing,()=>setPanel('class'),false)}
+  </View>
+  <View style={s.noteBox}><Text style={s.noteWarn}>{u.finishNote}</Text></View>
+ </ScrollView>;
+ const subHeader=(title:string)=><View style={s.subHead}>
+  <Pressable accessibilityRole="button" accessibilityLabel={u.backToClass} onPress={()=>setPanel(panel==='say'?'more':'class')} style={s.close}><MumuIcon name="chevron" size={20} tint={color.text} style={{transform:[{rotate:'180deg'}]}}/></Pressable>
+  <Text style={[s.lessonTitle,{flex:1,textAlign:'center'}]} numberOfLines={1}>{title}</Text>
+  <View style={s.stepPill}><Text style={s.stepText}>{u.betaShort.toUpperCase()}</Text></View>
+ </View>;
+ const classScreen=session&&inClass&&<View style={s.classRoot}>
+  {panel==='class'&&<View style={[s.flex,wide&&s.classWide]}>
+   <View style={s.flex}>
+    <View style={[s.classHead,wide&&s.classHeadWide]}>{header}{track}</View>
+    <ScrollView style={s.flex} contentContainerStyle={[s.classBody,wide&&s.classBodyWide]} keyboardShouldPersistTaps="handled">{classBody}</ScrollView>
+   </View>
+   <View style={[s.dock,wide&&s.dockWide]}>
+    {wide&&<><Text style={s.dockBrand}>{u.brand}</Text><Text style={s.kicker}>{u.classControlsKicker}</Text><Text style={s.dockTitle}>{u.asideKicker}</Text><Text style={s.note}>{u.classControlsSub}</Text></>}
+    {controls}
+    {wide&&isWeb&&<View style={s.noteBox}><Text style={s.noteWarn}>{u.webNoVoice}</Text></View>}
+   </View>
+  </View>}
+  {panel!=='class'&&<>
+   <View style={s.classHead}>{subHeader(panel==='more'?u.moreTitle:panel==='say'?u.sayTitle:c[13]!)}</View>
+   <View style={[s.flex,wide&&s.panelWide]}>{panel==='more'?morePanel:panel==='say'?sayPanel:finishPanel}</View>
+   <View style={[s.dock,wide&&s.panelWide]}>{stopBar}</View>
+  </>}
  </View>;
 
- const summaryScreen=showSummary&&session&&summary&&<ScrollView style={s.classRoot} contentContainerStyle={s.summaryBody}>
-  <View style={s.mumuStage}><MumuTutor state="despedida" speaking={narrating} size={176} language={ui}/></View>
-  <Text accessibilityRole="header" style={s.sheetTitle}>{u.summaryTitle}</Text>
-  {summary.statements.map((text,i)=><Text style={s.text} key={i}>{text}</Text>)}
-  <View accessibilityLiveRegion="polite">{messages.map((text,i)=><Text style={s.feedback} key={i}>{text}</Text>)}</View>
-  {action(c[18]!,()=>play(summary.statements.join(' '),session.known))}
-  {action(u.summaryBack,()=>{halt();setSummaryFor(null);},false,'primary')}
+ const summaryScreen=showSummary&&session&&summary&&<ScrollView style={s.classRoot} contentContainerStyle={[s.summaryBody,wide&&s.panelWide]}>
+  <Text style={[s.kicker,{textAlign:'center'}]}>{u.summaryKicker}</Text>
+  <View style={s.mumu}><MumuTutor state="despedida" speaking={narrating} size={wide?190:160} language={ui}/></View>
+  <Text accessibilityRole="header" style={[s.panelTitle,{textAlign:'center'}]}>{u.summaryTitle}</Text>
+  <View style={s.cardBox}>
+   <Text style={s.kicker}>{u.summaryPracticed}</Text>
+   {summary.statements.map((text,i)=><Text style={s.text} key={i}>{text}</Text>)}
+  </View>
+  {messageCards}
+  {action(c[18]!,()=>play(summary.statements.join(' '),session.known),undefined,'normal','sound')}
+  <View style={s.noteBox}><Text style={s.noteWarn}>{u.summaryCefr} {c[21]}</Text></View>
+  {action(u.summaryBack,()=>{halt();setSummaryFor(null);},false,'primary','arrow')}
   {stopBar}
-  {legal}
  </ScrollView>;
 
+ // ---- Today (mockup 04): Planeta MUMU scene, next lesson, start, stats, voice guide.
  const today=<View style={s.wrap}>
-  <View style={s.hero}>
-   <View style={s.halo}><MumuTutor state={mumuState} speaking={narrating} size={176} language={ui}/></View>
-   <Text accessibilityRole="header" style={s.heroTitle}>{session?.status==='paused'?u.todayPaused:u.todayGreeting}</Text>
-   {restoring}
-   {runtime.value&&(!session||session.status==='finished')&&action(c[1]!,()=>{stop();void runtime.transition('start');},notReady,'primary')}
-   {session?.status==='paused'&&action(c[2]!,()=>send({type:'resume',day:deviceLocalDay()}),notReady,'primary')}
+  <PlanetScene height={wide?250:196}><MumuTutor state={mumuState} speaking={narrating} size={wide?200:160} language={ui}/></PlanetScene>
+  <Text style={s.planetLine}>{fill(u.planetLine,{language:languageNameIn[ui][target]})}</Text>
+  {restoring}
+  {runtime.value&&<View style={s.nextBox}>
+   <Text style={s.kicker}>{paused?u.todayPaused:nextLesson?fill(u.nextLesson,{level:nextLesson.lesson.band}):u.lastSession}</Text>
+   {paused&&classLesson?<Text style={s.nextTitle}>{classLesson.lesson.goal[nativeLanguage]}</Text>
+    :nextLesson?<Text style={s.nextTitle}>{nextLesson.lesson.goal[nativeLanguage]}</Text>:<Text style={s.text}>{u.allDone}</Text>}
+   {!paused&&nextLesson&&<Text style={s.sub}>{nextLesson.unit.title[nativeLanguage]} · {(n=>n===1?u.activitiesOne:fill(u.activities,{n}))(runtime.activities.filter(a=>a.lessonId===nextLesson.lesson.id).length)}</Text>}
+  </View>}
+  <View style={wide?s.startWide:undefined}>
+   {runtime.value&&(!session||session.status==='finished')&&action(c[1]!,()=>{stop();void runtime.transition('start');},notReady,'primary','play')}
+   {paused&&action(c[2]!,()=>{setPausedFor(session!.sessionId);send({type:'resume',day:deviceLocalDay()});},notReady,'primary','play')}
   </View>
   {runtime.value&&<View style={s.stats}>
-   <View style={s.stat}><Text style={s.statNum}>{runtime.value.progress.completed.length}<Text style={s.statOf}> / {totalLessons}</Text></Text><Text style={s.note}>{u.todayProgress}</Text></View>
-   <View style={s.stat}><Text style={s.statNum}>{due}</Text><Text style={s.note}>{u.todayReviews}</Text></View>
+   <View style={s.stat}><Text style={s.statNum}>{runtime.value.progress.completed.length}<Text style={s.statOf}>/{totalLessons}</Text></Text><Text style={s.note}>{u.statLessons}</Text></View>
+   <View style={[s.stat,s.statSep]}><Text style={s.statNum}>{due}</Text><Text style={s.note}>{u.statReviews}</Text></View>
   </View>}
-  {guideToggle}
+  {runtime.value&&<Pressable accessibilityRole="switch" accessibilityState={{checked:guided,disabled:notReady}} disabled={notReady} accessibilityHint={u.guideSub} onPress={toggleGuide} style={s.guideRow}>
+   <Text style={[s.guideTitle]}>{guided?guideCopy[ui].disable:guideCopy[ui].enable}</Text>
+   <View style={[s.switch,guided&&s.switchOn]}><View style={[s.knob,guided&&s.knobOn]}/></View>
+  </Pressable>}
+  {runtime.value&&<Text style={s.note}>{u.guideSub} · {playbackRate.toFixed(2)}×. {guideCopy[ui].notice}</Text>}
+  {extra}
   {session&&session.known!==nativeLanguage&&session.status!=='finished'&&<Text style={s.warning}>{c[27]}: {session.known}</Text>}
-  {session&&summary&&session.status==='finished'&&!showSummary&&<View style={s.block}>
-   <Text style={s.step}>{u.todayLastSummary}</Text>
+  {session&&summary&&session.status==='finished'&&!showSummary?<View style={s.cardBox}>
+   <Text style={s.kicker}>{u.lastSession}</Text>
    {summary.statements.map((text,i)=><Text style={s.text} key={i}>{text}</Text>)}
-   {action(c[18]!,()=>play(summary.statements.join(' '),session.known))}
-  </View>}
-  {session?.status==='paused'&&commandButton}
+   {action(c[18]!,()=>play(summary.statements.join(' '),session.known),undefined,'normal','sound')}
+  </View>:runtime.value&&!session&&<Text style={s.note}>{u.summaryLater}</Text>}
+  {paused&&commandButton}
   {pendingCommandBlock}
-  {!classVisible&&messages.length>0&&<View accessibilityLiveRegion="polite">{messages.map((text,i)=><Text style={s.feedback} key={i}>{text}</Text>)}</View>}
+  {!classVisible&&messageCards}
   {modelNeedsAttention&&modelBlock}
   {!!audioIssue&&<Text style={s.warning}>{audioIssue}</Text>}
   {showStop&&stopBar}
   {legal}
  </View>;
 
+ // ---- Course (mockup 05): levels → units → lessons, with status icons and text.
  const levels=[...new Set(courseUnits.map(unit=>unit.level))];
+ const currentLevel=nextLesson?.unit.level??levels[0];
  const course=<View style={s.wrap}>
-  <Text accessibilityRole="header" style={s.title}>{u.courseTitle}</Text>
-  <Text style={s.note}>{u.courseSub}</Text>
   {restoring}
+  {runtime.value&&<View style={s.courseStats}>
+   <View style={{flex:1}}><Text style={s.statNum}>{runtime.value.progress.completed.length}<Text style={s.statOf}>/{totalLessons}</Text></Text><Text style={s.note}>{u.courseDoneLabel}</Text></View>
+   <View style={s.duePill}><Text style={s.duePillText}>{(due===1?u.reviewsDueOne:fill(u.reviewsDue,{n:due})).toUpperCase()}</Text></View>
+  </View>}
   {runtime.value&&levels.map(level=>{
-   const units=courseUnits.filter(unit=>unit.level===level).map(unit=>({unit,lessons:unit.topics.map(topic=>lessonsFor(target).find(l=>l.id===unitLessonId(unit,target,topic))).filter(l=>l!==undefined)}));
-   const all=units.flatMap(x=>x.lessons);
-   const done=all.filter(l=>runtime.value!.progress.completed.includes(l.id)).length;
-   const open=openLevel===level;
+   const rows=courseIndex.order.filter(x=>x.unit.level===level);
+   const done=rows.filter(x=>runtime.value!.progress.completed.includes(x.lesson.id)).length;
+   const open=(openLevel??currentLevel)===level;
+   const units=[...new Map(rows.map(x=>[x.unit.id,x.unit] as const)).values()];
    return <View key={level} style={s.level}>
-    <Pressable accessibilityRole="button" accessibilityState={{expanded:open}} onPress={()=>setOpenLevel(open?null:level)} style={s.levelHead}>
-     <Text style={s.levelBadge}>{level}</Text>
+    <Pressable accessibilityRole="button" accessibilityState={{expanded:open}} onPress={()=>setOpenLevel(open?'':level)} style={s.levelHead}>
+     <View style={s.levelBadge}><Text style={s.levelBadgeText}>{level}</Text></View>
      <View style={{flex:1}}>
-      <View style={s.levelTrack}><View style={[s.levelFill,{width:`${all.length?Math.round(done/all.length*100):0}%`}]}/></View>
-      <Text style={s.note}>{fill(u.courseUnitProgress,{done,total:all.length})}</Text>
+      <Text style={s.lessonTitle}>{fill(u.levelTitle,{level})}</Text>
+      <Text style={s.note}>{fill(u.unitProgress,{done,total:rows.length})}</Text>
      </View>
-     <Text style={s.chev}>{open?'▾':'▸'}</Text>
+     <MumuIcon name="chevron" size={18} tint={color.secondaryText} style={{transform:[{rotate:open?'90deg':'0deg'}]}}/>
     </Pressable>
-    {open&&units.map(({unit,lessons})=><View key={unit.id} style={s.unit}>
-     <Text style={s.unitTitle}>{unit.title[nativeLanguage]} · {lessons.filter(l=>runtime.value!.progress.completed.includes(l.id)).length}/{lessons.length}</Text>
-     {lessons.map(lesson=>{
-      const status=courseLessonStatus(runtime.value!.progress,lesson);
-      const isDone=runtime.value!.progress.completed.includes(lesson.id);
-      const locked=status==='locked';
-      return <Pressable key={lesson.id} accessibilityRole="button" accessibilityState={{disabled:notReady||locked}} accessibilityLabel={`${lesson.band} · ${lesson.goal[nativeLanguage]} · ${isDone?u.courseDone:locked?u.courseLocked:u.courseNew}`}
-        disabled={notReady||locked} onPress={()=>{stop();void runtime.transition({type:'start-lesson',lessonId:lesson.id});}} style={[s.lesson,locked&&s.lessonLocked]}>
-       <Text style={[s.lessonMark,isDone&&s.lessonDone]}>{isDone?'✓':locked?'🔒':'•'}</Text>
-       <Text style={s.lessonText}>{lesson.goal[nativeLanguage]}</Text>
-       <Text style={s.lessonState}>{isDone?u.courseDone:locked?u.courseLocked:u.courseNew}</Text>
-      </Pressable>;})}
-    </View>)}
+    {open&&units.map(unit=>{
+     const lessons=rows.filter(x=>x.unit.id===unit.id).map(x=>x.lesson);
+     const shown=allLessons===unit.id?lessons:lessons.slice(0,3);
+     return <View key={unit.id} style={s.unit}>
+      <Text style={s.unitTitle}>{unit.level} · {unit.title[nativeLanguage]}</Text>
+      <Text style={s.note}>{fill(u.unitProgress,{done:lessons.filter(l=>runtime.value!.progress.completed.includes(l.id)).length,total:lessons.length})}</Text>
+      {shown.map(lesson=>{
+       const status=courseLessonStatus(runtime.value!.progress,lesson);
+       const isDone=status==='completed',locked=status==='locked';
+       const label=isDone?u.lessonDone:locked?u.lessonLocked:u.lessonNew;
+       return <Pressable key={lesson.id} accessibilityRole="button" accessibilityState={{disabled:notReady||locked}} accessibilityLabel={`${lesson.band} · ${lesson.goal[nativeLanguage]} · ${label}`}
+         disabled={notReady||locked} onPress={()=>{stop();void runtime.transition({type:'start-lesson',lessonId:lesson.id});}} style={s.lesson}>
+        <View style={[s.lessonIcon,isDone&&s.lessonIconDone,locked&&s.lessonIconLocked]}><MumuIcon name={isDone?'check':locked?'lock':'play'} size={18} tint={isDone?color.correct:locked?color.disabledText:color.primary}/></View>
+        <View style={{flex:1}}><Text style={[s.lessonText,locked&&{color:color.disabledText}]}>{lesson.goal[nativeLanguage]}</Text><Text style={s.note}>{label}</Text></View>
+       </Pressable>;})}
+      {lessons.length>3&&<Pressable accessibilityRole="button" onPress={()=>setAllLessons(allLessons===unit.id?null:unit.id)} style={s.linkBtn}><Text style={s.link}>{allLessons===unit.id?u.showLess:fill(u.showAll,{n:lessons.length})}</Text></Pressable>}
+     </View>;})}
    </View>;})}
  </View>;
 
@@ -531,59 +660,93 @@ export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLa
   {screen==='today'&&today}
   {screen==='course'&&course}
   {screen==='models'&&<View style={s.wrap}>{modelBlock}</View>}
-  <Modal visible={classVisible} animationType="slide" presentationStyle="fullScreen" onRequestClose={()=>{if(showSummary){halt();setSummaryFor(null);}else{stop();setConfirmClose(true);}}}>
+  <Modal visible={classVisible} animationType="slide" presentationStyle="fullScreen" onRequestClose={()=>{if(showSummary){halt();setSummaryFor(null);}else if(panel!=='class')setPanel('class');else if(paused)leaveClass();else{stop();setPanel('finish');}}}>
    <View style={s.modal}>{classScreen}{summaryScreen}</View>
   </Modal>
  </>;
 }
+const cap=(text:string)=>text.charAt(0).toUpperCase()+text.slice(1);
 const s=StyleSheet.create({
- wrap:{gap:14},block:{gap:10,backgroundColor:color.surface,borderColor:color.border,borderWidth:1,borderRadius:20,padding:16},
- title:{color:color.text,fontSize:24,fontWeight:'800'},text:{color:color.text,fontSize:16,lineHeight:23},
- phrase:{color:color.cream,fontSize:19,lineHeight:27,textAlign:'center'},step:{color:color.lavender,fontSize:14,fontWeight:'700',lineHeight:20,textAlign:'center'},
- status:{color:color.sky,fontSize:15,fontWeight:'700',minHeight:22,textAlign:'center'},
- feedback:{color:color.text,fontSize:15,lineHeight:22,backgroundColor:'#1B2352',borderRadius:14,padding:12,marginTop:6},
- track:{flex:1,height:8,borderRadius:4,backgroundColor:'#26306A',overflow:'hidden'},trackFill:{height:8,borderRadius:4,backgroundColor:color.sky},
- focus:{backgroundColor:color.bgDeep,borderColor:color.violet,borderWidth:1,borderRadius:22,paddingVertical:24,paddingHorizontal:16,alignItems:'center',alignSelf:'stretch'},
- model:{color:color.text,fontSize:30,lineHeight:38,fontWeight:'800',textAlign:'center'},
- primary:{backgroundColor:color.sky,borderColor:color.sky},primaryText:{color:color.onSky,fontSize:16,fontWeight:'800',lineHeight:22,textAlign:'center'},
- quiet:{backgroundColor:'transparent',borderColor:color.border},quietText:{color:color.muted,fontSize:15,lineHeight:21,textAlign:'center',fontWeight:'600'},
- warning:{color:color.warning,fontSize:14,lineHeight:21},note:{color:color.muted,fontSize:13,lineHeight:19},
- row:{flexDirection:'row',flexWrap:'wrap',gap:8},col:{gap:8,alignSelf:'stretch'},
- button:{backgroundColor:color.surface2,borderColor:color.border,borderWidth:1,borderRadius:16,paddingVertical:12,paddingHorizontal:16,minHeight:48,justifyContent:'center'},
- disabled:{opacity:0.45},
- stopBtn:{backgroundColor:'#2A1630',borderColor:color.blush},stopText:{color:color.blush,fontSize:15,fontWeight:'800',lineHeight:21,textAlign:'center'},
- micState:{color:color.muted,fontSize:13,textAlign:'center'},half:{flex:1},
- input:{flex:1,borderColor:color.border,borderWidth:1,borderRadius:16,paddingHorizontal:14,minHeight:52,color:color.text,fontSize:17,backgroundColor:color.bgDeep},
+ flex:{flex:1},wrap:{gap:14},
+ block:{gap:10,backgroundColor:color.surface,borderColor:color.border,borderWidth:1,borderRadius:13,padding:16},
+ cardBox:{gap:8,backgroundColor:color.surface,borderColor:color.border,borderWidth:1,borderRadius:13,padding:16,alignSelf:'stretch'},
+ text:{...type.body,color:color.text},sub:{...type.body,color:color.secondaryText},
+ kicker:{...type.kicker,color:color.secondaryText},
+ heading:{...type.title,fontSize:26,lineHeight:31,color:color.text,textAlign:'center'},
+ goal:{...type.small,color:color.secondaryText,textAlign:'center'},
+ phraseCard:{alignSelf:'stretch',backgroundColor:color.primaryTint,borderRadius:13,paddingVertical:18,paddingHorizontal:16,alignItems:'center',gap:6},
+ phrase:{...type.phrase,color:color.text,textAlign:'center'},phraseLong:{fontSize:28,lineHeight:34},
+ proposal:{...type.title,color:color.text},
+ reading:{...type.body,color:color.text,backgroundColor:color.rowFill,borderRadius:10,padding:12,alignSelf:'stretch'},
+ feedback:{...type.body,color:color.text,borderRadius:10,padding:12,borderLeftWidth:3},
+ msgCorrect:{backgroundColor:color.correctTint,borderLeftColor:color.correct},msgRetry:{backgroundColor:color.warningTint,borderLeftColor:color.primary},
+ msgHint:{backgroundColor:color.primaryTint,borderLeftColor:color.skyStrong},msgInfo:{backgroundColor:color.rowFill,borderLeftColor:color.border},
+ warning:{...type.small,color:color.warning},note:{...type.small,color:color.secondaryText},
+ noteCenter:{...type.small,color:color.secondaryText,textAlign:'center'},
+ noteBox:{alignSelf:'stretch',backgroundColor:color.warningTint,borderLeftWidth:3,borderLeftColor:color.primary,borderRadius:6,paddingVertical:9,paddingHorizontal:12},
+ noteWarn:{...type.small,color:color.warning},
+ col:{gap:8,alignSelf:'stretch'},
+ button:{backgroundColor:color.surface,borderColor:color.border,borderWidth:1,borderRadius:14,paddingVertical:11,paddingHorizontal:14,minHeight:48,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8},
+ btnText:{...type.label,textAlign:'center',flexShrink:1},
+ primary:{backgroundColor:color.primary,borderColor:color.primary,minHeight:52},
+ quiet:{backgroundColor:'transparent',borderColor:'transparent',minHeight:44},
+ disabled:{backgroundColor:color.disabled,borderColor:color.border},
+ stopBtn:{borderColor:color.stopBorder,borderWidth:1.5,minHeight:46},stopText:{...type.label,fontSize:14,textAlign:'center',flexShrink:1},
+ tiles:{flexDirection:'row',gap:8},
+ tile:{flex:1,minHeight:58,borderRadius:12,backgroundColor:'#EEF3F7',alignItems:'center',justifyContent:'center',gap:4,paddingVertical:8,paddingHorizontal:4},
+ tileOff:{backgroundColor:color.disabled},tileText:{...type.label,fontSize:13,lineHeight:16,color:color.text,textAlign:'center'},
+ micRow:{alignItems:'center',gap:6,alignSelf:'stretch'},
+ micBtn:{minHeight:52,borderRadius:14,borderWidth:1,borderColor:color.border,backgroundColor:color.surface,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:10,paddingHorizontal:22,alignSelf:'stretch'},
+ micOn:{backgroundColor:color.correct,borderColor:color.correct},
+ micState:{...type.small,color:color.secondaryText,textAlign:'center'},half:{flex:1},
+ input:{flex:1,borderColor:color.inputBorder,borderWidth:1,borderRadius:12,paddingHorizontal:14,minHeight:52,color:color.text,...type.body,backgroundColor:color.surface},
  answerRow:{flexDirection:'row',gap:8,alignSelf:'stretch',alignItems:'center'},
- confirmBox:{gap:10,alignSelf:'stretch',borderColor:color.lavender,borderWidth:1,borderRadius:18,padding:14,backgroundColor:'#211F55'},
- modal:{flex:1,backgroundColor:color.bg},classRoot:{flex:1,backgroundColor:color.bg},
- topBar:{flexDirection:'row',alignItems:'center',gap:12,paddingHorizontal:16,paddingTop:18,paddingBottom:8},
- close:{width:48,height:48,borderRadius:24,alignItems:'center',justifyContent:'center',backgroundColor:color.surface2,borderWidth:1,borderColor:color.border},
- closeText:{color:color.text,fontSize:20,fontWeight:'700'},stepCount:{color:color.muted,fontSize:14,fontWeight:'700',minWidth:44,textAlign:'right'},
- sheet:{marginHorizontal:16,gap:10,backgroundColor:color.surface,borderColor:color.lavender,borderWidth:1,borderRadius:22,padding:16},
- sheetTitle:{color:color.text,fontSize:22,fontWeight:'800',textAlign:'center'},
- classScroll:{flex:1},classBody:{paddingHorizontal:20,paddingBottom:16,gap:12,alignItems:'center'},
- summaryBody:{padding:22,gap:14,paddingTop:36},
- mumuStage:{alignItems:'center',justifyContent:'center',width:200,height:200,borderRadius:100,backgroundColor:'#1A2257',borderWidth:2,borderColor:'#3A3F8F',alignSelf:'center'},
- dock:{gap:10,paddingHorizontal:16,paddingTop:12,paddingBottom:20,borderTopWidth:1,borderTopColor:color.border,backgroundColor:color.bgDeep},
- dockRow:{flexDirection:'row',gap:8,flexWrap:'wrap',justifyContent:'center'},
- moreGrid:{flexDirection:'row',flexWrap:'wrap',gap:8},
- mic:{minHeight:64,borderRadius:32,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:12,backgroundColor:color.violet,paddingHorizontal:20},
- micOn:{backgroundColor:color.sky},micBusy:{backgroundColor:'#5B4A9E'},
- micDot:{width:16,height:16,borderRadius:8,backgroundColor:color.cream},micDotOn:{backgroundColor:color.blush},
- micText:{color:'#FFFFFF',fontSize:17,fontWeight:'800'},
- hero:{alignItems:'center',gap:14,backgroundColor:color.surface,borderColor:color.border,borderWidth:1,borderRadius:28,padding:22},
- halo:{width:212,height:212,borderRadius:106,alignItems:'center',justifyContent:'center',backgroundColor:'#1B2260',borderWidth:2,borderColor:'#3E4AA0'},
- heroTitle:{color:color.text,fontSize:24,fontWeight:'800',textAlign:'center'},
- stats:{flexDirection:'row',gap:10},stat:{flex:1,backgroundColor:color.surface,borderColor:color.border,borderWidth:1,borderRadius:20,padding:14,gap:4},
- statNum:{color:color.sky,fontSize:26,fontWeight:'800'},statOf:{color:color.muted,fontSize:16,fontWeight:'600'},
- level:{backgroundColor:color.surface,borderColor:color.border,borderWidth:1,borderRadius:20,overflow:'hidden'},
- levelHead:{flexDirection:'row',alignItems:'center',gap:14,padding:14,minHeight:64},
- levelBadge:{color:color.onSky,backgroundColor:color.lavender,fontWeight:'800',fontSize:16,borderRadius:12,paddingHorizontal:10,paddingVertical:6,overflow:'hidden'},
- levelTrack:{height:6,borderRadius:3,backgroundColor:'#26306A',overflow:'hidden',marginBottom:6},levelFill:{height:6,backgroundColor:color.violet},
- chev:{color:color.muted,fontSize:18},
- unit:{paddingHorizontal:14,paddingBottom:12,gap:6},unitTitle:{color:color.lavender,fontSize:14,fontWeight:'700',marginTop:6},
- lesson:{flexDirection:'row',alignItems:'center',gap:10,minHeight:48,paddingHorizontal:12,borderRadius:14,backgroundColor:color.surface2},
- lessonLocked:{opacity:0.55},lessonMark:{color:color.muted,width:22,textAlign:'center',fontSize:15},lessonDone:{color:color.sky,fontWeight:'800'},
- lessonText:{flex:1,color:color.text,fontSize:15},lessonState:{color:color.muted,fontSize:12},
+ confirmBox:{gap:10,alignSelf:'stretch',borderColor:color.border,borderWidth:1,borderRadius:13,padding:14,backgroundColor:color.surface},
+ modal:{flex:1,backgroundColor:color.background},classRoot:{flex:1,backgroundColor:color.background},
+ classHead:{paddingHorizontal:18,paddingTop:14,gap:10},classHeadWide:{paddingHorizontal:40,paddingTop:20},
+ topBar:{flexDirection:'row',alignItems:'center',gap:12},
+ close:{width:44,height:44,borderRadius:10,alignItems:'center',justifyContent:'center',backgroundColor:color.surface,borderWidth:1,borderColor:color.border},
+ lessonTitle:{...type.label,fontSize:16,color:color.text},
+ stepPill:{backgroundColor:'#EEF3F6',borderRadius:7,paddingHorizontal:9,paddingVertical:5},stepText:{...type.caption,fontFamily:fonts.regularBold,color:color.secondaryText},
+ track:{height:5,borderRadius:3,backgroundColor:color.border,overflow:'hidden'},trackFill:{height:5,borderRadius:3,backgroundColor:color.skyStrong},
+ subHead:{flexDirection:'row',alignItems:'center',gap:10,minHeight:52},
+ classBody:{paddingHorizontal:20,paddingTop:10,paddingBottom:16,gap:12,alignItems:'center'},
+ classBodyWide:{maxWidth:760,width:'100%',alignSelf:'center',paddingTop:24},
+ classWide:{flexDirection:'row'},
+ mumu:{alignItems:'center',justifyContent:'center',alignSelf:'center'},
+ dock:{gap:8,paddingHorizontal:18,paddingTop:10,paddingBottom:16,borderTopWidth:StyleSheet.hairlineWidth,borderTopColor:color.border,backgroundColor:color.surface},
+ dockWide:{width:370,borderTopWidth:0,borderLeftWidth:StyleSheet.hairlineWidth,borderLeftColor:color.border,paddingTop:24,paddingHorizontal:20},
+ dockBrand:{...type.title,color:color.text},dockTitle:{...type.title,color:color.text},
+ dockRow:{flexDirection:'row',gap:8},
+ panelBody:{paddingHorizontal:20,paddingTop:8,paddingBottom:20,gap:12},
+ panelWide:{maxWidth:640,width:'100%',alignSelf:'center'},
+ panelTitle:{...type.screen,color:color.text},
+ listCard:{backgroundColor:color.surface,borderColor:color.border,borderWidth:1,borderRadius:13,paddingHorizontal:14},
+ sayRow:{flexDirection:'row',gap:12,alignItems:'center',paddingVertical:10},sayRowSep:{borderTopWidth:StyleSheet.hairlineWidth,borderTopColor:color.border},
+ num:{width:38,height:38,borderRadius:9,backgroundColor:color.primaryTint,alignItems:'center',justifyContent:'center'},numText:{...type.label,fontSize:13,color:color.text},
+ sayPhrase:{...type.label,color:color.text},
+ summaryBody:{padding:22,gap:14,paddingTop:30},
+ planetLine:{...type.caption,fontFamily:fonts.regularBold,color:color.secondaryText,marginTop:-6},
+ nextBox:{gap:4},nextTitle:{...type.title,fontSize:26,lineHeight:31,color:color.text},
+ startWide:{alignSelf:'flex-start',minWidth:240},
+ stats:{flexDirection:'row',borderTopWidth:StyleSheet.hairlineWidth,borderBottomWidth:StyleSheet.hairlineWidth,borderColor:color.border,paddingVertical:10},
+ stat:{flex:1,gap:2},statSep:{borderLeftWidth:StyleSheet.hairlineWidth,borderLeftColor:color.border,paddingLeft:16},
+ statNum:{...type.title,color:color.text},statOf:{...type.body,color:color.secondaryText},
+ guideRow:{minHeight:54,flexDirection:'row',alignItems:'center',gap:12},
+ guideTitle:{...type.label,color:color.text,flex:1},
+ switch:{width:44,height:26,borderRadius:13,backgroundColor:'#C9D4DD',padding:3,justifyContent:'center'},switchOn:{backgroundColor:color.skyStrong},
+ knob:{width:20,height:20,borderRadius:10,backgroundColor:color.surface},knobOn:{alignSelf:'flex-end'},
+ courseStats:{flexDirection:'row',alignItems:'center',gap:12,backgroundColor:color.surface,borderColor:color.border,borderWidth:1,borderRadius:13,padding:16},
+ duePill:{backgroundColor:color.primaryTint,borderRadius:7,paddingHorizontal:9,paddingVertical:6},duePillText:{...type.caption,fontFamily:fonts.regularBold,color:color.text,letterSpacing:0.5},
+ level:{backgroundColor:color.surface,borderColor:color.border,borderWidth:1,borderRadius:13,overflow:'hidden'},
+ levelHead:{flexDirection:'row',alignItems:'center',gap:12,padding:14,minHeight:60},
+ levelBadge:{minWidth:40,height:34,borderRadius:9,backgroundColor:color.primaryTint,alignItems:'center',justifyContent:'center',paddingHorizontal:6},
+ levelBadgeText:{...type.label,color:color.text},
+ unit:{paddingHorizontal:14,paddingBottom:12,gap:4,borderTopWidth:StyleSheet.hairlineWidth,borderTopColor:color.border,paddingTop:10},
+ unitTitle:{...type.label,color:color.text},
+ lesson:{flexDirection:'row',alignItems:'center',gap:12,minHeight:54,paddingVertical:6},
+ lessonIcon:{width:36,height:36,borderRadius:9,backgroundColor:'#FBE7E4',alignItems:'center',justifyContent:'center'},
+ lessonIconDone:{backgroundColor:color.correctTint},lessonIconLocked:{backgroundColor:color.disabled},
+ lessonText:{...type.label,color:color.text},
+ linkBtn:{minHeight:44,justifyContent:'center'},link:{...type.label,color:color.primary},
 });

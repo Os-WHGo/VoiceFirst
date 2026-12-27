@@ -8,10 +8,12 @@ import classicManifestJson from './assets/mumu/manifest.json';
 import skyvioletManifestJson from './assets/mumu-skyviolet/manifest.json';
 import {subscribeMumuSpeech,cuesAtRate,mumuNow,type MumuSpeech} from './mumu-speech';
 
-// SkyViolet candidate library (2026-12-27). The classic library stays bundled as a fallback until the owner
-// validates the new art; an invalid SkyViolet manifest falls back automatically.
+// V3 «Planeta MUMU»: the delivered mockups use the authorized classic sprites (the kit's EXP/MOU PNGs are
+// byte-identical to assets/mumu/light). The SkyViolet set stays bundled as a QA candidate and is used only
+// when this switch is turned on after the owner's visual review (and its manifest validates).
+const USE_SKYVIOLET_CANDIDATE = false;
 const skyviolet = skyvioletManifestJson as unknown as MumuFaceManifest;
-const useSkyviolet = validateMumuManifest(skyviolet).length === 0;
+const useSkyviolet = USE_SKYVIOLET_CANDIDATE && validateMumuManifest(skyviolet).length === 0;
 const manifest = useSkyviolet ? skyviolet : classicManifestJson as unknown as MumuFaceManifest;
 const mumuSources = useSkyviolet ? mumuSourcesSkyviolet : classicSources;
 export const mumuLibrary = {name: useSkyviolet ? 'skyviolet-candidate' : 'classic', manifest, sources: mumuSources};
@@ -29,7 +31,7 @@ const label: Record<TargetLanguage, string> = {
  * position. System TTS, clips without cues and the home preview (`speaking`) use the procedural talk
  * rhythm, which is a talk animation, not lip-sync.
  */
-export function MumuTutor({state, speaking, size = 128, language}: {state: MumuTutorState; speaking: boolean; size?: number; language: TargetLanguage}): React.JSX.Element | null {
+export function MumuTutor({state, speaking, size = 128, language, dark = false}: {state: MumuTutorState; speaking: boolean; size?: number; language: TargetLanguage; /** Cream-rim sprites for dark backgrounds. */ dark?: boolean}): React.JSX.Element | null {
   const controller = useMemo(() => new MumuFaceController(manifest, {seed: 11}), []);
   const [foreground, setForeground] = useState(AppState.currentState === 'active');
   const [settled, setSettled] = useState(false);
@@ -60,5 +62,5 @@ export function MumuTutor({state, speaking, size = 128, language}: {state: MumuT
   }, [controller, speaking, speech]);
 
   if (!manifestOk) return null;
-  return <MumuFace controller={controller} manifest={manifest} sources={mumuSources} dark size={size} nowMs={now} active={foreground} accessibilityLabel={label[language]} />;
+  return <MumuFace controller={controller} manifest={manifest} sources={mumuSources} dark={dark} size={size} nowMs={now} active={foreground} accessibilityLabel={label[language]} />;
 }

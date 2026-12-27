@@ -108,4 +108,4 @@ export function A0TextOrientation({target,nativeLanguage,rate=0.88}:{target:Targ
   {!!audioIssue&&<Text accessibilityRole="alert" style={styles.note}>{audioIssue}</Text>}
  </View>;
 }
-const styles=StyleSheet.create({card:{backgroundColor:'#142339',padding:18,borderRadius:16,gap:10},heading:{color:'#F2F7FC',fontWeight:'700',fontSize:17},note:{color:'#A6BBD0',fontSize:13},action:{padding:12,borderWidth:1,borderColor:'#89D4C5',borderRadius:8},text:{color:'#F2F7FC'},word:{color:'#F2F7FC',fontSize:20}});
+const styles=StyleSheet.create({card:{backgroundColor:'#FFFFFF',padding:18,borderRadius:16,gap:10},heading:{color:'#182941',fontFamily:'Nunito-Bold',textTransform:'uppercase',letterSpacing:0.6,fontSize:12},note:{color:'#53657A',fontSize:13,fontFamily:'DMSans-Regular'},action:{padding:12,borderWidth:1,borderColor:'#DCE6ED',borderRadius:8},text:{color:'#182941',fontFamily:'DMSans-Regular'},word:{color:'#182941',fontSize:20,fontFamily:'DMSans-Regular'}});

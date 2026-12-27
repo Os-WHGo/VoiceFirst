@@ -219,7 +219,7 @@ export function GuidedDialoguePractice({nativeLanguage,interfaceLanguage=nativeL
       </View>
       {!mic.available?<Text style={s.warning}>{u.dlgAsrUnavailable}</Text>:null}
       {mic.canDownload?<Action label={u.dlgInstallModel} onPress={()=>void downloadOfflineModel()}/>:null}
-      <TextInput style={s.input} multiline value={draft} onChangeText={setDraft} placeholder={u.dlgPlaceholder} placeholderTextColor="#899FB0" autoCorrect={false}/>
+      <TextInput style={s.input} multiline value={draft} onChangeText={setDraft} placeholder={u.dlgPlaceholder} placeholderTextColor="#53657A" autoCorrect={false}/>
       <View style={s.row}>
         <Action label={u.dlgConfirm} onPress={verifyTyped}/>
         <Action label={showExamples?u.dlgHideAlternatives:u.dlgShowModels} onPress={()=>setShowExamples(v=>!v)}/>
@@ -242,7 +242,7 @@ export function GuidedDialoguePractice({nativeLanguage,interfaceLanguage=nativeL
   </View>;
 }
 function Action({label,onPress}:{label:string;onPress:()=>void;key?:string}){return <Pressable accessibilityRole="button" style={s.button} onPress={onPress}><Text style={s.buttonText}>{label}</Text></Pressable>}
-const s=StyleSheet.create({calmWrap:{backgroundColor:'#101B28',borderColor:'#344759',gap:14},calmNotice:{color:'#E3ECF3',fontSize:13,lineHeight:20},wrap:{borderColor:'#2B435A',borderWidth:1,borderRadius:18,backgroundColor:'#142339',padding:18,gap:11,marginTop:12},
-  kicker:{fontSize:11,color:'#89D4C5',fontWeight:'700'},title:{fontSize:19,fontWeight:'700',color:'#F2F7FC'},sub:{fontSize:13,color:'#A6BBD0',lineHeight:19},step:{color:'#89D4C5',fontWeight:'700'},question:{color:'#F3DFC1',fontSize:18,lineHeight:25,fontWeight:'700'},
-  row:{flexDirection:'row',flexWrap:'wrap',gap:9},button:{backgroundColor:'#22414A',borderColor:'#89D4C5',borderWidth:1,borderRadius:12,padding:11,minHeight:44},buttonText:{color:'#F2F7FC',fontWeight:'700',fontSize:12},
-  input:{borderColor:'#567284',borderWidth:1,borderRadius:12,padding:12,minHeight:63,color:'#F2F7FC',fontSize:15},hint:{color:'#F3DFC1',fontSize:12,lineHeight:21},success:{color:'#89D4C5',fontSize:16},warning:{color:'#FFE19C',fontSize:12,lineHeight:18},note:{fontSize:11,color:'#A6BBD0',lineHeight:17}});
+const s=StyleSheet.create({calmWrap:{backgroundColor:'#FBFCFE',borderColor:'#DCE6ED',gap:14},calmNotice:{color:'#182941',fontSize:13,lineHeight:20,fontFamily:'DMSans-Regular'},wrap:{borderColor:'#DCE6ED',borderWidth:1,borderRadius:13,backgroundColor:'#FFFFFF',padding:18,gap:11,marginTop:12},
+  kicker:{color:'#53657A',fontFamily:'Nunito-Bold',textTransform:'uppercase',letterSpacing:0.6,fontSize:12},title:{fontSize:19,color:'#182941',fontFamily:'Nunito-Bold'},sub:{fontSize:13,color:'#53657A',lineHeight:19,fontFamily:'DMSans-Regular'},step:{color:'#53657A',fontFamily:'Nunito-Bold'},question:{color:'#182941',fontSize:18,lineHeight:25,fontFamily:'Nunito-Bold'},
+  row:{flexDirection:'row',flexWrap:'wrap',gap:9},button:{backgroundColor:'#D8F0FA',borderColor:'#DCE6ED',borderWidth:1,borderRadius:12,padding:11,minHeight:44},buttonText:{color:'#182941',fontSize:12,fontFamily:'Nunito-Bold'},
+  input:{borderColor:'#7A8CA0',borderWidth:1,borderRadius:12,padding:12,minHeight:63,color:'#182941',fontSize:15,fontFamily:'DMSans-Regular'},hint:{color:'#182941',fontSize:12,lineHeight:21,fontFamily:'DMSans-Regular'},success:{color:'#176A53',fontSize:16,fontFamily:'DMSans-Regular'},warning:{color:'#754222',fontSize:12,lineHeight:18,fontFamily:'DMSans-Regular'},note:{fontSize:11,color:'#53657A',lineHeight:17,fontFamily:'DMSans-Regular'}});

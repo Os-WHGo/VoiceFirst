@@ -23,6 +23,8 @@ const locale:Readonly<Record<TargetLanguage,string>>={
  'en-CA':'en-CA','fr-CA':'fr-CA',es:'es-ES','pt-BR':'pt-BR',de:'de-DE',it:'it-IT'
 };
 function getRecognizer():NativeRecognition|null{
+ // Web: no on-device recognizer exists; the browser's speech API may send audio to a remote service.
+ if(Platform.OS==='web')return null;
  try{
   const api=require('expo-speech-recognition').ExpoSpeechRecognitionModule as NativeRecognition;
   if(api?.isRecognitionAvailable()&&api.supportsOnDeviceRecognition())return api;

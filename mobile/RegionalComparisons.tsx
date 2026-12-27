@@ -13,10 +13,10 @@ const regionLabels=(u:PracticeUiText):Record<LanguageVariant,string>=>({
   'en-CA':'🇨🇦 '+u.regCanada,'en-US':'🇺🇸 '+u.regUS,'en-GB':'🇬🇧 '+u.regUK,
   'fr-CA':'🇨🇦 '+u.regQuebec,'fr-FR':'🇫🇷 '+u.regFrance,
 });
-const styles=StyleSheet.create({wrap:{backgroundColor:'#142339',borderRadius:18,borderColor:'#2B435A',borderWidth:1,padding:17,gap:11,marginTop:12},
-  title:{color:'#F2F7FC',fontSize:18,fontWeight:'700'},sub:{color:'#A6BBD0',fontSize:12,lineHeight:19},
-  cue:{color:'#F3DFC1',fontSize:16,lineHeight:23,fontWeight:'600'},region:{color:'#89D4C5',fontSize:12,fontWeight:'700'},row:{flexDirection:'row',flexWrap:'wrap',gap:8},
-  item:{padding:12,borderWidth:1,borderColor:'#2B435A',borderRadius:12,gap:5},button:{borderWidth:1,borderColor:'#89D4C5',borderRadius:12,padding:10,minHeight:44,justifyContent:'center'},buttonOn:{backgroundColor:'#22414A'},btnText:{color:'#F2F7FC',fontSize:12,fontWeight:'600'},warn:{color:'#FFD99A',fontSize:12}});
+const styles=StyleSheet.create({wrap:{backgroundColor:'#FFFFFF',borderRadius:13,borderColor:'#DCE6ED',borderWidth:1,padding:17,gap:11,marginTop:12},
+  title:{color:'#182941',fontSize:18,fontFamily:'Nunito-Bold'},sub:{color:'#53657A',fontSize:12,lineHeight:19,fontFamily:'DMSans-Regular'},
+  cue:{color:'#182941',fontSize:16,lineHeight:23,fontFamily:'Nunito-Bold'},region:{color:'#53657A',fontSize:12,fontFamily:'Nunito-Bold'},row:{flexDirection:'row',flexWrap:'wrap',gap:8},
+  item:{padding:12,borderWidth:1,borderColor:'#DCE6ED',borderRadius:12,gap:5},button:{borderWidth:1,borderColor:'#DCE6ED',borderRadius:12,padding:10,minHeight:44,justifyContent:'center'},buttonOn:{backgroundColor:'#D8F0FA'},btnText:{color:'#182941',fontSize:12,fontFamily:'Nunito-Bold'},warn:{color:'#754222',fontSize:12,fontFamily:'DMSans-Regular'}});
 function Action({text,onPress,chosen=false}:{text:string;onPress:()=>void;chosen?:boolean}){
   return <Pressable accessibilityRole="button" accessibilityState={{selected:chosen}} onPress={onPress} style={[styles.button,chosen&&styles.buttonOn]}><Text style={styles.btnText}>{text}</Text></Pressable>;
 }
