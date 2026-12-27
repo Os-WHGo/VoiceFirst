@@ -53,15 +53,13 @@ test('private beta selectability never represents C2 or public-release approval'
  assert.ok(firstPublicReleaseReadiness.blockers.includes('resolved-or-formally-reviewed-dependency-security-gate'));
 });
 
-test('mobile selectors gate on the complete playable A1–C2 course, still disable incomplete ones',()=>{
+test('mobile selectors only offer languages and pairs with a complete playable A1–C2 course',()=>{
  const app=readFileSync(new URL('../../../mobile/App.tsx',import.meta.url),'utf8');
- assert.match(app,/targetLanguages\.map\(lang=>\{/);
- assert.match(app,/targetLanguages\.filter\(lang=>lang!==nativeLanguage\)\.map\(lang=>\{/);
- assert.match(app,/canSelectCourseLanguage\(lang\)/);
+ assert.match(app,/targetLanguages\.filter\(canSelectCourseLanguage\)/);
  assert.match(app,/canSelectCoursePair\(nativeLanguage,lang\)/);
- assert.match(app,/disabled=\{!available\}/);
  assert.match(app,/disabled=\{disabled\}/);
- assert.match(app,/languageNames\[lang\]\+' · Próximamente'/);
- assert.match(app,/aún sin revisión de hablantes nativos/);
+ assert.match(app,/\{t\.betaLong\}/,'beta disclaimer comes from the interface copy');
+ const copy=readFileSync(new URL('../src/ui-text.ts',import.meta.url),'utf8');
+ assert.match(copy,/aún sin revisión de hablantes nativos/);
  assert.doesNotMatch(app,/Portugués, alemán e italiano llegarán próximamente/);
 });

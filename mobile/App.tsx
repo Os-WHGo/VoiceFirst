@@ -18,7 +18,8 @@ import {A1EditorialPractice} from './A1EditorialPractice';
 import {A2B2EditorialPractice} from './A2B2EditorialPractice';
 import {stopCuratedVoice} from './curated-voice-output';
 import { useLearningPreferences } from './use-learning-preferences';
-import { missionsFor, languageNames, targetLanguages, canSelectCourseLanguage, canSelectCoursePair, selectableCourseLanguages, courseReadingLocale, type LanguageVariant, type CefrBand, type TargetLanguage, type LearningFocus, type A0LessonCandidate } from '@voicefirst/core';
+import { useLanguageProfile } from './use-language-profile';
+import { missionsFor, languageNames, targetLanguages, canSelectCourseLanguage, canSelectCoursePair, courseReadingLocale, uiText, interfaceLanguageNames, interfaceLanguages, withNativeLanguage, withTarget, withInterfaceLanguage, type LanguageVariant, type CefrBand, type TargetLanguage, type LearningFocus, type A0LessonCandidate } from '@voicefirst/core';
 
 const C = { bg:'#0B1421', surface:'#142339', border:'#2B435A', text:'#F2F7FC', secondary:'#A6BBD0', mint:'#89D4C5', gold:'#E1BD83' };
 const a0Catalog=readA0CatalogSource({id:'VoiceFirst_A0_Functional_6Langs_v0.2',read:()=>a0CandidateJson});
@@ -29,8 +30,9 @@ const pendingA0Lessons: readonly A0LessonCandidate[] = a0Catalog.kind==='candida
 const a0CatalogPreflight={input:a0CandidateJson,previousLessons:pendingA0Lessons};
 const bands: CefrBand[] = ['A0','A1','A2','B1','B2','C1','C2'];
 export default function App() {
-  const [nativeLanguage, setNativeLanguage] = useState<TargetLanguage>('es');
-  const [target, setTarget] = useState<TargetLanguage>('en-CA');
+  const languages=useLanguageProfile();
+  const {nativeLanguage,target,interfaceLanguage}=languages.profile;
+  const t=uiText(interfaceLanguage);
   const [primaryRegion,setPrimaryRegion]=useState<{target:TargetLanguage;locale:LanguageVariant}|null>(null);
   const onPrimaryRegion=useCallback((locale:LanguageVariant|null)=>{
     setPrimaryRegion(locale?{target,locale}:null);
@@ -69,67 +71,64 @@ export default function App() {
       <StatusBar barStyle="light-content" />
       <ScrollView contentContainerStyle={styles.screen}>
         <Text style={styles.eyebrow}>VOICEFIRST / LAB 0.1</Text>
-        <Text accessibilityRole="header" style={styles.title}>Aprende con tu voz.</Text>
-        <Text style={styles.sub}>Un profesor que se adapta a tu ritmo. Diseñado para escuchar y hablar.</Text>
+        <Text accessibilityRole="header" style={styles.title}>{t.title}</Text>
+        <Text style={styles.sub}>{t.subtitle}</Text>
         <View style={styles.card}>
           <View style={styles.orbitOuter}><View style={styles.orbitMid}><View style={styles.orbitInner}><Text style={styles.orbitIcon}>{speaking ? '♫' : '◦'}</Text></View></View></View>
-          <Text style={styles.centerHeading}>{speaking ? 'Reproduciendo ejemplo' : 'Tu espacio de aprendizaje'}</Text>
-          <Text style={styles.centerSub}>Beta privada: seis idiomas con curso de A1 a C2. El reconocimiento de voz sigue sujeto a las capacidades del dispositivo.</Text>
+          <Text style={styles.centerHeading}>{speaking ? t.playingExample : t.yourSpace}</Text>
+          <Text style={styles.centerSub}>{t.betaShort}</Text>
           <Pressable accessibilityRole="button" style={styles.primary} onPress={speaking ? stop : preview}>
-            <Text style={styles.primaryText}>{speaking ? 'Detener audio' : 'Escuchar ejemplo'}</Text>
+            <Text style={styles.primaryText}>{speaking ? t.stopAudio : t.listenExample}</Text>
           </Pressable>
         </View>
-        <Text style={styles.section}>Idioma que hablas</Text>
-        <View style={styles.row}>{targetLanguages.map(lang=>{
-          const available=canSelectCourseLanguage(lang);
-          return <Chip key={lang} active={nativeLanguage===lang} disabled={!available}
-            label={available?languageNames[lang]:languageNames[lang]+' · Próximamente'}
-            onPress={()=>{if(!available)return;stop();setNativeLanguage(lang);
-              if(lang===target)setTarget(selectableCourseLanguages().find(v=>v!==lang)!);}}/>;
-        })}</View>
-        <Text style={styles.section}>Idioma que quieres aprender</Text>
-        <View style={styles.row}>{targetLanguages.filter(lang=>lang!==nativeLanguage).map(lang=>{
-          const available=canSelectCoursePair(nativeLanguage,lang);
-          return <Chip key={lang} active={target===lang} disabled={!available}
-            label={available?languageNames[lang]:languageNames[lang]+' · Próximamente'}
-            onPress={()=>{if(!available)return;stop();setTarget(lang);}}/>;
-        })}</View>
-        <Text style={styles.note}>Beta privada: los seis idiomas tienen curso jugable de A1 a C2, escrito con ayuda de IA y aún sin revisión de hablantes nativos. No hay lanzamiento público hasta completar esa revisión y las pruebas en dispositivos reales.</Text>
+        <Text style={styles.section}>{t.nativeLanguage}</Text>
+        <View style={styles.row}>{targetLanguages.filter(canSelectCourseLanguage).map(lang=>
+          <Chip key={lang} active={nativeLanguage===lang} label={languageNames[lang]}
+            onPress={()=>{stop();languages.change(withNativeLanguage(languages.profile,lang));}}/>)}</View>
+        <Text style={styles.section}>{t.targetLanguage}</Text>
+        <View style={styles.row}>{targetLanguages.filter(lang=>lang!==nativeLanguage&&canSelectCoursePair(nativeLanguage,lang)).map(lang=>
+          <Chip key={lang} active={target===lang} label={languageNames[lang]}
+            onPress={()=>{stop();languages.change(withTarget(languages.profile,lang));}}/>)}</View>
+        <Text style={styles.section}>{t.interfaceLanguage}</Text>
+        <View style={styles.row}>{interfaceLanguages.map(lang=>
+          <Chip key={lang} active={interfaceLanguage===lang} label={interfaceLanguageNames[lang]}
+            onPress={()=>languages.change(withInterfaceLanguage(languages.profile,lang))}/>)}</View>
+        <Text style={styles.note}>{t.betaLong}</Text>
         {learning.phase==='blocked' && <Text style={styles.note}>{learning.error}</Text>}
-        {learning.phase==='loading' && <Text style={styles.note}>Recuperando ajustes antes de iniciar las clases…</Text>}
-        {learning.phase==='ready' && <>
+        {(learning.phase==='loading'||!languages.loaded) && <Text style={styles.note}>{t.loadingSettings}</Text>}
+        {learning.phase==='ready' && languages.loaded && <>
         {/* The A1–C2 course is the core of the app, so it comes first. */}
-        <OfflineCourse key={target} nativeLanguage={nativeLanguage} target={target} guideLocale={guideLocale} rate={rate} experience={experience} />
-        <VoicePackImporter target={target}/>
-        <LearningAdjustments settings={experience} onChange={learning.change}/>
+        <OfflineCourse key={target} nativeLanguage={nativeLanguage} interfaceLanguage={interfaceLanguage} target={target} guideLocale={guideLocale} rate={rate} experience={experience} />
+        <VoicePackImporter target={target} ui={t}/>
+        <LearningAdjustments settings={experience} onChange={learning.change} ui={t}/>
         {!!learning.error && <Text style={styles.note}>{learning.error}</Text>}
         <Pressable accessibilityRole="button" accessibilityState={{expanded:morePractice}} style={styles.moreToggle} onPress={()=>{stop();setMorePractice(v=>!v);}}>
-          <Text style={styles.moreToggleText}>{morePractice?'Ocultar prácticas adicionales':'Más prácticas: diálogos, situaciones y variantes regionales'}</Text>
+          <Text style={styles.moreToggleText}>{morePractice?t.hidePractice:t.morePractice}</Text>
         </Pressable>
         {/* Hidden, not unmounted: regional and dialogue state (and the course reading locale) keep working while collapsed. */}
         <View style={morePractice?null:styles.hidden}>
-        <Text style={styles.section}>Dificultad de la situación</Text>
+        <Text style={styles.section}>{t.situationLevel}</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
           {bands.map(b=><Chip key={b} label={b} active={level===b} onPress={()=>{stop();setLevel(b);}} />)}
         </ScrollView>
         <View style={styles.mission}>
-          <Text style={styles.eyebrow}>SITUACIÓN ORIGINAL · EJEMPLO</Text>
+          <Text style={styles.eyebrow}>{t.situationEyebrow}</Text>
           <Text style={styles.missionName}>{mission?.title}</Text>
           <Text style={styles.sub}>{mission?.situation}</Text>
           <Text style={styles.prompt}>“{mission?.prompt}”</Text>
         </View>
-        <Text style={styles.section}>En qué quieres enfocarte</Text>
+        <Text style={styles.section}>{t.focusHeading}</Text>
         <View style={styles.row}>
-          {([['balanced','Curso completo'],['work','Trabajo'],['daily-life','Vida cotidiana'],['travel','Viajes']] as const).map(([code,label])=><Chip key={code} active={focus===code} label={label} onPress={()=>setFocus(code)}/>)}
+          {([['balanced',t.focusBalanced],['work',t.focusWork],['daily-life',t.focusDaily],['travel',t.focusTravel]] as const).map(([code,label])=><Chip key={code} active={focus===code} label={label} onPress={()=>setFocus(code)}/>)}
         </View>
         <GuidedDialoguePractice key={target} nativeLanguage={nativeLanguage} target={target} focus={focus} rate={rate} experience={experience}/>
         <PragmaticsPractice/>
         <RegionalComparisons key={'regional-'+target} target={target} rate={rate} onPrimaryChange={onPrimaryRegion}/>
         {level==='A0' && <A0TextOrientation key={'orientation-'+target} target={target} nativeLanguage={nativeLanguage} rate={rate} />}
-        {level==='A0' && a0Catalog.kind==='blocked' && <Text style={styles.note}>Catálogo A0 bloqueado por validación. No se cargaron ejercicios.</Text>}
+        {level==='A0' && a0Catalog.kind==='blocked' && <Text style={styles.note}>{t.a0Blocked}</Text>}
         {level==='A0' && a0Catalog.kind==='candidate' && <A0CandidatePreview key={'a0-'+target} target={target} nativeLanguage={nativeLanguage} lessons={pendingA0Lessons} preflight={a0CatalogPreflight} />}
         </View>
-        <FreeResources target={target}/>
+        <FreeResources target={target} ui={t}/>
         {__DEV__ && <VoicePractice nativeLanguage={nativeLanguage} target={target} level={level} rate={rate} lowStim={lowStim} experience={experience} />}
         </>}
         {__DEV__ && <View style={styles.mission}>
@@ -141,7 +140,7 @@ export default function App() {
           {editorialReviewOpen&&<A1EditorialPractice known={nativeLanguage} target={target} rate={rate}/>}
           {editorialReviewOpen&&<A2B2EditorialPractice known={nativeLanguage} target={target} rate={rate}/>}
         </View>}
-        <Text style={styles.note}>Seis idiomas seleccionables en la beta privada, con curso de A1 a C2 basado en el MCER (sin certificación). Ningún curso está aprobado todavía para lanzamiento público. La práctica guiada tiene una ruta de reconocimiento local que requiere compilación nativa y modelos compatibles; el laboratorio de IA remota solo está disponible en desarrollo y con consentimiento explícito. No calificamos pronunciación ni certificamos niveles. No se ha probado la captura con pantalla bloqueada ni con lentes Bluetooth. Los ajustes de accesibilidad no requieren diagnósticos y no se almacena audio de las clases preparadas.</Text>
+        <Text style={styles.note}>{t.footer}</Text>
       </ScrollView>
     </SafeAreaView>
   );

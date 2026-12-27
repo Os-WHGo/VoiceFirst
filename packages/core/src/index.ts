@@ -210,3 +210,5 @@ export {bridgeTopicKeys,bridgeTopicGoals,bridgeTopicIntent,bridgeTopicLevel,type
 export * from './bridge-course.js';
 export * from './course-languages.js';
 export * from './cefr-alignment.js';
+export * from './ui-text.js';
+export * from './language-profile.js';

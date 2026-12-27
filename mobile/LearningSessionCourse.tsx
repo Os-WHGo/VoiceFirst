@@ -64,11 +64,13 @@ const guideCopy:Record<TargetLanguage,{enable:string;disable:string;notice:strin
  de:{enable:'Sprachführung aktivieren',disable:'Sprachführung stoppen',notice:'Die Führung liest die Sitzung vor und kann danach das Mikrofon aktivieren. Die App muss geöffnet bleiben. Unsichere Antworten mit einem ausdrücklichen Sprachbefehl oder am Bildschirm bestätigen.',speaking:'Der Tutor spricht',listening:'Mikrofon aktiv',unavailable:'Sprache nicht verfügbar. Per Text fortfahren oder die Führung erneut aktivieren.'},
  it:{enable:'Attiva guida vocale',disable:'Ferma guida vocale',notice:'La guida legge la sessione e può attivare il microfono dopo aver parlato. L’app deve restare aperta. Conferma le risposte incerte con un comando vocale esplicito oppure sullo schermo.',speaking:'Il tutor sta parlando',listening:'Microfono attivo',unavailable:'Voce non disponibile. Continua per iscritto o riattiva la guida.'},
 };
-export function LearningSessionCourse({nativeLanguage,target,guideLocale=null,rate=0.88,experience=defaultExperiencePreferences}:{nativeLanguage:TargetLanguage;target:TargetLanguage;guideLocale?:string|null;rate?:number;experience?:ExperiencePreferences}){
+export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLanguage,target,guideLocale=null,rate=0.88,experience=defaultExperiencePreferences}:{nativeLanguage:TargetLanguage;interfaceLanguage?:TargetLanguage;target:TargetLanguage;guideLocale?:string|null;rate?:number;experience?:ExperiencePreferences}){
  const runtime=useLearningSession(target,nativeLanguage,experience);
  const session=runtime.value?.session;
  const known=session?.status!=='finished'&&session?session.known:nativeLanguage;
- const c=labels[known];
+ // Visual interface follows the interface language; spoken guidance and explanations follow the native language.
+ const ui=interfaceLanguage;
+ const c=labels[ui];
  const [answer,setAnswer]=useState(''),[speechAnswer,setSpeechAnswer]=useState(false),[audioIssue,setAudioIssue]=useState('');
  const [showReading,setShowReading]=useState(false),[foreground,setForeground]=useState(AppState.currentState==='active');
  const [heardActivity,setHeardActivity]=useState<string|null>(null);
@@ -181,7 +183,7 @@ export function LearningSessionCourse({nativeLanguage,target,guideLocale=null,ra
    if(live.current&&token===epoch.current&&activity?.kind==='choice'&&text===activity.cue&&language===target)setHeardActivity(activity.id);
   }).then(result=>{
    if(!live.current||token!==epoch.current)return;
-   setNarrating(false);if(result.kind==='failed')setAudioIssue(guideCopy[known].unavailable);
+   setNarrating(false);if(result.kind==='failed')setAudioIssue(guideCopy[ui].unavailable);
   });
  };
  const reading=activity&&guideLocale&&(activity.kind==='listen'||activity.kind==='repeat')?pronunciationReadingFor(activity.model,target,known,guideLocale):null;
@@ -216,7 +218,7 @@ export function LearningSessionCourse({nativeLanguage,target,guideLocale=null,ra
    if(!live.current||token!==epoch.current)return;
    setNarrating(false);
    if(result.kind==='failed'){
-    guidedRef.current=false;setGuided(false);setAudioIssue(guideCopy[session.known].unavailable);return;
+    guidedRef.current=false;setGuided(false);setAudioIssue(guideCopy[ui].unavailable);return;
    }
    if(result.kind!=='completed'||!automatic||!guidedRef.current||!current.current.ready||current.current.revision!==revision)return;
    if(session.current?.pendingConfirmation){
@@ -246,7 +248,7 @@ export function LearningSessionCourse({nativeLanguage,target,guideLocale=null,ra
    language:known,purpose:'instruction'}],playbackRate).then(result=>{
    if(!live.current||token!==epoch.current)return;
    setNarrating(false);
-   if(result.kind==='failed'){setAudioIssue(guideCopy[known].unavailable);return;}
+   if(result.kind==='failed'){setAudioIssue(guideCopy[ui].unavailable);return;}
    if(result.kind==='completed'&&guidedRef.current&&current.current.ready&&
       current.current.revision===proposedChoice.revision&&commandMic.available&&commandMic.model!=='missing')
       void commandMic.start(commandState.current.id,{waitForNativeEnd:true});
@@ -264,7 +266,7 @@ export function LearningSessionCourse({nativeLanguage,target,guideLocale=null,ra
    language:known,purpose:'instruction'}],playbackRate).then(result=>{
    if(!live.current||token!==epoch.current)return;
    setNarrating(false);
-   if(result.kind==='failed'){setAudioIssue(guideCopy[known].unavailable);return;}
+   if(result.kind==='failed'){setAudioIssue(guideCopy[ui].unavailable);return;}
    if(result.kind==='completed'&&guidedRef.current&&foreground&&
       session.sessionId===pendingCommand.sessionId&&current.current.revision===pendingCommand.revision&&
       commandMic.available&&commandMic.model!=='missing')
@@ -279,7 +281,7 @@ export function LearningSessionCourse({nativeLanguage,target,guideLocale=null,ra
   void narrator.run([{text:voiceCommandRetryPrompt(known),language:known,purpose:'instruction'}],playbackRate).then(result=>{
    if(!live.current||token!==epoch.current)return;
    setNarrating(false);
-   if(result.kind==='failed'){setAudioIssue(guideCopy[known].unavailable);return;}
+   if(result.kind==='failed'){setAudioIssue(guideCopy[ui].unavailable);return;}
    if(result.kind==='completed'&&guidedRef.current&&current.current.ready&&
       current.current.revision===session.revision&&commandMic.available&&commandMic.model!=='missing')
     void commandMic.start(commandState.current.id,{waitForNativeEnd:true});
@@ -293,7 +295,7 @@ export function LearningSessionCourse({nativeLanguage,target,guideLocale=null,ra
   void narrator.run([{text:voiceChoiceCommandHint(known),language:known,purpose:'instruction'}],playbackRate).then(result=>{
    if(!live.current||token!==epoch.current)return;
    setNarrating(false);
-   if(result.kind==='failed'){setAudioIssue(guideCopy[known].unavailable);return;}
+   if(result.kind==='failed'){setAudioIssue(guideCopy[ui].unavailable);return;}
    if(result.kind==='completed'&&guidedRef.current&&current.current.ready&&
       current.current.revision===session.revision&&commandMic.available&&commandMic.model!=='missing')
       void commandMic.start(commandState.current.id,{waitForNativeEnd:true});
@@ -306,12 +308,12 @@ export function LearningSessionCourse({nativeLanguage,target,guideLocale=null,ra
   {!runtime.value&&!runtime.blocked&&<Text style={s.text}>{c[20]}</Text>}
   {runtime.blocked&&<Text accessibilityRole="alert" style={s.warning}>{c[19]}</Text>}
   {runtime.value&&<>
-   {action(guided?guideCopy[known].disable:guideCopy[known].enable,()=>{if(guided){halt();return;}stop();guidedRef.current=true;setGuided(true);})}
-   <Text style={s.note}>{guideCopy[known].notice} · {playbackRate.toFixed(2)}×</Text>
+   {action(guided?guideCopy[ui].disable:guideCopy[ui].enable,()=>{if(guided){halt();return;}stop();guidedRef.current=true;setGuided(true);})}
+   <Text style={s.note}>{guideCopy[ui].notice} · {playbackRate.toFixed(2)}×</Text>
   </>}
-  <Text accessibilityLiveRegion="polite" style={s.text}>{mic.listening||commandMic.listening?guideCopy[known].listening:narrating?guideCopy[known].speaking:mic.capturePhase==='processing'||commandMic.capturePhase==='processing'?processingCopy[known]:''}</Text>
+  <Text accessibilityLiveRegion="polite" style={s.text}>{mic.listening||commandMic.listening?guideCopy[ui].listening:narrating?guideCopy[ui].speaking:mic.capturePhase==='processing'||commandMic.capturePhase==='processing'?processingCopy[ui]:''}</Text>
   {session?.status==='active'&&(mic.available||commandMic.available)&&
-   <Text style={s.note}>{unverifiedInputCopy[known]}</Text>}
+   <Text style={s.note}>{unverifiedInputCopy[ui]}</Text>}
   {runtime.value&&<Text style={s.text}>{c[24]}: {runtime.value.progress.completed.length} / {new Set(runtime.activities.map(a=>a.lessonId)).size} · {c[25]}: {dueObjectiveReviews(runtime.value.model,deviceLocalDay()).length}</Text>}
   {session&&session.known!==nativeLanguage&&session.status!=='finished'&&<Text style={s.warning}>{c[27]}: {session.known}</Text>}
   {runtime.value&&(!session||session.status==='finished')&&action(c[1]!,()=>{stop();void runtime.transition('start');})}
@@ -327,9 +329,9 @@ export function LearningSessionCourse({nativeLanguage,target,guideLocale=null,ra
     </View>;})}
   </>}
   {session?.status==='paused'&&action(c[2]!,()=>send({type:'resume',day:deviceLocalDay()}))}
-  {session&&session.status!=='finished'&&action(commandLabel[known],()=>{stop();setPendingCommand(null);void commandMic.start(commandState.current.id);},runtime.busy||runtime.blocked||!foreground||!commandMic.available||commandMic.model==='missing')}
+  {session&&session.status!=='finished'&&action(commandLabel[ui],()=>{stop();setPendingCommand(null);void commandMic.start(commandState.current.id);},runtime.busy||runtime.blocked||!foreground||!commandMic.available||commandMic.model==='missing')}
   {pendingCommand&&pendingCommand.sessionId===session?.sessionId&&pendingCommand.revision===session?.revision&&<>
-   <Text style={s.text}>{commandLabel[known]}: {pendingCommand.text}</Text>
+   <Text style={s.text}>{commandLabel[ui]}: {pendingCommand.text}</Text>
    <View style={s.row}>{action(c[14]!,()=>{
     // Revalidate against the current session: recognition and confirmation may be separated by a state change.
     const decision=resolveSessionVoiceCommand(pendingCommand.command,session?.status??'finished',deviceLocalDay(),!!session?.current?.pendingConfirmation);
@@ -382,12 +384,12 @@ export function LearningSessionCourse({nativeLanguage,target,guideLocale=null,ra
   {session&&summary&&<>{session.status==='finished'&&summary.statements.map((text,i)=><Text style={s.text} key={i}>{text}</Text>)}{action(c[18]!,()=>play(summary.statements.join(' '),session.known))}</>}
   <View style={s.row}>{action(c[8]!,halt,false)}</View>
   {mic.canDownload&&<View>
-   <Text style={s.note}>{offlineModelCopy[known].target} ({target}): {offlineModelCopy[known][mic.model]}</Text>
-   <View style={s.row}>{action(modelActions[known][0],()=>{stop();void mic.downloadModel();})}{action(modelActions[known][1],()=>void mic.checkModel())}</View>
+   <Text style={s.note}>{offlineModelCopy[ui].target} ({target}): {offlineModelCopy[ui][mic.model]}</Text>
+   <View style={s.row}>{action(modelActions[ui][0],()=>{stop();void mic.downloadModel();})}{action(modelActions[ui][1],()=>void mic.checkModel())}</View>
   </View>}
   {commandMic.canDownload&&known!==target&&<View>
-   <Text style={s.note}>{offlineModelCopy[known].command} ({known}): {offlineModelCopy[known][commandMic.model]}</Text>
-   <View style={s.row}>{action(offlineModelCopy[known].prepare,()=>{stop();void commandMic.downloadModel();})}{action(offlineModelCopy[known].check,()=>void commandMic.checkModel())}</View>
+   <Text style={s.note}>{offlineModelCopy[ui].command} ({known}): {offlineModelCopy[ui][commandMic.model]}</Text>
+   <View style={s.row}>{action(offlineModelCopy[ui].prepare,()=>{stop();void commandMic.downloadModel();})}{action(offlineModelCopy[ui].check,()=>void commandMic.checkModel())}</View>
   </View>}
   {!!mic.issue&&<Text accessibilityRole="alert" style={s.warning}>{mic.issue}</Text>}
   {!!commandMic.issue&&known!==target&&<Text accessibilityRole="alert" style={s.warning}>{commandMic.issue}</Text>}
