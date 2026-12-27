@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {lessonsFor,normalizedUtterance,targetLanguages,b2TopicKeys,b2Units,b2LessonId,b2BlueprintCoverage,curriculumUnitBlueprint,matchesAuthoredAnswer,evaluateAnswer,answerKeyForExercise} from '../dist/index.js';
+import {lessonsFor,normalizedUtterance,targetLanguages,b2TopicKeys,b2Units,b2LessonId,b2BlueprintCoverage,curriculumUnitBlueprint,matchesAuthoredAnswer,evaluateAnswer,answerKeyForExercise,bridgeTopicKeys,bridgeTopicLevel} from '../dist/index.js';
 
 test('B2: 40 playable lessons per language in 8 units, each blueprint family covered',()=>{
  assert.equal(b2TopicKeys.length,40);
- assert.deepEqual(b2Units.flatMap(u=>u.topics).sort(),[...b2TopicKeys].sort());
+ assert.deepEqual(b2Units.flatMap(u=>u.topics).sort(),[...b2TopicKeys,...bridgeTopicKeys.filter(k=>bridgeTopicLevel[k]==='B2')].sort());
  assert.deepEqual(Object.keys(b2BlueprintCoverage).sort(),[...curriculumUnitBlueprint.B2].sort());
  for(const language of targetLanguages){
   const b2=lessonsFor(language).filter(l=>l.band==='B2');
-  assert.equal(b2.length,40,language);
+  assert.equal(b2.length,40+bridgeTopicKeys.filter(k=>bridgeTopicLevel[k]==='B2').length,language);
   for(const topic of b2TopicKeys)assert.ok(b2.some(l=>l.id===b2LessonId(language,topic)),`${language} ${topic}`);
  }
 });

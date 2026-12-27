@@ -11,6 +11,7 @@
 - **B2 jugable (rama `claude/voicefirst-curriculum-b2-20261226`):** 40 lecciones B2 por idioma; el curso jugable pasa a 178 lecciones por idioma (A1 a B2). Paquetes de voz de hasta 400 clips. Turnos de voz más rápidos porque la huella del catálogo se guarda y no se recalcula en cada turno. Autoría por IA; falta revisión humana nativa. C1–C2 sigue planificado.
 - **C1 jugable (rama `claude/voicefirst-curriculum-c1-20261226`):** 40 lecciones C1 por idioma; el curso pasa a 218 lecciones por idioma (A1 a C1). Autoría por IA; falta revisión humana nativa.
 - **C2 jugable — malla A1–C2 completa (rama `claude/voicefirst-curriculum-c1-20261226`):** 258 lecciones por idioma en los seis idiomas (48 unidades de A1 a C2). Toda la autoría es de IA; falta revisión humana nativa, prueba en dispositivo físico y voces en-CA/fr-CA. No es certificación MCER.
+- **Pulido de la app y unidades puente (rama `claude/voicefirst-app-polish-20261226`):** los seis idiomas se pueden elegir (antes pt-BR, de e it figuraban como «Próximamente»); el curso aparece justo después de elegir idiomas; pantalla de lección con barra de progreso y frase destacada. Cada unidad queda alineada con escalas del Volumen Complementario del MCER 2020 (solo identificadores, sin texto oficial). Cinco unidades puente cierran los huecos de esa matriz (mediación A2, plurilingüe A2, aclaraciones B1, teléfono y grabaciones B1, conversación de grupo B2): **283 lecciones por idioma**. Autoría por IA; falta revisión humana nativa.
 
 ---
 

@@ -208,14 +208,23 @@ quede sin unidad.
 Toda lección practica comprensión oral, control fonológico (practicado, nunca evaluado a partir de la transcripción) y
 repertorio léxico.
 
-Huecos que muestra la matriz (propuestas para nuevas unidades, pendientes de decisión):
-- **Mediación** empieza en B1. El Volumen Complementario tiene descriptores de mediación desde A1/A2 (transmitir
-  información concreta entre dos idiomas). Para una app que enseña entre seis idiomas, una unidad A2 de mediación
-  sencilla (idioma propio ↔ idioma meta) encaja muy bien.
-- **Plurilingüe** solo aparece en C1–C2. Se puede aprovechar el idioma nativo del alumno desde A2 (cognados, puentes).
-- **Pedir aclaraciones** solo en A1; conviene reciclarlo en B1–B2 (reformular, comprobar comprensión).
-- **Escuchar medios y grabaciones**, **telecomunicaciones** y **conversación entre otras personas** tienen poca
-  presencia. Son especialmente útiles en una app de voz.
+Huecos que mostró la matriz y cómo se cerraron (mapa v1.1, 27-12-2026): se añadieron cinco **unidades puente**
+(`bridge-topics.ts`, `bridge/<idioma>.ts`, `bridge-course.ts`), 25 lecciones por idioma, al final de su nivel en la
+cadena de prerrequisitos:
+
+| Nivel | Unidad | Hueco que cierra | Temas |
+|---|---|---|---|
+| A2 | `a2-mediation` Ayudar a alguien a entender | Mediación (antes solo desde B1) | pasar un mensaje, explicar un cartel, contar lo que dijo alguien, ayudar a un visitante, decirlo más simple |
+| A2 | `a2-bridges` Aprovechar los idiomas que sabes | Plurilingüe (antes solo C1–C2) | palabras parecidas, adivinar por similitud, falsos amigos, idiomas que hablo, cómo me ayuda otro idioma |
+| B1 | `b1-clarifying` Comprobar que entendiste | Pedir aclaraciones (antes solo A1) | confirmar lo entendido, ¿quieres decir…?, pedir otra formulación, resumir lo entendido, pedir un ejemplo |
+| B1 | `b1-phone-media` Llamadas y grabaciones | Telecomunicaciones y medios grabados | buzón de voz, mala línea, devolver la llamada, lo que oí en un pódcast, cambio en un anuncio |
+| B2 | `b2-group-talk` Seguir una conversación de grupo | Conversación entre otras personas | unirse, qué me perdí, resumir para quien llega, invitar a opinar, volver al tema |
+
+La mediación ocurre dentro del idioma meta: el alumno transmite o simplifica para una tercera persona, así las
+lecciones siguen siendo monolingües y de voz. Los temas plurilingües dicen «mi idioma» o aceptan cualquier nombre de
+idioma con un patrón `{name}`.
+
+Totales por idioma: A1 57 (+ A0 1), A2 50, B1 50, B2 45, C1 40, C2 40 = **283 lecciones**.
 
 Recursos abiertos revisados (licencias verificadas en sus páginas primarias): `docs/CEFR_OPEN_RESOURCES_2026_12_26.md`.
 No se ha ingerido ningún dato de terceros.

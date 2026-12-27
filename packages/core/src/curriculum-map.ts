@@ -81,6 +81,9 @@ export const a2Units:readonly CurriculumUnit[]=[
  a2('a2-travel',t('Travel problems','Problèmes en voyage','Problemas de viaje','Problemas na viagem','Probleme auf Reisen','Problemi in viaggio'),['lost-luggage','missed-train','hotel-problem','lost-way','refund']),
  a2('a2-opinions',t('Opinions and preferences','Opinions et préférences','Opiniones y preferencias','Opiniões e preferências','Meinungen und Vorlieben','Opinioni e preferenze'),['prefer','opinion-think','agree','disagree-politely','recommend']),
  a2('a2-stories',t('Everyday stories','Raconter le quotidien','Contar lo cotidiano','Histórias do dia a dia','Alltagsgeschichten','Raccontare la vita quotidiana'),['what-happened','then-after','surprise','compare-past','describe-person']),
+ // Bridge units (map v1.1): mediation and plurilingual strategies from A2, per the CEFR Companion Volume gap analysis.
+ a2('a2-mediation',t('Helping someone understand','Aider quelqu’un à comprendre','Ayudar a alguien a entender','Ajudar alguém a entender','Jemandem beim Verstehen helfen','Aiutare qualcuno a capire'),['relay-message','explain-sign','tell-what-said','help-visitor','say-it-simply']),
+ a2('a2-bridges',t('Using the languages you know','Utiliser les langues que tu connais','Aprovechar los idiomas que sabes','Aproveitar as línguas que você sabe','Die Sprachen nutzen, die man kann','Usare le lingue che conosci'),['similar-word','guess-from-similar','false-friend','languages-i-speak','language-helps']),
 ];
 export const a2LessonCount:number=a2Units.reduce((n,unit)=>n+unit.topics.length,0);
 const b1:(id:string,title:LocalizedText,topics:readonly string[])=>CurriculumUnit=(id,title,topics)=>({id,level:'B1',status:'live',title,topics});
@@ -94,6 +97,8 @@ export const b1Units:readonly CurriculumUnit[]=[
  b1('b1-goals',t('Goals and wishes','Objectifs et souhaits','Metas y deseos','Objetivos e desejos','Ziele und Wünsche','Obiettivi e desideri'),['future-goals','learning-progress','if-could','wish-regret','give-advice']),
  b1('b1-community',t('Community and society','Communauté et société','Comunidad y sociedad','Comunidade e sociedade','Gemeinschaft und Gesellschaft','Comunità e società'),['volunteer','neighbourhood-problem','environment','local-event','public-services']),
  b1('b1-conversation',t('Longer conversations','Conversations plus longues','Conversaciones más largas','Conversas mais longas','Längere Gespräche','Conversazioni più lunghe'),['follow-up-question','interrupt-politely','what-i-mean','agree-partly','end-conversation']),
+ b1('b1-clarifying',t('Checking understanding','Vérifier la compréhension','Comprobar que entendiste','Conferir se entendeu','Verständnis sichern','Verificare di aver capito'),['confirm-i-understood','did-you-mean','say-another-way','summarize-back','ask-example']),
+ b1('b1-phone-media',t('Phone calls and recordings','Appels et enregistrements','Llamadas y grabaciones','Ligações e gravações','Telefonate und Aufnahmen','Telefonate e registrazioni'),['leave-voicemail','bad-line','call-back','heard-podcast','announcement-change']),
 ];
 export const b1LessonCount:number=b1Units.reduce((n,unit)=>n+unit.topics.length,0);
 const b2:(id:string,title:LocalizedText,topics:readonly string[])=>CurriculumUnit=(id,title,topics)=>({id,level:'B2',status:'live',title,topics});
@@ -108,6 +113,7 @@ export const b2Units:readonly CurriculumUnit[]=[
  b2('b2-critical-reading',t('Talking about what you read','Parler de ce qu’on lit','Hablar de lo que lees','Falar do que você lê','Über Gelesenes sprechen','Parlare di ciò che leggi'),['summarize-text','cite-source','question-reliability','main-argument','author-view']),
  b2('b2-formal-messages',t('Long formal messages','Longs messages formels','Mensajes formales largos','Mensagens formais longas','Lange förmliche Nachrichten','Messaggi formali lunghi'),['formal-opening','structure-message','formal-closing','request-information','formal-apology']),
  b2('b2-debate',t('Debating','Débattre','Debatir','Debater','Diskutieren','Dibattere'),['take-the-floor','concede-point','rebut','clarify-position','sum-up-debate']),
+ b2('b2-group-talk',t('Following group conversations','Suivre une conversation de groupe','Seguir una conversación de grupo','Acompanhar uma conversa em grupo','Gruppengesprächen folgen','Seguire una conversazione di gruppo'),['join-conversation','what-missed','catch-up-summary','invite-to-speak','back-to-topic']),
 ];
 export const b2LessonCount:number=b2Units.reduce((n,unit)=>n+unit.topics.length,0);
 const c1:(id:string,title:LocalizedText,topics:readonly string[])=>CurriculumUnit=(id,title,topics)=>({id,level:'C1',status:'live',title,topics});
