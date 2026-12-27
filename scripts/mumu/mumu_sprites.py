@@ -37,6 +37,14 @@ SHEETS = {
 
 PREFIX = {"expressions": "EXP", "mouths": "MOU", "eyes": "EYE"}
 
+# File names of the SkyViolet sheets (Drive folder "Mumu_Talk_Entrega_Oficial_SkyViolet", 2026-12-27).
+SKYVIOLET_NAMES = {
+    "master": "MUMU_00_Cara_Maestra_SkyViolet.png",
+    "expressions": "MUMU_01_Expresiones_4x4_SkyViolet.png",
+    "mouths": "MUMU_02_Bocas_LipSync_4x3_SkyViolet.png",
+    "eyes": "MUMU_03_Ojos_4x3_SkyViolet.png",
+}
+
 # Shared output canvas. The nose anchor of every sprite lands on NOSE.
 CANVAS = (384, 384)
 NOSE = (192, 196)
@@ -104,6 +112,15 @@ def measure(rgba: np.ndarray, nose_xy: tuple[float, float] | None = None, ear_ba
     lum = rgba[..., :3].astype(np.float32) @ np.asarray([0.299, 0.587, 0.114], dtype=np.float32)
     dark = (lum < 120) & (alpha > 160)
     best, best_score = None, -1.0
+    # Expected nose position from the ear band: horizontally centred under the ears, ~0.63 ear spans below
+    # the top of the head. Used to break ties between outlined pink blobs (nose, tongue, ear tips).
+    top_row = int(np.nonzero(body.any(axis=1))[0].min())
+    span_rows = body[top_row: top_row + max(1, int((y1 - y0) * 0.25)), :]
+    scols = np.nonzero(span_rows.any(axis=0))[0]
+    exp_x = float(scols.min() + scols.max()) / 2 if scols.size else (x0 + x1) / 2
+    exp_span = float(scols.max() - scols.min() + 1) if scols.size else float(x1 - x0)
+    exp_y = top_row + 0.63 * exp_span
+    candidates = []
     for c in pcomps:
         if c["area"] < 15:
             continue
@@ -117,8 +134,12 @@ def measure(rgba: np.ndarray, nose_xy: tuple[float, float] | None = None, ear_ba
         if ring.sum() == 0:
             continue
         score = float(dark[Y0:Y1, X0:X1][ring].mean())
+        candidates.append((c, score))
         if score > best_score:
             best, best_score = c, score
+    outlined = [(c, sc) for c, sc in candidates if sc >= 0.35 and c["area"] < 0.02 * exp_span * exp_span]
+    if outlined:
+        best = min(outlined, key=lambda t: abs(t[0]["cx"] - exp_x) + 0.7 * abs(t[0]["cy"] - exp_y))[0]
     if nose_xy is not None:
         best = {"cx": nose_xy[0], "cy": nose_xy[1]}
     if best is None:
@@ -460,14 +481,87 @@ def write_manifest(out: str, fmap: dict, audit: dict) -> None:
         f.write("\n")
 
 
+def _maxpool2(mask: np.ndarray) -> np.ndarray:
+    h, w = mask.shape
+    m = np.zeros(((h + 1) // 2 * 2, (w + 1) // 2 * 2), dtype=bool)
+    m[:h, :w] = mask
+    return m.reshape(m.shape[0] // 2, 2, m.shape[1] // 2, 2).any(axis=(1, 3))
+
+
+def _dilate(mask: np.ndarray, r: int) -> np.ndarray:
+    out = mask.copy()
+    for _ in range(r):
+        g = out.copy()
+        g[1:] |= out[:-1]; g[:-1] |= out[1:]; g[:, 1:] |= out[:, :-1]; g[:, :-1] |= out[:, 1:]
+        out = g
+    return out
+
+
+def calibrated_cells(arr: np.ndarray, cols: int, rows: int, margin: int = 6,
+                     big_area: int = 2500, attach: float = 70.0) -> dict:
+    """Per-character boxes instead of a uniform grid.
+
+    Each character is the large connected component whose centre lies in a grid cell; small pieces
+    (motion lines, "?", confetti, loose whisker tips) join the nearest character within `attach` px.
+    Returns {(r, c): {"box": (x0, y0, x1, y1), "mask": bool array of the box, "parts": n}}.
+    Pixels of neighbouring characters are masked out, so nothing bleeds between cells.
+    """
+    H, W = arr.shape[:2]
+    cw, ch = W / cols, H / rows
+    half = _maxpool2(arr[..., 3] > 24)
+    lab, comps = label(half)
+    big = [c for c in comps if c["area"] >= big_area]
+    small = [c for c in comps if c["area"] < big_area]
+    groups: dict = {}
+    for c in big:
+        key = (min(rows - 1, int(c["cy"] * 2 // ch)), min(cols - 1, int(c["cx"] * 2 // cw)))
+        groups.setdefault(key, []).append(c)
+    def dist(sc, bc):
+        x, y = sc["cx"] * 2, sc["cy"] * 2
+        bx0, by0, bx1, by1 = (v * 2 for v in bc["bbox"])
+        dx = max(bx0 - x, 0, x - bx1); dy = max(by0 - y, 0, y - by1)
+        return (dx * dx + dy * dy) ** 0.5
+    for sc in small:
+        best = min(((dist(sc, bc), key) for key, cs in groups.items() for bc in cs), default=None)
+        if best and best[0] <= attach:
+            groups[best[1]].append(sc)
+    out = {}
+    for key, cs in groups.items():
+        ids = np.asarray([c["id"] for c in cs])
+        member = _dilate(np.isin(lab, ids), 2)
+        full = np.repeat(np.repeat(member, 2, axis=0), 2, axis=1)[:H, :W] & (arr[..., 3] > 0)
+        ys, xs = np.nonzero(full)
+        x0, y0 = max(0, xs.min() - margin), max(0, ys.min() - margin)
+        x1, y1 = min(W, xs.max() + 1 + margin), min(H, ys.max() + 1 + margin)
+        out[key] = {"box": (int(x0), int(y0), int(x1), int(y1)), "mask": full[y0:y1, x0:x1], "parts": len(cs)}
+    return out
+
+
+def calibrated_crop(arr: np.ndarray, cal: dict) -> np.ndarray:
+    x0, y0, x1, y1 = cal["box"]
+    cell = arr[y0:y1, x0:x1].copy()
+    cell[..., 3] = np.where(cal["mask"], cell[..., 3], 0)
+    return cell
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--palette", choices=sorted(PALETTES), default="sky-violet")
+    ap.add_argument("--boxes", choices=["calibrated", "uniform"], default="uniform",
+                    help="calibrated: one box per character (SkyViolet); uniform: plain grid cells (classic library, default)")
+    ap.add_argument("--sheet-set", choices=["original", "skyviolet"], default="original")
+    ap.add_argument("--anchors", help="write the calibrated boxes to this JSON file")
     ap.add_argument("--map", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "mumu", "mumu-face-map.json"))
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
+    global MASTER
+    if args.sheet_set == "skyviolet":
+        MASTER = SKYVIOLET_NAMES["master"]
+        for k in SHEETS:
+            SHEETS[k] = (SKYVIOLET_NAMES[k],) + SHEETS[k][1:]
+    anchors_out: dict = {"canvas": CANVAS, "noseAnchor": NOSE, "boxes": {}}
 
     master_path = os.path.join(args.src, MASTER)
     master = Image.open(master_path).convert("RGBA")
@@ -494,27 +588,50 @@ def main() -> None:
         audit["sources"][fn] = {"sha256": sha256(p), "size": im.size, "grid": [cols, rows],
                                 "cell": [cw, ch], "alphaPresent": bool(np.asarray(im)[..., 3].min() < 255)}
         arr = np.asarray(im)
+        cal = calibrated_cells(arr, cols, rows) if args.boxes == "calibrated" else {}
         measured[name] = []
         for r in range(rows):
             for c in range(cols):
-                x0, y0, x1, y1 = round(c * cw), round(r * ch), round((c + 1) * cw), round((r + 1) * ch)
-                cell = arr[y0:y1, x0:x1]
-                fx_, fy_, fs_, sc_ = find_nose(cell, tpl, tpl_center)
-                # The round ear spans roughly 0.35..1.05 of the ear-to-nose distance to the left of the nose.
-                band = (TPL_REF * fs_ * 1.05, TPL_REF * fs_ * 0.35)
-                m = measure(cell, (fx_, fy_), band)
-                m["noseMatch"] = {"scale": round(fs_, 4), "score": round(sc_, 3)}
+                if args.boxes == "calibrated":
+                    if (r, c) not in cal:
+                        raise SystemExit(f"{fn}: no character found in cell r{r} c{c}")
+                    x0, y0, x1, y1 = cal[(r, c)]["box"]
+                    cell = calibrated_crop(arr, cal[(r, c)])
+                    anchors_out["boxes"][f"{PREFIX[name]}{r * cols + c:02d}"] = {"box": [x0, y0, x1, y1], "parts": cal[(r, c)]["parts"]}
+                else:
+                    x0, y0, x1, y1 = round(c * cw), round(r * ch), round((c + 1) * cw), round((r + 1) * ch)
+                    cell = arr[y0:y1, x0:x1]
+                if args.sheet_set == "skyviolet":
+                    # SkyViolet cells vary in scale; the outlined pink nose is found directly (no template).
+                    m0 = measure(cell)
+                    fx_, fy_ = m0["nose"]
+                    fs_ = m0["earTopToNose"] / TPL_REF
+                    band = (TPL_REF * fs_ * 1.05, TPL_REF * fs_ * 0.35)
+                    m = measure(cell, (fx_, fy_), band)
+                    m["noseMatch"] = {"scale": round(fs_, 4), "score": None, "method": "outlined-pink-blob"}
+                else:
+                    fx_, fy_, fs_, sc_ = find_nose(cell, tpl, tpl_center)
+                    # The round ear spans roughly 0.35..1.05 of the ear-to-nose distance to the left of the nose.
+                    band = (TPL_REF * fs_ * 1.05, TPL_REF * fs_ * 0.35)
+                    m = measure(cell, (fx_, fy_), band)
+                    m["noseMatch"] = {"scale": round(fs_, 4), "score": round(sc_, 3)}
                 est = TPL_REF * fs_
                 m["scaleDisagreement"] = round(abs(m["earTopToNose"] - est) / est, 3)
                 e = edge_contact(cell[..., 3])
                 m["flatCuts"] = flat_cuts(cell)
                 cid = f"{PREFIX[name]}{r * cols + c:02d}"
-                measured[name].append((cid, r, c, (x0, y0, x1, y1), m, e))
+                # Art touching the sheet edge (not the grid line) is the only real clipping with calibrated boxes.
+                if args.boxes == "calibrated":
+                    e = {"left": int(x0 == 0 and cell[:, :EDGE_BAND, 3].max() > 32) * 1,
+                         "right": int(x1 == W and cell[:, -EDGE_BAND:, 3].max() > 32) * 1,
+                         "top": int(y0 == 0 and cell[:EDGE_BAND, :, 3].max() > 32) * 1,
+                         "bottom": int(y1 == H and cell[-EDGE_BAND:, :, 3].max() > 32) * 1}
+                measured[name].append((cid, r, c, (x0, y0, x1, y1), m, e, cell))
 
     # Reference scale: median ear-to-nose distance of the lip-sync sheet (least resampling).
-    ref = float(np.median([m["earTopToNose"] for (_, _, _, _, m, _) in measured["mouths"]]))
+    ref = float(np.median([m["earTopToNose"] for (_, _, _, _, m, _, _) in measured["mouths"]]))
     audit["referenceEarTopToNose"] = ref
-    ref_span = float(np.median([m["earSpan"] for (_, _, _, _, m, _) in measured["mouths"]]))
+    ref_span = float(np.median([m["earSpan"] for (_, _, _, _, m, _, _) in measured["mouths"]]))
     audit["referenceEarSpan"] = ref_span
 
     for d in ("sprites", "sprites-dark", "patches/mouths", "patches/eyes"):
@@ -528,8 +645,11 @@ def main() -> None:
         os.makedirs(os.path.join(args.out, "sprites", name), exist_ok=True)
         os.makedirs(os.path.join(args.out, "sprites-dark", name), exist_ok=True)
         tiles[name] = []
-        for (cid, r, c, box, m, e) in items:
-            cell, dropped = drop_bleed(im.crop(box))
+        for (cid, r, c, box, m, e, carr) in items:
+            if args.boxes == "calibrated":
+                cell, dropped = Image.fromarray(carr, "RGBA"), 0
+            else:
+                cell, dropped = drop_bleed(im.crop(box))
             # Tilted heads shorten the ear-to-nose distance; there the nose-size estimate is used.
             use_nose = False
             scale = ref_span / m["earSpan"]
@@ -576,6 +696,10 @@ def main() -> None:
         fmap = json.load(f)
     write_manifest(args.out, fmap, audit)
 
+    if args.anchors:
+        with open(args.anchors, "w", encoding="utf-8") as f:
+            json.dump(anchors_out, f, indent=1)
+    audit["boxes"] = args.boxes
     with open(os.path.join(args.out, "audit.json"), "w", encoding="utf-8") as f:
         json.dump(audit, f, indent=1, ensure_ascii=False)
     print(json.dumps({k: v for k, v in audit.items() if k != "cells"}, indent=1)[:1500])
