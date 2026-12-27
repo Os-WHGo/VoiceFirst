@@ -216,3 +216,4 @@ export * from './mumu-face-controller.js';
 export * from './mumu-tutor-state.js';
 export * from './practice-ui-text.js';
 export * from './practice-content-help.js';
+export * from './mumu-talk-ui-text.js';

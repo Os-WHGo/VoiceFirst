@@ -26,6 +26,8 @@ function compile(path,modules){
  return module.exports;
 }
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
+// Design tokens only; the class screen renders its controls with plain Pressable/Text, so the stub needs no components.
+const themeStub={color:new Proxy({},{get:()=>'#000000'}),fill:(t,v)=>t.replace(/\{(\w+)\}/g,(m,k)=>k in v?String(v[k]):m)};
 test('course control vocabulary covers Portuguese, German and Italian with strict matching',()=>{
  for(const [type,phrases] of Object.entries({PAUSE:['pausar aula','Lektion pausieren','metti in pausa'],RESUME:['retomar aula','Lektion fortsetzen','riprendi la lezione'],STOP:['encerrar aula','Lektion beenden','termina la lezione'],SLOWER:['mais devagar','langsamer bitte','più lentamente'],HELP:['uma dica','gib mir einen Hinweis','dammi un indizio'],SUMMARY:['o que aprendi','Zusammenfassung','cosa ho imparato']})){
   for(const phrase of phrases){assert.equal(core.parseVoiceCommand(phrase)?.type,type);assert.equal(core.parseVoiceCommand(`I said ${phrase}`),null);}
@@ -239,10 +241,10 @@ function voiceHarness(options={}){
   async downloadModel(){modelActions.push('download-command');},async checkModel(){modelActions.push('check-command');}};
  const appState={currentState:'active',addEventListener:(_name,cb)=>{appStateCallback=cb;return {remove(){}};}};
  const api=compile('../../../mobile/LearningSessionCourse.tsx',{
-  react:h.react,'react-native':{AppState:appState,Pressable:'Pressable',Text:'Text',TextInput:'TextInput',View:'View',StyleSheet:{create:x=>x}},
+  react:h.react,'react-native':{AppState:appState,Pressable:'Pressable',Text:'Text',TextInput:'TextInput',View:'View',ScrollView:'ScrollView',Modal:'Modal',StyleSheet:{create:x=>x}},
   '@voicefirst/core':core,'./use-learning-session':{useLearningSession:()=>runtime},
   './use-on-device-answer':{useOnDeviceAnswer:(language,cb)=>{callbacks.set(language,cb);return language==='en-CA'?mic:commandMic;}},
-  './MumuTutor':{MumuTutor:'MumuTutor'},
+  './MumuTutor':{MumuTutor:'MumuTutor'},'./mumu-talk-ui':themeStub,
   './curated-voice-output':{stopCuratedVoice:async()=>{},playCuratedVoice:async(cue,rate,done,error)=>{audio.push({cue,rate,done,error,settled:false});}},
  });
  const render=()=>h.render(()=>api.LearningSessionCourse({target:'en-CA',nativeLanguage:'es'}));
@@ -485,10 +487,10 @@ test('actual course UI requires completed listening before a comprehension choic
  const runtime={value:cp,activities,outputs:core.sessionOpening(cp.session,activities),busy:false,blocked:false,transition:e=>events.push(e)};
  const mic={stop(){},available:true,listening:false,issue:'',start:async()=>true};
  const api=compile('../../../mobile/LearningSessionCourse.tsx',{
-  react:h.react,'react-native':{AppState:{currentState:'active',addEventListener:()=>({remove(){}})},Pressable:'Pressable',Text:'Text',TextInput:'TextInput',View:'View',StyleSheet:{create:x=>x}},
+  react:h.react,'react-native':{AppState:{currentState:'active',addEventListener:()=>({remove(){}})},Pressable:'Pressable',Text:'Text',TextInput:'TextInput',View:'View',ScrollView:'ScrollView',Modal:'Modal',StyleSheet:{create:x=>x}},
   '@voicefirst/core':core,'./use-learning-session':{useLearningSession:()=>runtime},
   './use-on-device-answer':{useOnDeviceAnswer:(_target,cb)=>{if(_target==='en-CA')onDictation=cb;return mic;}},
-  './MumuTutor':{MumuTutor:'MumuTutor'},
+  './MumuTutor':{MumuTutor:'MumuTutor'},'./mumu-talk-ui':themeStub,
   './curated-voice-output':{stopCuratedVoice:async()=>{},playCuratedVoice:async(_cue,_rate,done)=>{onDone=done;}},
  });
  const render=()=>h.render(()=>api.LearningSessionCourse({target:'en-CA',nativeLanguage:'es'}));

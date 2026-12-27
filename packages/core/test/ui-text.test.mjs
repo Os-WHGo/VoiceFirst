@@ -56,6 +56,6 @@ test('mobile home screen reads its copy from the interface language and persists
  const app=readFileSync(new URL('../../../mobile/App.tsx',import.meta.url),'utf8');
  assert.match(app,/uiText\(interfaceLanguage\)/);
  assert.match(app,/useLanguageProfile\(\)/);
- assert.match(app,/withInterfaceLanguage/);
+ assert.match(readFileSync(new URL('../../../mobile/WelcomeFlow.tsx',import.meta.url),'utf8'),/withInterfaceLanguage/,'interface-language picker (welcome and Settings)');
  assert.doesNotMatch(app,/Aprende con tu voz/,'no hard-coded Spanish title');
 });

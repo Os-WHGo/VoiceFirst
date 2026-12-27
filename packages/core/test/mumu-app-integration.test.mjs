@@ -76,5 +76,8 @@ test('the app shows MUMU on home and in lessons without touching the microphone'
   const tutor = read('mobile/MumuTutor.tsx');
   assert.ok(!/useOnDeviceAnswer|\.start\(|expo-audio|ExpoSpeechRecognition/.test(tutor));
   assert.ok(read('mobile/LearningSessionCourse.tsx').includes('<MumuTutor state={mumuState} speaking={narrating}'));
-  assert.ok(read('mobile/App.tsx').includes('<MumuTutor'));
+  // Mumu Talk: MUMU greets in the welcome and leads Today, the full-screen class and the summary.
+  assert.ok(read('mobile/WelcomeFlow.tsx').includes('<MumuTutor'));
+  assert.ok(read('mobile/LearningSessionCourse.tsx').includes('<MumuTutor state="despedida"'));
+  assert.ok(read('mobile/App.tsx').includes('<WelcomeFlow') && read('mobile/App.tsx').includes('<OfflineCourse'));
 });

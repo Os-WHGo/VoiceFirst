@@ -55,11 +55,14 @@ test('private beta selectability never represents C2 or public-release approval'
 
 test('mobile selectors only offer languages and pairs with a complete playable A1–C2 course',()=>{
  const app=readFileSync(new URL('../../../mobile/App.tsx',import.meta.url),'utf8');
- assert.match(app,/targetLanguages\.filter\(canSelectCourseLanguage\)/);
- assert.match(app,/canSelectCoursePair\(nativeLanguage,lang\)/);
+ // Mumu Talk: the three selectors live in WelcomeFlow.tsx (shared by the welcome and Settings).
+ const pickers=readFileSync(new URL('../../../mobile/WelcomeFlow.tsx',import.meta.url),'utf8');
+ assert.match(app,/<LanguagePickers /);
+ assert.match(pickers,/targetLanguages\.filter\(canSelectCourseLanguage\)/);
+ assert.match(pickers,/canSelectCoursePair\(nativeLanguage,lang\)/);
  assert.match(app,/disabled=\{disabled\}/);
  assert.match(app,/\{t\.betaLong\}/,'beta disclaimer comes from the interface copy');
  const copy=readFileSync(new URL('../src/ui-text.ts',import.meta.url),'utf8');
  assert.match(copy,/aún sin revisión de hablantes nativos/);
- assert.doesNotMatch(app,/Portugués, alemán e italiano llegarán próximamente/);
+ assert.doesNotMatch(app+pickers,/Portugués, alemán e italiano llegarán próximamente/);
 });

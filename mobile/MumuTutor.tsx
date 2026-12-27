@@ -2,11 +2,19 @@ import React, {useEffect, useMemo, useState} from 'react';
 import {AccessibilityInfo, AppState} from 'react-native';
 import {MumuFaceController, MUMU_TRANSIENT_STATES, MUMU_TRANSIENT_HOLD_MS, validateMumuManifest, type MumuFaceManifest, type MumuTutorState, type TargetLanguage} from '@voicefirst/core';
 import {MumuFace} from './MumuFace';
-import {mumuSources} from './mumu-sources';
-import manifestJson from './assets/mumu/manifest.json';
+import {mumuSources as classicSources} from './mumu-sources';
+import {mumuSourcesSkyviolet} from './mumu-sources-skyviolet';
+import classicManifestJson from './assets/mumu/manifest.json';
+import skyvioletManifestJson from './assets/mumu-skyviolet/manifest.json';
 import {subscribeMumuSpeech,cuesAtRate,mumuNow,type MumuSpeech} from './mumu-speech';
 
-const manifest = manifestJson as unknown as MumuFaceManifest;
+// SkyViolet candidate library (2026-12-27). The classic library stays bundled as a fallback until the owner
+// validates the new art; an invalid SkyViolet manifest falls back automatically.
+const skyviolet = skyvioletManifestJson as unknown as MumuFaceManifest;
+const useSkyviolet = validateMumuManifest(skyviolet).length === 0;
+const manifest = useSkyviolet ? skyviolet : classicManifestJson as unknown as MumuFaceManifest;
+const mumuSources = useSkyviolet ? mumuSourcesSkyviolet : classicSources;
+export const mumuLibrary = {name: useSkyviolet ? 'skyviolet-candidate' : 'classic', manifest, sources: mumuSources};
 const manifestOk = validateMumuManifest(manifest).length === 0;
 const now = mumuNow;
 

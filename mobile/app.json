@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "VoiceFirst (prototipo)",
+    "name": "Mumu Talk (prototipo)",
     "slug": "voicefirst-learning",
     "scheme": "voicefirst",
     "version": "0.1.0",
@@ -18,7 +18,7 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "Permitir que VoiceFirst use el micrófono solo durante clases iniciadas por ti.",
+          "microphonePermission": "Permitir que Mumu Talk use el micrófono solo durante clases iniciadas por ti.",
           "enableBackgroundPlayback": false,
           "enableBackgroundRecording": false
         }
@@ -26,8 +26,8 @@
       [
         "expo-speech-recognition",
         {
-          "microphonePermission": "VoiceFirst accede al micrófono solo cuando inicias una práctica hablada.",
-          "speechRecognitionPermission": "VoiceFirst usa reconocimiento de voz del dispositivo cuando está disponible."
+          "microphonePermission": "Mumu Talk accede al micrófono solo cuando inicias una práctica hablada.",
+          "speechRecognitionPermission": "Mumu Talk usa reconocimiento de voz del dispositivo cuando está disponible."
         }
       ]
     ]
