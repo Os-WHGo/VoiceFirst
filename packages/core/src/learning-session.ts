@@ -9,7 +9,7 @@ import {finishLesson,lessonsFor,normalizedUtterance,recordCourseAttempt,type Cou
 import type {ExperiencePreferences} from './experience.js';
 import {dialoguesFor} from './guided-dialogues.js';
 import {isLocalDay} from './local-day.js';
-import {languageNameIn,sessionText} from './session-copy.js';
+import {languageNameIn,sessionCountText,sessionText} from './session-copy.js';
 import {courseComprehensionActivities,seededOptionOrder,type ChoiceOption} from './choice-activities.js';
 import {applySessionResults,assessObjective,dueObjectiveReviews,validateActivityResult,type ActivityAchievement,type ActivityResult,type LearnerModel,type LearningActivityKind,type MasterySkill,type ResponseModality} from './skill-mastery.js';
 import {provisionalPedagogyPolicy,type PedagogyPolicy} from './pedagogy-policy.js';
@@ -258,7 +258,7 @@ export function sessionOpening(state:LearningSessionState,activities:readonly Se
  const catalog=catalogOf(activities),k=state.known;
  if(!state.queue.length)return [{kind:'message',code:'all-done',text:sessionText('sumNothing',k)}];
  const goals=[...new Set(state.queue.map(q=>activityOf(catalog,q.activityId).goal[k]))].join('; ');
- return [{kind:'message',code:'goal',text:sessionText('goal',k,{goals,total:state.queue.length})},...promptOutput(state,catalog)];
+ return [{kind:'message',code:'goal',text:sessionCountText('goal',k,state.queue.length,{goals,total:state.queue.length})},...promptOutput(state,catalog)];
 }
 function correctionText(state:LearningSessionState,note:CorrectionNote,catalog:Catalog):string{
  const evaluation:AnswerEvaluation={outcome:note.outcome,findings:note.findings,...(note.closestAnswer?{closestAnswer:note.closestAnswer}:{}),countsAsSuccess:false,countsAsError:true,source:'typed',pronunciation:'not-assessed'};
@@ -480,12 +480,12 @@ export function summarizeSession(state:LearningSessionState,activities:readonly 
  const statements:string[]=[];
  if(!results.length)statements.push(sessionText('sumNothing',k));
  else{
-  statements.push(sessionText('sumPracticed',k,{count:results.length,goals:objectives.map(o=>o.goal).join('; ')}));
+  statements.push(sessionCountText('sumPracticed',k,results.length,{goals:objectives.map(o=>o.goal).join('; ')}));
   if(independent+assisted+notAchieved>0)statements.push(sessionText('sumOutcomes',k,{independent,assisted,notAchieved}));
   if(notCounted>0)statements.push(sessionText('sumNotCounted',k,{count:notCounted}));
   if(nextReviewOn)statements.push(sessionText('sumNextReview',k,{date:nextReviewOn}));
  }
- if(state.preferences.correctionTiming==='on-request'&&state.pendingCorrections.length)statements.push(sessionText('sumOnRequest',k,{count:state.pendingCorrections.length}));
+ if(state.preferences.correctionTiming==='on-request'&&state.pendingCorrections.length)statements.push(sessionCountText('sumOnRequest',k,state.pendingCorrections.length));
  statements.push(sessionText('sumNoClaim',k));
  return {sessionId:state.sessionId,target:state.target,known:k,startedOn:state.startedOn,endedOn:state.lastActiveOn,activitiesDone:results.length,objectives,
   independent,assisted,notAchieved,notCounted,uncertainEvents:state.uncertainEvents,replays:results.reduce((n,r)=>n+r.replays,0),hints:results.reduce((n,r)=>n+r.hints,0),

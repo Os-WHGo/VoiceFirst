@@ -10,7 +10,7 @@ import {View,Text,Pressable,TextInput,StyleSheet,AppState} from 'react-native';
 import * as Speech from 'expo-speech';
 import {selectGuidedDialogues,newDialogueRun,dialogueAudioCue,evaluateDialogueTurn,
   getSavedDialogueRun,newLearningProgress,chooseDialogue,saveDialogueAttempt,startDialogueReview,
-  decideTutorFeedback,tutorFeedbackForLanguage,makeProgressWriter,type DialogueAttempt,type LocalLearningProgress,type TargetLanguage,type LearningFocus,
+  decideTutorFeedback,tutorFeedbackForLanguage,practiceUi,practiceText,makeProgressWriter,type DialogueAttempt,type LocalLearningProgress,type TargetLanguage,type LearningFocus,
   type GuidedDialogue,type ExperiencePreferences,defaultExperiencePreferences,audioCueForDialogue,answerAudioCuesForDialogue,currentVoiceTurn,voiceTranscriptDisposition,lessonDisplayPolicy} from '@voicefirst/core';
 import {loadLocalProgress,storeSerializedLocalProgress} from './progress-storage';
 import {playCuratedVoice,stopCuratedVoice} from './curated-voice-output';
@@ -26,10 +26,11 @@ const finishedSpeech:Record<TargetLanguage,string>={
  it:'Esercizio completato. Puoi scegliere un’altra situazione.'
 };
 
-export function GuidedDialoguePractice({nativeLanguage,target,focus,rate=0.88,experience=defaultExperiencePreferences}:{
-  nativeLanguage:TargetLanguage;target:TargetLanguage;focus:LearningFocus;rate?:number;
+export function GuidedDialoguePractice({nativeLanguage,interfaceLanguage=nativeLanguage,target,focus,rate=0.88,experience=defaultExperiencePreferences}:{
+  nativeLanguage:TargetLanguage;interfaceLanguage?:TargetLanguage;target:TargetLanguage;focus:LearningFocus;rate?:number;
   experience?:ExperiencePreferences;
 }){
+  const u=practiceUi(interfaceLanguage);
   const {correctionTiming,instructionFormat}=experience;
   const selection=useMemo(()=>selectGuidedDialogues(target,focus,'adult'),[target,focus]);
   const dialogues=selection.dialogues;
@@ -89,7 +90,7 @@ export function GuidedDialoguePractice({nativeLanguage,target,focus,rate=0.88,ex
     const next=saveDialogueAttempt(previous,d,attempt,localDay());
     if(next!==previous){
       progressRef.current=next;setProgress(next);
-      void writer(next).catch(()=>{if(mounted.current){setStorageError('No se pudo guardar el avance. Detuve la práctica para evitar perder datos.');setHandsFree(false);}});
+      void writer(next).catch(()=>{if(mounted.current){setStorageError(u.dlgSaveFailed);setHandsFree(false);}});
     }
   },[writer]);
 
@@ -102,7 +103,7 @@ export function GuidedDialoguePractice({nativeLanguage,target,focus,rate=0.88,ex
       if(authored){void playCuratedVoice(authored,rate,onDone,message=>setFeedback(message));return;}
     }
     void stopCuratedVoice();
-    Speech.speak(cue.text,{language:cue.language,rate,onDone,onError:()=>setFeedback('La voz seleccionada no está disponible en este dispositivo.')});
+    Speech.speak(cue.text,{language:cue.language,rate,onDone,onError:()=>setFeedback(u.dlgVoiceUnavailable)});
   },[dialogue,run,turn,nativeLanguage,rate]);
   const speakModelAnswer=()=>{
     if(!dialogue||!turn)return;
@@ -111,13 +112,13 @@ export function GuidedDialoguePractice({nativeLanguage,target,focus,rate=0.88,ex
   };
 
   const beginRecognition=useCallback(async():Promise<boolean>=>{
-    if(!dialogue||!turn||!progress||storageError){setFeedback('La práctica local no está disponible. Puedes escribir tu respuesta.');return false;}
+    if(!dialogue||!turn||!progress||storageError){setFeedback(u.dlgPracticeUnavailable);return false;}
     const ok=await mic.start(`${dialogue.id}:${turn.id}`);
-    if(!ok)setFeedback('No se pudo abrir el micrófono local. Puedes responder por escrito.');
+    if(!ok)setFeedback(u.dlgMicFailed);
     return ok;
   },[dialogue,turn,progress,storageError,mic.start]);
   const startVoiceLesson=()=>{
-    if(!mic.available){setHandsFree(false);setFeedback('Necesitas un modelo de reconocimiento local instalado antes de empezar.');return;}
+    if(!mic.available){setHandsFree(false);setFeedback(u.dlgNeedModel);return;}
     const token=++voiceEpoch.current;
     setHandsFree(true);
     speak(false,()=>{if(voiceEpoch.current===token&&mounted.current)void beginRecognition();});
@@ -135,18 +136,18 @@ export function GuidedDialoguePractice({nativeLanguage,target,focus,rate=0.88,ex
     if(disposition==='confirm'){
       setHandsFree(false);
       setFeedback(result.confidence==='unknown'
-        ?'El reconocimiento no fue suficientemente fiable. Corrige o confirma la frase sin penalización.'
-        :'Texto reconocido. Revisa y pulsa «Confirmar respuesta» para evaluar el ejemplo.');
+        ?u.dlgLowConfidence
+        :practiceText(u.dlgRecognized,{confirm:u.dlgConfirm}));
       return;
     }
     const outcome=evaluateDialogueTurn(turn!,spoken,target,'high');
     const tutor=decideTutorFeedback(turn!,outcome,run?.attempts[turn!.id]??0);
     applyAttempt(outcome,dialogue!);
-    const suggestion=outcome.verdict==='accepted'?'Respuesta reconocida dentro del catálogo.':'La frase podría ser válida, pero no coincide con nuestras respuestas de ejemplo.';
-    if(correctionTiming==='on-request'){setPendingSuggestion(suggestion);setFeedback('Respuesta registrada; explicación disponible cuando la pidas.');}
+    const suggestion=outcome.verdict==='accepted'?u.dlgInCatalog:u.dlgNotInExamples;
+    if(correctionTiming==='on-request'){setPendingSuggestion(suggestion);setFeedback(u.dlgOnRequest);}
     else if(correctionTiming==='after-exercise'){
       setDeferredCorrections(old=>[...old,suggestion].slice(-15));
-      setFeedback(outcome.verdict==='accepted'?'Respuesta aceptada.':'No coincide todavía con las respuestas de ejemplo. Puedes volver a intentarlo.');
+      setFeedback(outcome.verdict==='accepted'?u.dlgAccepted:u.dlgNotYet);
     }else setFeedback(tutorFeedbackForLanguage(tutor,nativeLanguage)+' '+suggestion);
     if(outcome.verdict==='accepted'&&handsFree&&experience.answerControl==='auto-after-silence'){
       autoNextRef.current=true;setLatestSpeech('');
@@ -167,11 +168,11 @@ export function GuidedDialoguePractice({nativeLanguage,target,focus,rate=0.88,ex
     stopListening();
     const outcome=evaluateDialogueTurn(turn,draft,target,'high'); // explicitly user-confirmed transcript, not a phonetic score
     applyAttempt(outcome,dialogue);
-    const suggestion=outcome.verdict==='accepted'?'Respuesta admitida para este ejercicio.':'Puede ser una expresión válida que nuestro catálogo todavía no contempla. Puedes revisar los ejemplos.';
+    const suggestion=outcome.verdict==='accepted'?u.dlgTypedAdmitted:u.dlgTypedMaybeValid;
     if(correctionTiming==='on-request'){setPendingSuggestion(suggestion);setFeedback('Respuesta guardada. Puedes pedir una sugerencia cuando quieras.');}
     else if(correctionTiming==='after-exercise'){
       setDeferredCorrections(old=>[...old,suggestion].slice(-15));
-      setFeedback(outcome.verdict==='accepted'?'Respuesta guardada.':'No se ha aceptado esa variante todavía. Puedes reintentar.');
+      setFeedback(outcome.verdict==='accepted'?u.dlgTypedSaved:u.dlgTypedNotAccepted);
     }else setFeedback(suggestion);
     if(outcome.verdict==='accepted'){setDraft('');setShowExamples(false);}
   };
@@ -182,62 +183,62 @@ export function GuidedDialoguePractice({nativeLanguage,target,focus,rate=0.88,ex
   const repeatCompleted=()=>{
     if(!progress||!dialogue)return;
     const next=startDialogueReview(progress,dialogue);
-    progressRef.current=next;setProgress(next);void writer(next).catch(()=>setStorageError('No se pudo guardar el repaso.'));
+    progressRef.current=next;setProgress(next);void writer(next).catch(()=>setStorageError(u.dlgReviewSaveFailed));
     setDraft('');setFeedback('');setShowExamples(false);setPendingSuggestion('');setDeferredCorrections([]);
   };
   const downloadOfflineModel=async()=>{await mic.downloadModel();};
   if(!dialogue)return null;
   const display=lessonDisplayPolicy(experience.sensoryPresentation,showOtherSituations);
   return <View style={[s.wrap,display.calm&&s.calmWrap]}>
-    <Text style={s.kicker}>CURSO ESTRUCTURADO · DIÁLOGO · SIN API EXTERNA</Text>
-    <Text style={s.title}>Practica contestando, no traduciendo</Text>
-    {display.calm&&<Text style={s.calmNotice}>Vista de baja estimulación: puedes abrir otras situaciones cuando las necesites.</Text>}
+    <Text style={s.kicker}>{u.dlgKicker}</Text>
+    <Text style={s.title}>{u.dlgTitle}</Text>
+    {display.calm&&<Text style={s.calmNotice}>{u.dlgCalmNotice}</Text>}
     {storageError?<Text style={s.warning}>{storageError}</Text>:null}
-    {!progress && !storageError?<Text style={s.sub}>Abriendo progreso guardado…</Text>:null}
-    <Text style={s.sub}>{dialogue.label[nativeLanguage]} · {dialogue.level} · {progress?.dialogues[dialogue.id]?.completions??0} prácticas completadas</Text>
+    {!progress && !storageError?<Text style={s.sub}>{u.dlgLoading}</Text>:null}
+    <Text style={s.sub}>{dialogue.label[nativeLanguage]} · {dialogue.level} · {practiceText(u.dlgCompletions,{count:progress?.dialogues[dialogue.id]?.completions??0})}</Text>
     {progress && run ? (run.completed ? <>
-      <Text style={s.success}>¡Completaste las preguntas de esta situación!</Text>
-      <Text style={s.sub}>Próximo repaso: {progress.dialogues[dialogue.id]?.reviewDueOn??'pendiente'}. No equivale a dominar el nivel MCER.</Text>
-      {correctionTiming==='after-exercise'&&deferredCorrections.length>0&&<Text style={s.sub}>Correcciones del ejercicio: {deferredCorrections.join(' · ')}</Text>}
-      {correctionTiming==='on-request'&&!!pendingSuggestion&&<Action label="Mostrar explicación" onPress={()=>{setFeedback(pendingSuggestion);setPendingSuggestion('');}}/>}
+      <Text style={s.success}>{u.dlgAllDone}</Text>
+      <Text style={s.sub}>{practiceText(u.dlgNextReview,{date:progress.dialogues[dialogue.id]?.reviewDueOn??u.dlgPending})}</Text>
+      {correctionTiming==='after-exercise'&&deferredCorrections.length>0&&<Text style={s.sub}>{practiceText(u.dlgCorrections,{list:deferredCorrections.join(' · ')})}</Text>}
+      {correctionTiming==='on-request'&&!!pendingSuggestion&&<Action label={u.dlgShowExplanation} onPress={()=>{setFeedback(pendingSuggestion);setPendingSuggestion('');}}/>}
       {!!feedback&&<Text style={s.sub}>{feedback}</Text>}
-      <Action label="Repetir esta situación" onPress={repeatCompleted}/>
+      <Action label={u.dlgRepeat} onPress={repeatCompleted}/>
     </>:<>
-      <Text style={s.step}>Pregunta {run.turnIndex+1}/{dialogue.turns.length}</Text>
+      <Text style={s.step}>{practiceText(u.dlgQuestion,{n:run.turnIndex+1,total:dialogue.turns.length})}</Text>
       <Text style={s.question}>{turn?.teacherCue}</Text>
       {(instructionFormat==='full-context'||showSupport)&&<Text style={s.sub}>{turn?.support[nativeLanguage]}</Text>}
-      {instructionFormat==='one-step'&&<Action label={showSupport?'Ocultar contexto':'Mostrar contexto en mi idioma'} onPress={()=>setShowSupport(v=>!v)}/>}
+      {instructionFormat==='one-step'&&<Action label={showSupport?u.dlgHideContext:u.dlgShowContext} onPress={()=>setShowSupport(v=>!v)}/>}
       <View style={s.row}>
-        <Action label="Escuchar pregunta" onPress={()=>speak(false)}/>
-        <Action label="Ayuda en mi idioma" onPress={()=>speak(true)}/>
-        <Action label="Escuchar respuesta modelo" onPress={speakModelAnswer}/>
+        <Action label={u.dlgListenQuestion} onPress={()=>speak(false)}/>
+        <Action label={u.dlgHelpMyLanguage} onPress={()=>speak(true)}/>
+        <Action label={u.dlgListenModel} onPress={speakModelAnswer}/>
       </View>
       <View style={s.row}>
-        <Action label={mic.listening?'Detener micrófono':'Responder con mi voz (offline)'} onPress={()=>mic.listening?stopListening():void beginRecognition()}/>
-        <Action label="Escuchar y responder" onPress={()=>void startVoiceLesson()}/>
+        <Action label={mic.listening?u.dlgStopMic:u.dlgAnswerVoice} onPress={()=>mic.listening?stopListening():void beginRecognition()}/>
+        <Action label={u.dlgListenAndAnswer} onPress={()=>void startVoiceLesson()}/>
       </View>
-      {!mic.available?<Text style={s.warning}>Reconocimiento offline no disponible aquí. Necesita compilación nativa y modelos del dispositivo; el texto sigue disponible.</Text>:null}
-      {mic.canDownload?<Action label="Instalar modelo local (Android)" onPress={()=>void downloadOfflineModel()}/>:null}
-      <TextInput style={s.input} multiline value={draft} onChangeText={setDraft} placeholder="Respuesta escrita o transcripción local, sin enviar a servidores" placeholderTextColor="#899FB0" autoCorrect={false}/>
+      {!mic.available?<Text style={s.warning}>{u.dlgAsrUnavailable}</Text>:null}
+      {mic.canDownload?<Action label={u.dlgInstallModel} onPress={()=>void downloadOfflineModel()}/>:null}
+      <TextInput style={s.input} multiline value={draft} onChangeText={setDraft} placeholder={u.dlgPlaceholder} placeholderTextColor="#899FB0" autoCorrect={false}/>
       <View style={s.row}>
-        <Action label="Confirmar respuesta" onPress={verifyTyped}/>
-        <Action label={showExamples?'Ocultar alternativas':'Ver respuestas modelo'} onPress={()=>setShowExamples(v=>!v)}/>
+        <Action label={u.dlgConfirm} onPress={verifyTyped}/>
+        <Action label={showExamples?u.dlgHideAlternatives:u.dlgShowModels} onPress={()=>setShowExamples(v=>!v)}/>
       </View>
       {showExamples&&<Text style={s.hint}>{turn?.acceptedReplies.join(' · ')}</Text>}
-      {experience.subtitles && !!latestSpeech && <Text style={s.sub}>Transcripción local: {latestSpeech}</Text>}
-      {mic.model==='missing'&&<Text style={s.warning}>Este idioma necesita instalar un modelo local para responder hablando.</Text>}
-      {mic.model==='installed'&&<Text style={s.sub}>El sistema informa un modelo local instalado; funcionamiento real pendiente de verificar.</Text>}
+      {experience.subtitles && !!latestSpeech && <Text style={s.sub}>{practiceText(u.dlgTranscript,{text:latestSpeech})}</Text>}
+      {mic.model==='missing'&&<Text style={s.warning}>{u.dlgModelMissing}</Text>}
+      {mic.model==='installed'&&<Text style={s.sub}>{u.dlgModelInstalled}</Text>}
       {!!mic.issue && <Text style={s.warning}>{mic.issue}</Text>}
-      {mic.canDownload&&<Action label={mic.checkingModel?'Revisando modelos…':'Revisar modelo local'} onPress={()=>void mic.checkModel()}/>}
+      {mic.canDownload&&<Action label={mic.checkingModel?u.dlgCheckingModels:u.dlgCheckModel} onPress={()=>void mic.checkModel()}/>}
       {!!feedback&&<Text style={s.sub}>{feedback}</Text>}
-      {!!pendingSuggestion&&<Action label="Mostrar sugerencia" onPress={()=>{setFeedback(pendingSuggestion);setPendingSuggestion('');}}/>}
+      {!!pendingSuggestion&&<Action label={u.dlgShowSuggestion} onPress={()=>{setFeedback(pendingSuggestion);setPendingSuggestion('');}}/>}
     </>):null}
-    {!display.showOptionalSections?<Action label="Mostrar otras situaciones y repasos" onPress={()=>setShowOtherSituations(true)}/>:<>
-    <Text style={s.step}>Otras situaciones y repasos</Text>
-    <View style={s.row}>{dialogues.map(d=><Action key={d.id} label={`${d.domain==='foundation'?'Vida diaria':d.domain==='work'?'Trabajo':'Viajes'}${(progress?.dialogues[d.id]?.run.completed?' ✓':'')}`} onPress={()=>changeDialogue(d.id)}/>)}</View>
-    {display.calm&&<Action label="Ocultar otras situaciones" onPress={()=>setShowOtherSituations(false)}/>}
+    {!display.showOptionalSections?<Action label={u.dlgShowOthers} onPress={()=>setShowOtherSituations(true)}/>:<>
+    <Text style={s.step}>{u.dlgOthers}</Text>
+    <View style={s.row}>{dialogues.map(d=><Action key={d.id} label={`${d.domain==='foundation'?u.dlgDomainDaily:d.domain==='work'?u.dlgDomainWork:u.dlgDomainTravel}${(progress?.dialogues[d.id]?.run.completed?' ✓':'')}`} onPress={()=>changeDialogue(d.id)}/>)}</View>
+    {display.calm&&<Action label={u.dlgHideOthers} onPress={()=>setShowOtherSituations(false)}/>}
     </>}
-    <Text style={s.note}>Avance guardado en SQLite local, sin guardar audio ni transcripciones. El ASR del sistema solo se activa si está disponible sin red; los mensajes con baja confianza no puntúan. La selección de TTS aquí no garantiza voces instaladas offline, y el sistema puede usar sus propios servicios. Bluetooth y pantalla bloqueada aún necesitan pruebas físicas. Este prototipo está dirigido a adultos; acceso infantil pendiente de aprobación.</Text>
+    <Text style={s.note}>{u.dlgNote}</Text>
   </View>;
 }
 function Action({label,onPress}:{label:string;onPress:()=>void;key?:string}){return <Pressable accessibilityRole="button" style={s.button} onPress={onPress}><Text style={s.buttonText}>{label}</Text></Pressable>}

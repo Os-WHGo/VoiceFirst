@@ -122,12 +122,12 @@ export default function App() {
         <View style={styles.row}>
           {([['balanced',t.focusBalanced],['work',t.focusWork],['daily-life',t.focusDaily],['travel',t.focusTravel]] as const).map(([code,label])=><Chip key={code} active={focus===code} label={label} onPress={()=>setFocus(code)}/>)}
         </View>
-        <GuidedDialoguePractice key={target} nativeLanguage={nativeLanguage} target={target} focus={focus} rate={rate} experience={experience}/>
-        <PragmaticsPractice/>
-        <RegionalComparisons key={'regional-'+target} target={target} rate={rate} onPrimaryChange={onPrimaryRegion}/>
+        <GuidedDialoguePractice key={target} nativeLanguage={nativeLanguage} interfaceLanguage={interfaceLanguage} target={target} focus={focus} rate={rate} experience={experience}/>
+        <PragmaticsPractice interfaceLanguage={interfaceLanguage} nativeLanguage={nativeLanguage}/>
+        <RegionalComparisons key={'regional-'+target} target={target} interfaceLanguage={interfaceLanguage} nativeLanguage={nativeLanguage} rate={rate} onPrimaryChange={onPrimaryRegion}/>
         {level==='A0' && <A0TextOrientation key={'orientation-'+target} target={target} nativeLanguage={nativeLanguage} rate={rate} />}
         {level==='A0' && a0Catalog.kind==='blocked' && <Text style={styles.note}>{t.a0Blocked}</Text>}
-        {level==='A0' && a0Catalog.kind==='candidate' && <A0CandidatePreview key={'a0-'+target} target={target} nativeLanguage={nativeLanguage} lessons={pendingA0Lessons} preflight={a0CatalogPreflight} />}
+        {level==='A0' && a0Catalog.kind==='candidate' && <A0CandidatePreview key={'a0-'+target} target={target} nativeLanguage={nativeLanguage} interfaceLanguage={interfaceLanguage} lessons={pendingA0Lessons} preflight={a0CatalogPreflight} />}
         </View>
         <FreeResources target={target} ui={t}/>
         {__DEV__ && <VoicePractice nativeLanguage={nativeLanguage} target={target} level={level} rate={rate} lowStim={lowStim} experience={experience} />}

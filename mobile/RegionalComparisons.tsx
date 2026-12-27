@@ -5,14 +5,14 @@ import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {View,Text,Pressable,StyleSheet} from 'react-native';
 import * as Speech from 'expo-speech';
 import Storage from 'expo-sqlite/kv-store';
-import {defaultRegionalPreferences,regionalExamplesFor,validateRegionalPreferences,variantsFor,
+import {defaultRegionalPreferences,regionalExamplesFor,validateRegionalPreferences,variantsFor,practiceUi,practiceText,regionalIntentIn,regionalUsageNoteIn,type PracticeUiText,
   type LanguageVariant,type RegionalPreferences,type TargetLanguage} from '@voicefirst/core';
 
 const key=(target:TargetLanguage)=>`voicefirst.regional.settings.v1.${target}`;
-const label:Record<LanguageVariant,string>={
-  'en-CA':'🇨🇦 Canadá','en-US':'🇺🇸 Estados Unidos','en-GB':'🇬🇧 Reino Unido',
-  'fr-CA':'🇨🇦 Québec','fr-FR':'🇫🇷 Francia',
-};
+const regionLabels=(u:PracticeUiText):Record<LanguageVariant,string>=>({
+  'en-CA':'🇨🇦 '+u.regCanada,'en-US':'🇺🇸 '+u.regUS,'en-GB':'🇬🇧 '+u.regUK,
+  'fr-CA':'🇨🇦 '+u.regQuebec,'fr-FR':'🇫🇷 '+u.regFrance,
+});
 const styles=StyleSheet.create({wrap:{backgroundColor:'#142339',borderRadius:18,borderColor:'#2B435A',borderWidth:1,padding:17,gap:11,marginTop:12},
   title:{color:'#F2F7FC',fontSize:18,fontWeight:'700'},sub:{color:'#A6BBD0',fontSize:12,lineHeight:19},
   cue:{color:'#F3DFC1',fontSize:16,lineHeight:23,fontWeight:'600'},region:{color:'#89D4C5',fontSize:12,fontWeight:'700'},row:{flexDirection:'row',flexWrap:'wrap',gap:8},
@@ -20,7 +20,9 @@ const styles=StyleSheet.create({wrap:{backgroundColor:'#142339',borderRadius:18,
 function Action({text,onPress,chosen=false}:{text:string;onPress:()=>void;chosen?:boolean}){
   return <Pressable accessibilityRole="button" accessibilityState={{selected:chosen}} onPress={onPress} style={[styles.button,chosen&&styles.buttonOn]}><Text style={styles.btnText}>{text}</Text></Pressable>;
 }
-export function RegionalComparisons({target,rate=0.88,onPrimaryChange}:{target:TargetLanguage;rate?:number;onPrimaryChange?:(primary:LanguageVariant|null)=>void}){
+export function RegionalComparisons({target,interfaceLanguage='es',nativeLanguage=interfaceLanguage,rate=0.88,onPrimaryChange}:{target:TargetLanguage;interfaceLanguage?:TargetLanguage;nativeLanguage?:TargetLanguage;rate?:number;onPrimaryChange?:(primary:LanguageVariant|null)=>void}){
+  const u=practiceUi(interfaceLanguage);
+  const label=regionLabels(u);
   const initial=useMemo(()=>defaultRegionalPreferences(target),[target]);
   const [pref,setPref]=useState<RegionalPreferences|null>(initial);
   const [compareNow,setCompareNow]=useState(false);
@@ -35,46 +37,46 @@ export function RegionalComparisons({target,rate=0.88,onPrimaryChange}:{target:T
       let resolved=initial;
       if(raw!==null){
         try{resolved=validateRegionalPreferences(target,JSON.parse(raw))??initial;}
-        catch{setError('Se conservaron las opciones por defecto; la configuración anterior era inválida.');}
+        catch{setError(u.regInvalidSaved);}
       }
       setPref(resolved);
       onPrimaryChange?.(resolved.primary);
-    }).catch(()=>{if(live)setError('No fue posible leer tus preferencias regionales.');}).finally(()=>{if(live)setPending(false);});
+    }).catch(()=>{if(live)setError(u.regReadFailed);}).finally(()=>{if(live)setPending(false);});
     return()=>{live=false;void Speech.stop();};
   },[target,initial,onPrimaryChange]);
   const save=(next:RegionalPreferences)=>{
     setPref(next);onPrimaryChange?.(next.primary);setError('');
     pendingWrites.current=pendingWrites.current.catch(()=>undefined).then(()=>Storage.setItem(key(target),JSON.stringify(next)));
-    void pendingWrites.current.catch(()=>setError('No se pudo guardar esta preferencia regional.'));
+    void pendingWrites.current.catch(()=>setError(u.regSaveFailed));
   };
   if(!initial)return null;
   const selected=pref??initial;
   const examples=regionalExamplesFor(target,selected,compareNow);
   return <View style={styles.wrap}>
-    <Text style={styles.title}>🌍 Una situación, distintas regiones</Text>
-    <Text style={styles.sub}>Elige la variedad principal; los ejemplos de otras regiones son opcionales. No cambiamos tu nivel ni tu progreso.</Text>
-    {pending?<Text style={styles.sub}>Cargando preferencias…</Text>:<>
-      <Text style={styles.region}>Variedad para ejemplos y compatibilidad de guías de lectura (no cambia la voz ni el reconocimiento del curso)</Text>
+    <Text style={styles.title}>{u.regTitle}</Text>
+    <Text style={styles.sub}>{u.regIntro}</Text>
+    {pending?<Text style={styles.sub}>{u.regLoading}</Text>:<>
+      <Text style={styles.region}>{u.regPrimary}</Text>
       <View style={styles.row}>{variantsFor(target).map(v=><Action key={v} text={label[v]} chosen={selected.primary===v} onPress={()=>save({...selected,primary:v,compare:variantsFor(target).filter(x=>x!==v)})}/>)}</View>
-      <Text style={styles.region}>Regiones que quieres comparar</Text>
+      <Text style={styles.region}>{u.regCompare}</Text>
       <View style={styles.row}>{variantsFor(target).filter(v=>v!==selected.primary).map(v=><Action key={v} text={label[v]} chosen={selected.compare.includes(v)} onPress={()=>save({...selected,compare:selected.compare.includes(v)?selected.compare.filter(x=>x!==v):[...selected.compare,v]})}/>)}</View>
       <View style={styles.row}>
-        <Action text={compareNow?'Ocultar comparaciones':'Comparar otras regiones'} onPress={()=>{void Speech.stop();setCompareNow(x=>!x);}}/>
-        <Action text={selected.display==='always'?'Comparación automática: sí':'Comparación automática: no'} onPress={()=>save({...selected,display:selected.display==='always'?'on-demand':'always'})} chosen={selected.display==='always'}/>
+        <Action text={compareNow?u.regHideComparisons:u.regShowComparisons} onPress={()=>{void Speech.stop();setCompareNow(x=>!x);}}/>
+        <Action text={selected.display==='always'?u.regAutoOn:u.regAutoOff} onPress={()=>save({...selected,display:selected.display==='always'?'on-demand':'always'})} chosen={selected.display==='always'}/>
       </View>
       {examples.map(s=><View key={s.id} style={styles.item}>
-        <Text style={styles.sub}>{s.cefr} · {s.intentEs} · {s.topic==='work'?'Trabajo':'Vida cotidiana'}</Text>
+        <Text style={styles.sub}>{s.cefr} · {regionalIntentIn(s.id,nativeLanguage)} · {s.topic==='work'?u.regTopicWork:u.regTopicEveryday}</Text>
         {s.examples.map(e=><View key={e.locale} style={{gap:5,marginTop:5}}>
-          <Text style={styles.region}>{label[e.locale]} · {e.register==='polite'?'Cortés':e.register==='informal'?'Informal':'Neutro'}</Text>
+          <Text style={styles.region}>{label[e.locale]} · {e.register==='polite'?u.regPolite:e.register==='informal'?u.regInformal:u.regNeutral}</Text>
           <Text selectable style={styles.cue}>{e.sentence}</Text>
-          <Text style={styles.sub}>{e.usageNote}</Text>
-          <View style={styles.row}><Action text={`Escuchar ${label[e.locale]}`} onPress={()=>{
-            void Speech.stop();Speech.speak(e.sentence,{language:e.locale,rate,onError:()=>setError('No hay una voz compatible disponible para reproducir esta frase.')});
+          <Text style={styles.sub}>{regionalUsageNoteIn(s.id,e.locale,nativeLanguage)}</Text>
+          <View style={styles.row}><Action text={practiceText(u.regListen,{region:label[e.locale]})} onPress={()=>{
+            void Speech.stop();Speech.speak(e.sentence,{language:e.locale,rate,onError:()=>setError(u.regNoVoice)});
           }}/></View>
         </View>)}
       </View>)}
     </>}
     {!!error&&<Text style={styles.warn}>{error}</Text>}
-    <Text style={styles.sub}>Frases originales. La voz sintetizada puede tener otro acento y puede depender de una voz por descargar. Estas preferencias todavía no cambian el reconocedor de las lecciones principales ni certifican pronunciación regional; no hay grabaciones propias de estos acentos todavía.</Text>
+    <Text style={styles.sub}>{u.regFooter}</Text>
   </View>;
 }

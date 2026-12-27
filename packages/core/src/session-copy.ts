@@ -47,6 +47,9 @@ export const sessionCopy={
  chooseOne:L('Please choose one of the options, or skip.','Choisis une des options, ou passe.','Elige una de las opciones o sáltala.','Escolha uma das opções ou pule.','Wähle eine der Optionen oder überspringe sie.','Scegli una delle opzioni oppure salta.'),
  oneAnswer:L('One correct answer: {answer}.','Une réponse correcte : {answer}.','Una respuesta correcta: {answer}.','Uma resposta correta: {answer}.','Eine richtige Antwort: {answer}.','Una risposta corretta: {answer}.'),
  goal:L('Today’s goal: {goals}. {total} short activities.','Objectif du jour : {goals}. {total} courtes activités.','Objetivo de hoy: {goals}. {total} actividades cortas.','Objetivo de hoje: {goals}. {total} atividades curtas.','Ziel für heute: {goals}. {total} kurze Aufgaben.','Obiettivo di oggi: {goals}. {total} brevi attività.'),
+ goalOne:L('Today’s goal: {goals}. 1 short activity.','Objectif du jour : {goals}. 1 courte activité.','Objetivo de hoy: {goals}. 1 actividad corta.','Objetivo de hoje: {goals}. 1 atividade curta.','Ziel für heute: {goals}. 1 kurze Aufgabe.','Obiettivo di oggi: {goals}. 1 breve attività.'),
+ sumPracticedOne:L('You practised 1 activity on: {goals}.','Tu as pratiqué 1 activité sur : {goals}.','Practicaste 1 actividad sobre: {goals}.','Você praticou 1 atividade sobre: {goals}.','Du hast 1 Aufgabe geübt zu: {goals}.','Hai fatto 1 attività su: {goals}.'),
+ sumOnRequestOne:L('1 correction is available when you ask for it.','1 correction est disponible quand tu la demandes.','Hay 1 corrección disponible cuando la pidas.','Há 1 correção disponível quando você pedir.','1 Korrektur steht bereit, wenn du sie anforderst.','C’è 1 correzione disponibile quando la chiedi.'),
  sumPracticed:L('You practised {count} activities on: {goals}.','Tu as pratiqué {count} activités sur : {goals}.','Practicaste {count} actividades sobre: {goals}.','Você praticou {count} atividades sobre: {goals}.','Du hast {count} Aufgaben geübt zu: {goals}.','Hai fatto {count} attività su: {goals}.'),
  sumOutcomes:L('Without help: {independent}. After a retry or with help: {assisted}. To review: {notAchieved}.','Sans aide : {independent}. Après un nouvel essai ou avec de l’aide : {assisted}. À revoir : {notAchieved}.','Sin ayuda: {independent}. Tras reintentar o con ayuda: {assisted}. Para repasar: {notAchieved}.','Sem ajuda: {independent}. Depois de tentar de novo ou com ajuda: {assisted}. Para revisar: {notAchieved}.','Ohne Hilfe: {independent}. Nach einem neuen Versuch oder mit Hilfe: {assisted}. Zum Wiederholen: {notAchieved}.','Senza aiuto: {independent}. Dopo un nuovo tentativo o con aiuto: {assisted}. Da ripassare: {notAchieved}.'),
  sumNotCounted:L('Not counted (unclear audio or skipped): {count}.','Non compté (audio peu clair ou passé) : {count}.','Sin contar (audio poco claro u omitido): {count}.','Não contado (áudio pouco claro ou pulado): {count}.','Nicht gezählt (unklarer Ton oder übersprungen): {count}.','Non contato (audio poco chiaro o saltato): {count}.'),
@@ -58,4 +61,9 @@ export const sessionCopy={
 export type SessionCopyKey=keyof typeof sessionCopy;
 export function sessionText(key:SessionCopyKey,known:TargetLanguage,values:Readonly<Record<string,string|number>>={}):string{
  return sessionCopy[key][known].replace(/\{(\w+)\}/g,(_,name:string)=>name in values?String(values[name]):`{${name}}`);
+}
+/** Same as sessionText, but uses the `<key>One` singular variant when `count` is exactly 1 and one exists. */
+export function sessionCountText(key:SessionCopyKey,known:TargetLanguage,count:number,values:Readonly<Record<string,string|number>>={}):string{
+ const one=`${key}One`;
+ return sessionText(count===1&&one in sessionCopy?one as SessionCopyKey:key,known,{...values,count});
 }

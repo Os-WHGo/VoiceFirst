@@ -72,7 +72,7 @@ test('end-of-session and on-request corrections are held back',()=>{
  const asked=start('en-CA','fr-CA',{correctionTiming:'on-request'});
  run(asked,[{type:'continue'},answer('Hello!',spoken),answer('Helo'),answer('Hello!')]);
  const summary=stepSession(asked.state,{type:'finish'},asked.activities);
- assert.ok(summary.outputs[0].summary.statements.some(s=>/1 corrections sont disponibles/.test(s)));
+ assert.ok(summary.outputs[0].summary.statements.some(s=>/1 correction est disponible/.test(s)));
  const request=stepSession(summary.state,{type:'request-corrections'},asked.activities);
  assert.equal(request.outputs[0].kind,'corrections');
  assert.equal(stepSession(request.state,{type:'request-corrections'},asked.activities).outputs[0].code,'no-corrections');
