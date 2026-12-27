@@ -1,0 +1,72 @@
+{
+  "schema": "voicefirst.mumu-face-map.v1",
+  "note": "Hand-authored mapping from grid cells of the private MUMU face sheets (owner's private Drive folder 'MUMU Biblioteca de Caras') to expression, viseme and eye names. Art is not stored in this repository. Indices are row-major, starting at 0.",
+  "sources": {
+    "master": {"file": "MUMU_00_Cara_Neutral_Maestra.png"},
+    "expressions": {"file": "MUMU_01_Expresiones_4x4.png", "grid": [4, 4]},
+    "mouths": {"file": "MUMU_02_Bocas_LipSync_4x3.png", "grid": [4, 3]},
+    "eyes": {"file": "MUMU_03_Ojos_4x3.png", "grid": [4, 3]}
+  },
+  "expressions": [
+    {"id": "EXP00", "name": "neutral", "label": {"es": "Neutral", "en": "Neutral"}, "eyesClosed": false},
+    {"id": "EXP01", "name": "happy", "label": {"es": "Contento", "en": "Happy"}, "eyesClosed": false},
+    {"id": "EXP02", "name": "wave_hello", "label": {"es": "Saluda", "en": "Waves hello"}, "eyesClosed": false},
+    {"id": "EXP03", "name": "raise_paw", "label": {"es": "Levanta la pata (tu turno)", "en": "Raises paw (your turn)"}, "eyesClosed": false},
+    {"id": "EXP04", "name": "attentive", "label": {"es": "Atento", "en": "Attentive"}, "eyesClosed": false},
+    {"id": "EXP05", "name": "thinking", "label": {"es": "Pensando", "en": "Thinking"}, "eyesClosed": false},
+    {"id": "EXP06", "name": "unsure", "label": {"es": "Dudoso", "en": "Unsure"}, "eyesClosed": false},
+    {"id": "EXP07", "name": "explaining", "label": {"es": "Explicando", "en": "Explaining"}, "eyesClosed": false},
+    {"id": "EXP08", "name": "surprised", "label": {"es": "Sorprendido", "en": "Surprised"}, "eyesClosed": false},
+    {"id": "EXP09", "name": "confused", "label": {"es": "Confundido", "en": "Confused"}, "eyesClosed": false},
+    {"id": "EXP10", "name": "hint_wink", "label": {"es": "Guiño de pista", "en": "Hint wink"}, "eyesClosed": false, "wink": true},
+    {"id": "EXP11", "name": "encourage", "label": {"es": "¡Tú puedes!", "en": "You can do it"}, "eyesClosed": false},
+    {"id": "EXP12", "name": "celebrate", "label": {"es": "Celebra", "en": "Celebrates"}, "eyesClosed": true},
+    {"id": "EXP13", "name": "proud_full_body", "label": {"es": "Orgulloso (cuerpo)", "en": "Proud (full body)"}, "eyesClosed": true},
+    {"id": "EXP14", "name": "wave_goodbye", "label": {"es": "Se despide", "en": "Waves goodbye"}, "eyesClosed": false},
+    {"id": "EXP15", "name": "sleepy", "label": {"es": "Dormido (pausa)", "en": "Sleepy (paused)"}, "eyesClosed": true}
+  ],
+  "mouths": [
+    {"id": "MOU00", "name": "rest_smile", "viseme": "X"},
+    {"id": "MOU01", "name": "lips_closed", "viseme": "A"},
+    {"id": "MOU02", "name": "open_mid", "viseme": "C"},
+    {"id": "MOU03", "name": "open_wide", "viseme": "D"},
+    {"id": "MOU04", "name": "teeth_ee", "viseme": "B"},
+    {"id": "MOU05", "name": "round_o", "viseme": "E"},
+    {"id": "MOU06", "name": "pucker_oo", "viseme": "F"},
+    {"id": "MOU07", "name": "teeth_on_lip_fv", "viseme": "G"},
+    {"id": "MOU08", "name": "open_tongue_l", "viseme": "H"},
+    {"id": "MOU09", "name": "open_wide_flat", "viseme": "D", "alternate": true},
+    {"id": "MOU10", "name": "teeth_wide", "viseme": "B", "alternate": true},
+    {"id": "MOU11", "name": "teeth_small", "viseme": "B", "alternate": true}
+  ],
+  "eyes": [
+    {"id": "EYE00", "name": "open"},
+    {"id": "EYE01", "name": "look_left"},
+    {"id": "EYE02", "name": "look_right"},
+    {"id": "EYE03", "name": "look_up"},
+    {"id": "EYE04", "name": "look_down"},
+    {"id": "EYE05", "name": "lids_50"},
+    {"id": "EYE06", "name": "lids_70"},
+    {"id": "EYE07", "name": "lids_90"},
+    {"id": "EYE08", "name": "closed"},
+    {"id": "EYE09", "name": "wink"},
+    {"id": "EYE10", "name": "happy_closed"},
+    {"id": "EYE11", "name": "sparkle"}
+  ],
+  "blink": {"frames": ["EYE05", "EYE07", "EYE08", "EYE07", "EYE05"], "frameMs": 40},
+  "tutorStates": {
+    "saludo": "EXP02",
+    "espera": "EXP00",
+    "escucha": "EXP04",
+    "habla": "EXP00",
+    "pensamiento": "EXP05",
+    "explicacion": "EXP07",
+    "correccion_amable": "EXP11",
+    "celebracion": "EXP12",
+    "despedida": "EXP14",
+    "pista": "EXP10",
+    "tu_turno": "EXP03",
+    "no_entendi": "EXP09",
+    "pausa": "EXP15"
+  }
+}

@@ -212,3 +212,4 @@ export * from './course-languages.js';
 export * from './cefr-alignment.js';
 export * from './ui-text.js';
 export * from './language-profile.js';
+export * from './mumu-face-controller.js';
