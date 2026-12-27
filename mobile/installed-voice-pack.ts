@@ -3,7 +3,7 @@
  * A future installer must verify and atomically copy a pack here first.
  */
 import {File,Directory,Paths} from 'expo-file-system';
-import {inspectVoicePack,inspectPcmWav,sha256Bytes,cueProduction,recordingForCue,voicePackTextCoverage,type VoiceCue,type VoicePack,type RecordedCue,type TargetLanguage} from '@voicefirst/core';
+import {inspectVoicePack,inspectPcmWav,sha256Bytes,cueProduction,isAccentFallback,recordingForCue,voicePackTextCoverage,type VoiceCue,type VoicePack,type RecordedCue,type TargetLanguage} from '@voicefirst/core';
 
 export type LocalCueResult={kind:'not-installed'|'not-in-pack'}|{kind:'invalid';reason:string}|
   {kind:'verified';uri:string;durationMs:number;cue:RecordedCue};
@@ -37,7 +37,9 @@ export type InstalledNarrationStatus=
   |{kind:'not-installed';language:TargetLanguage}
   |{kind:'valid';language:TargetLanguage;verified:number;missing:number;sampleCueId:string;
     /** Clips declared machine-generated; must be disclosed as synthetic, never as a human voice. */
-    synthetic:number}
+    synthetic:number;
+    /** Standard accent used where no Canadian voice exists (e.g. en-US for en-CA); disclosed in the UI. */
+    accentFallback:string|null}
   |{kind:'invalid';language:TargetLanguage;reason:string;verified:number};
 export async function inspectInstalledNarrations(language:TargetLanguage):Promise<InstalledNarrationStatus>{
  let verified=0;
@@ -64,6 +66,7 @@ export async function inspectInstalledNarrations(language:TargetLanguage):Promis
    verified++;
   }
   return{kind:'valid',language,verified,missing:voicePackTextCoverage(language,checked.recordings).missing,sampleCueId:checked.recordings[0]!.cueId,
-    synthetic:checked.recordings.filter(r=>cueProduction(r)==='synthetic-tts').length};
+    synthetic:checked.recordings.filter(r=>cueProduction(r)==='synthetic-tts').length,
+    accentFallback:checked.recordings.map(r=>r.synthesis?.voiceLocale).find(l=>!!l&&isAccentFallback(language,l))??null};
  }catch{return{kind:'invalid',language,verified,reason:'No se pudo revisar el almacenamiento local.'};}
 }

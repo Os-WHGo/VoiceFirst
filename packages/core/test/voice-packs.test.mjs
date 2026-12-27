@@ -34,16 +34,19 @@ test('original WAV can be verified offline; changes and unauthorized copies are 
 
 test('malformed manifest cannot crash the validator',()=>{for(const input of [null,{},[],{schema:1,recordings:[{cueId:cue.id}]},{...single(),recordings:[{cueId:cue.id}]}])assert.equal(inspectVoicePack(input).valid,false);});
 
-test('synthetic narration must declare engine, permitted licence and matching accent',()=>{
+test('synthetic narration must declare engine, permitted licence and matching accent (or a declared fallback)',()=>{
   const synthesis={engine:'sherpa-onnx (Piper VITS)',model:'en_US-example sha256:abc',modelLicense:'CC0-1.0',modelSource:'https://example.invalid/voice.tar.bz2',voiceLocale:'en-CA'};
   const ok=inspectVoicePack(single({production:'synthetic-tts',synthesis}));
   assert.equal(ok.valid,true);
   assert.equal(cueProduction(ok.recordings[0]),'synthetic-tts');
   assert.equal(cueProduction(single().recordings[0]),'human-recording','schema-1 packs without the field stay human recordings');
+  assert.equal(inspectVoicePack(single({production:'synthetic-tts',synthesis:{...synthesis,voiceLocale:'en-US'}})).valid,true,'en-US is the declared accent fallback for en-CA');
+  assert.equal(inspectVoicePack(single({production:'synthetic-tts',synthesis:{...synthesis,modelLicense:'Public-Domain'}})).valid,true);
   for(const bad of [
     {production:'synthetic-tts'},
     {production:'synthetic-tts',synthesis:{...synthesis,modelLicense:'CC-BY-NC-4.0'}},
-    {production:'synthetic-tts',synthesis:{...synthesis,voiceLocale:'en-US'}},
+    {production:'synthetic-tts',synthesis:{...synthesis,voiceLocale:'en-GB'}},
+    {production:'synthetic-tts',synthesis:{...synthesis,voiceLocale:'fr-FR'}},
     {production:'synthetic-tts',synthesis:{...synthesis,engine:''}},
     {production:'human-recording',synthesis},
     {synthesis},

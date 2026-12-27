@@ -28,7 +28,11 @@ export interface RecordedCue extends VoiceAsset {
   synthesis?:SynthesisProvenance;
 }
 /** Synthetic narration is accepted only from voices whose weights permit redistribution of output. */
-export const permittedSyntheticVoiceLicenses:readonly string[]=['CC0-1.0','CC-BY-4.0','Apache-2.0','MIT'];
+export const permittedSyntheticVoiceLicenses:readonly string[]=['CC0-1.0','CC-BY-4.0','Apache-2.0','MIT','Public-Domain'];
+/** No Canadian synthetic voice with a clear redistribution licence exists (2026-12-27). en-CA and fr-CA packs may use
+ * a standard-accent voice instead; the course text itself keeps Canadian vocabulary and idioms. The app must say so. */
+export const syntheticAccentFallbacks:Readonly<Partial<Record<TargetLanguage,readonly string[]>>>={'en-CA':['en-US'],'fr-CA':['fr-FR']};
+export function isAccentFallback(language:TargetLanguage,voiceLocale:string):boolean{return syntheticAccentFallbacks[language]?.includes(voiceLocale)??false;}
 export function cueProduction(cue:RecordedCue):CueProduction{return cue.production??'human-recording';}
 export interface VoicePack {
   schema:1;
@@ -87,7 +91,7 @@ export function inspectVoicePack(value:unknown):PackInspection {
           if(typeof s[key]!=='string'||!s[key]!.trim()||s[key]!.length>200)errors.push(`Recording ${index}: missing synthesis ${key}`);
         if(typeof s.modelLicense==='string'&&!permittedSyntheticVoiceLicenses.includes(s.modelLicense))
           errors.push(`Recording ${index}: voice licence not permitted for redistribution`);
-        if(typeof s.voiceLocale==='string'&&s.voiceLocale!==p.locale)
+        if(typeof s.voiceLocale==='string'&&s.voiceLocale!==p.locale&&!isAccentFallback(p.language as TargetLanguage,s.voiceLocale))
           errors.push(`Recording ${index}: synthetic voice accent differs from pack locale`);
       }
     }else if(row.synthesis!==undefined)errors.push(`Recording ${index}: synthesis provenance on a non-synthetic clip`);

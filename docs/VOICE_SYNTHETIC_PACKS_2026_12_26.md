@@ -19,7 +19,12 @@ Complementa [VOICE_ENGINE_RESEARCH_2026_10_23.md](VOICE_ENGINE_RESEARCH_2026_10_
 
 La licencia aplicada es la más restrictiva entre el dataset y el modelo base. Cada paquete incluye `ATTRIBUTION.txt`.
 
-**en-CA y fr-CA no tienen paquete.** No existe una voz canadiense con licencia de redistribución clara. Las opciones serían inglés de EE. UU. (ljspeech/lessac) o francés de Francia (siwis, CC BY), con acento distinto del de la app. El validador rechaza una voz cuyo `voiceLocale` no coincida con el locale del paquete. Siguen con la voz del sistema hasta que el propietario decida.
+**en-CA y fr-CA (decisión del propietario, 27-12-2026): voz de acento estándar, frases canadienses.** No existe una voz canadiense con licencia de redistribución clara. Lo canadiense del curso está en las frases y modismos (washroom, store, supper; «fin de semaine», «Vous êtes rendus où ?»), no en el acento de la voz. Por eso:
+- en-CA usa **en_US-ljspeech** (LJ Speech, dominio público; entrenada desde cero, sin modelo base heredado).
+- fr-CA usa **fr_FR-siwis** (SIWIS CC BY 4.0; modelo base Hi-Fi TTS lector 92, CC BY 4.0).
+- El validador solo acepta ese acento como alternativa declarada (`syntheticAccentFallbacks`: en-CA → en-US, fr-CA → fr-FR). Cualquier otro acento distinto sigue rechazado.
+- La app avisa: «La voz tiene acento estándar (en-US) porque no existe una voz canadiense con licencia libre; las frases y modismos del curso sí son canadienses».
+- Se descartaron por licencia: lessac (Blizzard, no comercial), libritts_r (deriva de lessac), hfc_female/hfc_male y ryan (CC BY-NC-SA), alan (todos los derechos reservados), amy y jenny_dioco (licencia no clara), fr_FR-tom (AGPL).
 
 **Descartadas:**
 
@@ -81,5 +86,5 @@ Los paquetes no se guardan en git (binarios de unos 6 MB por idioma). Se entrega
 ## Siguiente (no hecho)
 
 - Revisión humana por idioma; se puede priorizar con el informe ASR.
-- Decidir la voz para en-CA y fr-CA: grabación humana o aceptar otro acento.
+- en-CA y fr-CA: si aparece una voz canadiense con licencia clara o grabación humana autorizada, sustituir la de acento estándar.
 - TTS/ASR en el dispositivo con `react-native-nitro-voice` (sherpa-onnx 2.0.4, MIT). Exige New Architecture y pruebas en dispositivo, y para voces no inglesas necesita un fonemizador sin GPL.

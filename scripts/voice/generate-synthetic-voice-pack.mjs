@@ -17,8 +17,10 @@
  * re-synthesised up to MAX_ATTEMPTS times until an independent ASR transcribes it
  * with CER <= MAX_CER; cues that never pass are left out, so the app falls back to
  * system TTS for them. Passing the gate is not a pronunciation approval.
- * Only voices whose spoken accent equals the app locale are listed. en-CA and fr-CA
- * have no Canadian voice with a clear redistribution licence: they keep system TTS.
+ * Voices match the app locale, except en-CA and fr-CA: no Canadian voice with a clear
+ * redistribution licence exists, so they use a standard-accent voice (en-US, fr-FR) that the
+ * core validator accepts only as a declared accent fallback (syntheticAccentFallbacks). The
+ * course text itself keeps Canadian vocabulary and idioms; the app discloses the accent.
  */
 import {createRequire} from 'node:module';
 import {mkdtemp,readFile,writeFile,rm,mkdir} from 'node:fs/promises';
@@ -42,6 +44,10 @@ export const syntheticVoices=Object.freeze({
   attribution:'Piper voice de_DE-thorsten, Thorsten-Voice dataset (CC0); base model rdh CC0.'},
  it:{folder:'vits-piper-it_IT-paola-medium',voiceLocale:'it-IT',modelLicense:'CC-BY-4.0',
   attribution:'Piper voice it_IT-paola (dataset CC0); base model trained on Hi-Fi TTS reader 92 (CC BY 4.0).'},
+ 'en-CA':{folder:'vits-piper-en_US-ljspeech-medium',voiceLocale:'en-US',modelLicense:'Public-Domain',
+  attribution:'Piper voice en_US-ljspeech (LJ Speech dataset, public domain; trained from scratch). US accent, Canadian course text.'},
+ 'fr-CA':{folder:'vits-piper-fr_FR-siwis-medium',voiceLocale:'fr-FR',modelLicense:'CC-BY-4.0',
+  attribution:'Piper voice fr_FR-siwis (SIWIS dataset CC BY 4.0); base model Hi-Fi TTS reader 92 (CC BY 4.0). France accent, Quebec course text.'},
 });
 /** 16-bit mono PCM with short silences so players do not clip the first phoneme. */
 export function pcmWav(samples,sampleRate,padMs=120){

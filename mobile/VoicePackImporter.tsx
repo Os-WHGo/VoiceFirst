@@ -58,7 +58,7 @@ export function VoicePackImporter({target}:{target:TargetLanguage}){
  };
  const summary=scanning?'Revisando los clips grabados…':
    installed?.kind==='valid'
-     ?`Verificados: ${installed.verified} clips WAV de ${target}${installed.synthetic>0?` (${installed.synthetic} con voz sintética, generada por computadora; no es una persona)`:''}. Faltan ${installed.missing}; esas frases usan la voz del sistema. Revisión humana de pronunciación y acento todavía pendiente.`
+     ?`Verificados: ${installed.verified} clips WAV de ${target}${installed.synthetic>0?` (${installed.synthetic} con voz sintética, generada por computadora; no es una persona)`:''}${installed.accentFallback?` La voz tiene acento estándar (${installed.accentFallback}) porque no existe una voz canadiense con licencia libre; las frases y modismos del curso sí son canadienses`:''}. Faltan ${installed.missing}; esas frases usan la voz del sistema. Revisión humana de pronunciación y acento todavía pendiente.`
      :installed?.kind==='invalid'
      ?`Paquete instalado no confiable: ${installed.reason} Clips revisados antes del problema: ${installed.verified}. No se reproducirá automáticamente.`
      :installed?.kind==='not-installed'

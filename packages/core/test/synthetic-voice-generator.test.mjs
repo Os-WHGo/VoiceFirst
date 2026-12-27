@@ -1,18 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {inspectPcmWav,voiceLocales,permittedSyntheticVoiceLicenses} from '../dist/index.js';
+import {inspectPcmWav,voiceLocales,permittedSyntheticVoiceLicenses,syntheticAccentFallbacks} from '../dist/index.js';
 import {pcmWav,wavSamples,syntheticVoices} from '../../../scripts/voice/generate-synthetic-voice-pack.mjs';
 
-test('synthetic voices are only listed where the spoken accent equals the app locale',()=>{
- assert.deepEqual(Object.keys(syntheticVoices).sort(),['de','es','it','pt-BR']);
+test('synthetic voices match the app locale, or a declared accent fallback for en-CA and fr-CA',()=>{
+ assert.deepEqual(Object.keys(syntheticVoices).sort(),['de','en-CA','es','fr-CA','it','pt-BR']);
  for(const [lang,voice] of Object.entries(syntheticVoices)){
-  assert.equal(voice.voiceLocale,voiceLocales[lang],lang);
+  if(lang==='en-CA'||lang==='fr-CA')assert.ok(syntheticAccentFallbacks[lang].includes(voice.voiceLocale),lang);
+  else assert.equal(voice.voiceLocale,voiceLocales[lang],lang);
   assert.ok(permittedSyntheticVoiceLicenses.includes(voice.modelLicense),lang);
   assert.match(voice.folder,/^vits-piper-[a-z]{2}_[A-Z]{2}-[a-z]+-medium$/);
  }
- // No Canadian voice with a clear licence exists: these must keep system TTS.
- assert.equal(syntheticVoices['en-CA'],undefined);
- assert.equal(syntheticVoices['fr-CA'],undefined);
+ assert.equal(syntheticVoices['en-CA'].voiceLocale,'en-US');
+ assert.equal(syntheticVoices['fr-CA'].voiceLocale,'fr-FR');
 });
 
 test('generated WAV is 16-bit mono PCM accepted by the app validator, clipped and padded',()=>{
