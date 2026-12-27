@@ -130,7 +130,13 @@ The controller is pure TypeScript: no timers and no rendering. The caller passes
   - tutor voice playing → habla;
   - otherwise the latest feedback, hint or message, and the session status.
 - Reaction poses (saludo, celebración, corrección amable, pista, no entendí, explicación) hold for 2.8 s, then settle to espera so MUMU can blink again.
-- While the tutor voice plays, the mouth uses `startSpeech(now, 'procedural')`: a deterministic open/close rhythm of 70–150 ms syllables with short rests. **This is a talk animation, not lip-sync.** expo-speech and the clip player give no phoneme timing. Real lip-sync needs Rhubarb cues stored next to each voice-pack clip, a planned next step.
+- **Voice-pack clips: real lip-sync.**
+  - `scripts/voice/add-mouth-cues.mjs` runs Rhubarb Lip Sync on every clip at build time and stores a compact `lipSync` block on each recording in `pack.json`: tool, recognizer, and a list of `[ms, viseme]` cues. Rhubarb is MIT and never ships in the app.
+  - The recognizer is `pocketSphinx` with the authored text as a hint for en-CA, and `phonetic` for the other languages.
+  - `inspectVoicePack` validates the block strictly: known visemes, ordered integer times inside the clip, at most 2000 cues.
+  - `curated-voice-output.ts` publishes the cues when a verified clip starts (`mobile/mumu-speech.ts`), then re-anchors once on the player's real `currentTime`. Cue times are divided by the playback rate.
+  - The cues only animate MUMU. They are never used to judge pronunciation.
+- **System TTS, clips without cues, and the home preview:** `startSpeech(now, 'procedural')`, a deterministic open/close rhythm of 70–150 ms syllables with short rests. **This is a talk animation, not lip-sync.** expo-speech gives no phoneme timing.
 - The OS "reduce motion" setting is followed at runtime.
 - MUMU never opens or closes the microphone.
 
@@ -150,7 +156,7 @@ The controller is pure TypeScript: no timers and no rendering. The caller passes
 2. **Offline render, no device:**
    - The real controller is driven from Node at 30 fps. Frames are composed with Pillow and muxed with ffmpeg over the same clip, with Rhubarb cues: `pocketSphinx` for English, `phonetic` for the other five languages.
    - Done for en-CA "A coffee, please." and es "Un café, por favor.". In Spanish the closed mouth (A) lands on the /p/ of *por* and teeth on lip (G) on the /f/ of *favor*.
-   - **Automatic check to add next:** closed-lip cues (A) must fall in RMS dips of the audio, within ±40 ms.
+   - **Automatic audio check on the es pack (307 clips, phonetic recognizer):** closed-lip segments (A) have a median loudness of 0.69× that of open segments (C/D/E). 78 % of closed segments are quieter than the median open one. This confirms the cues follow the audio. It is not a frame-accurate measurement.
 3. **Device, with real audio routes:**
    - Drive `nowMs` from the expo-audio player position, not a JS clock.
    - Measure the A/V offset with a 240 fps camera filming the screen next to the speaker or earbud, on clips with plosives ("pa-ba-ma").

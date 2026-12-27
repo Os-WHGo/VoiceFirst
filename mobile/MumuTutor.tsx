@@ -4,10 +4,11 @@ import {MumuFaceController, MUMU_TRANSIENT_STATES, MUMU_TRANSIENT_HOLD_MS, valid
 import {MumuFace} from './MumuFace';
 import {mumuSources} from './mumu-sources';
 import manifestJson from './assets/mumu/manifest.json';
+import {subscribeMumuSpeech,cuesAtRate,mumuNow,type MumuSpeech} from './mumu-speech';
 
 const manifest = manifestJson as unknown as MumuFaceManifest;
 const manifestOk = validateMumuManifest(manifest).length === 0;
-const now = () => globalThis.performance?.now?.() ?? Date.now();
+const now = mumuNow;
 
 const label: Record<TargetLanguage, string> = {
   es: 'MUMU, tu tutor', 'en-CA': 'MUMU, your tutor', 'fr-CA': 'MUMU, ton tuteur',
@@ -15,14 +16,17 @@ const label: Record<TargetLanguage, string> = {
 };
 
 /**
- * MUMU reacting to the lesson. Display only: it never opens or closes the microphone. While the
- * tutor voice plays the mouth uses the procedural talk rhythm (no timing data from expo-speech or
- * the clip player yet), which is a talk animation, not lip-sync.
+ * MUMU reacting to the lesson. Display only: it never opens or closes the microphone.
+ * Mouth: a voice-pack clip with build-time Rhubarb cues gives real lip-sync, anchored on the player
+ * position. System TTS, clips without cues and the home preview (`speaking`) use the procedural talk
+ * rhythm, which is a talk animation, not lip-sync.
  */
 export function MumuTutor({state, speaking, size = 128, language}: {state: MumuTutorState; speaking: boolean; size?: number; language: TargetLanguage}): React.JSX.Element | null {
   const controller = useMemo(() => new MumuFaceController(manifest, {seed: 11}), []);
   const [foreground, setForeground] = useState(AppState.currentState === 'active');
   const [settled, setSettled] = useState(false);
+  const [speech, setSpeech] = useState<MumuSpeech>(null);
+  useEffect(() => subscribeMumuSpeech(setSpeech), []);
 
   useEffect(() => {
     let alive = true;
@@ -42,9 +46,10 @@ export function MumuTutor({state, speaking, size = 128, language}: {state: MumuT
   const shown: MumuTutorState = settled ? 'espera' : state;
   useEffect(() => { controller.setState(shown, now()); }, [controller, shown]);
   useEffect(() => {
-    if (speaking) controller.startSpeech(now(), 'procedural');
+    if (speech?.kind === 'clip' && speech.cues) controller.startSpeech(speech.startedAtMs, {cues: cuesAtRate(speech.cues, speech.rate)});
+    else if (speech || speaking) controller.startSpeech(now(), 'procedural');
     else controller.stopSpeech(now());
-  }, [controller, speaking]);
+  }, [controller, speaking, speech]);
 
   if (!manifestOk) return null;
   return <MumuFace controller={controller} manifest={manifest} sources={mumuSources} dark size={size} nowMs={now} active={foreground} accessibilityLabel={label[language]} />;

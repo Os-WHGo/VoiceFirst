@@ -66,3 +66,15 @@ test('one recording serves every authored cue with the same text, never a differ
   const cov=voicePackTextCoverage('es',[rec]);
   assert.equal(cov.covered,1);assert.equal(cov.missing,cov.texts-1);
 });
+test('optional MUMU lip-sync cues are validated strictly and converted to controller cues',async()=>{
+ const {clipMouthCues}=await import('../dist/index.js');
+ const good={tool:'rhubarb-lip-sync 1.14.0',recognizer:'pocketSphinx',cues:[[0,'X'],[60,'B'],[140,'X']]};
+ assert.equal(inspectVoicePack(single({lipSync:good})).valid,true);
+ for(const lipSync of [
+  {...good,recognizer:'whisper'},{...good,tool:''},{...good,cues:[]},
+  {...good,cues:[[0,'X'],[60,'Q']]},{...good,cues:[[60,'B'],[0,'X']]},
+  {...good,cues:[[0,'X'],[9999,'B']]},{...good,cues:[[0.5,'X']]},{...good,cues:[['0','X']]},
+  {...good,cues:Array.from({length:2001},(_,i)=>[0,'X'])},'cues',[good.cues]
+ ])assert.equal(inspectVoicePack(single({lipSync})).valid,false,JSON.stringify(lipSync).slice(0,60));
+ assert.deepEqual(clipMouthCues(good,250),[{start:0,end:0.06,value:'X'},{start:0.06,end:0.14,value:'B'},{start:0.14,end:0.25,value:'X'}]);
+});

@@ -3,7 +3,8 @@
  */
 import * as Speech from 'expo-speech';
 import {createAudioPlayer,setAudioModeAsync,type AudioPlayer} from 'expo-audio';
-import {planVoiceOutput,PlaybackRequestOwnership,effectivePlaybackRate,curatedPlaybackTimeoutMs,type VoiceCue,type InstalledVoice} from '@voicefirst/core';
+import {planVoiceOutput,PlaybackRequestOwnership,effectivePlaybackRate,curatedPlaybackTimeoutMs,clipMouthCues,type VoiceCue,type InstalledVoice} from '@voicefirst/core';
+import {publishMumuSpeech,mumuNow} from './mumu-speech';
 import {findVerifiedRecordedCue} from './installed-voice-pack';
 
 const owner=new PlaybackRequestOwnership();
@@ -18,6 +19,7 @@ function stopSystemVoiceInOrder():Promise<boolean>{
 /** Immediately revoke playback ownership even if the native stop is slow. */
 export async function stopCuratedVoice():Promise<void>{
  owner.stop();
+ publishMumuSpeech(null);
  await stopSystemVoiceInOrder();
 }
 export async function playCuratedVoice(line:VoiceCue,rate:number,
@@ -48,9 +50,12 @@ export async function playCuratedVoice(line:VoiceCue,rate:number,
    let settled=false;
    let timer:ReturnType<typeof setTimeout>|undefined;
    let subscription:{remove:()=>void}|undefined;
+   const cues=local.cue?.lipSync?clipMouthCues(local.cue.lipSync,local.durationMs):null;
+   let synced=false;
    const dispose=()=>{
     if(disposed)return;
     disposed=true;
+    publishMumuSpeech(null);
     if(timer!==undefined)clearTimeout(timer);
     try{subscription?.remove();}catch{}
     try{player.pause();}catch{}
@@ -67,12 +72,18 @@ export async function playCuratedVoice(line:VoiceCue,rate:number,
    subscription=player.addListener('playbackStatusUpdate',status=>{
     if(!owner.isCurrent(request))return;
     if(status.error){finish('La reproducción del audio local falló.');return;}
-    if(status.didJustFinish)finish();
+    // Re-anchor MUMU's mouth on the player's real position once audio is actually playing.
+    if(!synced&&status.playing&&status.currentTime>0){
+     synced=true;
+     publishMumuSpeech({kind:'clip',cues,rate:playbackRate,startedAtMs:mumuNow()-status.currentTime*1000/playbackRate});
+    }
+    if(status.didJustFinish){publishMumuSpeech(null);finish();}
    });
    timer=setTimeout(()=>finish('La reproducción superó su duración esperada.'),
     curatedPlaybackTimeoutMs(local.durationMs,playbackRate));
    player.playbackRate=playbackRate;
    if(!owner.isCurrent(request))return;
+   publishMumuSpeech({kind:'clip',cues,rate:playbackRate,startedAtMs:mumuNow()});
    player.play();
    return;
   }
@@ -86,10 +97,11 @@ export async function playCuratedVoice(line:VoiceCue,rate:number,
    onError?.('No existe voz compatible instalada. Puedes usar el texto de la pregunta.');
    return;
   }
+  publishMumuSpeech({kind:'tts'});
   Speech.speak(line.text,{language:plan.voice.locale,voice:plan.voice.identifier,rate:playbackRate,
-   onDone:()=>{if(owner.finish(request))onDone?.();},
+   onDone:()=>{if(owner.finish(request)){publishMumuSpeech(null);onDone?.();}},
    onStopped:()=>undefined,
-   onError:()=>{if(owner.finish(request))onError?.('No se pudo reproducir la voz del sistema.');}});
+   onError:()=>{if(owner.finish(request)){publishMumuSpeech(null);onError?.('No se pudo reproducir la voz del sistema.');}}});
  }catch{
   if(owner.finish(request))onError?.('No se pudo reproducir el audio; no se envió a VoiceFirst.');
  }

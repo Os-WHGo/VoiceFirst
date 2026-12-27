@@ -4,6 +4,7 @@
  */
 import {authoredVoiceCues,cueFingerprint,voiceLocales,type VoiceAsset} from './voice-library.js';
 import {targetLanguages,type TargetLanguage} from './types.js';
+import {MUMU_VISEMES,type MumuMouthCue,type MumuViseme} from './mumu-face-controller.js';
 
 /** How a clip was produced. Absent means a human recording (schema-1 packs predate this field). */
 export type CueProduction='human-recording'|'synthetic-tts';
@@ -18,6 +19,18 @@ export interface SynthesisProvenance {
   /** Accent actually spoken by the voice, e.g. es-ES. Must equal the pack locale. */
   voiceLocale:string;
 }
+/**
+ * Mouth shapes for one clip, computed at build time from the clip audio (Rhubarb Lip Sync).
+ * Display only: it animates MUMU and is never used to judge the learner's pronunciation.
+ */
+export interface ClipLipSync {
+  /** Tool and version that produced the cues, e.g. "rhubarb-lip-sync 1.14.0". */
+  tool:string;
+  /** Rhubarb recognizer: pocketSphinx (English only) or phonetic (language independent). */
+  recognizer:'pocketSphinx'|'phonetic';
+  /** [start in ms from the start of the WAV, viseme]; non-decreasing; each lasts until the next. */
+  cues:readonly (readonly [number,MumuViseme])[];
+}
 export interface RecordedCue extends VoiceAsset {
   bytes:number;
   durationMs:number;
@@ -26,6 +39,7 @@ export interface RecordedCue extends VoiceAsset {
   reviewer:string;
   production?:CueProduction;
   synthesis?:SynthesisProvenance;
+  lipSync?:ClipLipSync;
 }
 /** Synthetic narration is accepted only from voices whose weights permit redistribution of output. */
 export const permittedSyntheticVoiceLicenses:readonly string[]=['CC0-1.0','CC-BY-4.0','Apache-2.0','MIT','Public-Domain'];
@@ -95,11 +109,33 @@ export function inspectVoicePack(value:unknown):PackInspection {
           errors.push(`Recording ${index}: synthetic voice accent differs from pack locale`);
       }
     }else if(row.synthesis!==undefined)errors.push(`Recording ${index}: synthesis provenance on a non-synthetic clip`);
+    if(row.lipSync!==undefined){const e=lipSyncError(row.lipSync,row.durationMs);if(e)errors.push(`Recording ${index}: ${e}`);}
   }
   if(errors.length)return{valid:false,errors};
   const missing=authoredVoiceCues.filter(c=>c.language===p.language&&!seenId.has(c.id)).map(c=>c.id);
   if(p.complete&&missing.length)return{valid:false,errors:['Pack marked complete but cues are missing']};
   return{valid:true,recordings:p.recordings as readonly RecordedCue[],missingCueIds:missing};
+}
+const MAX_LIP_CUES=2000;
+function lipSyncError(value:unknown,durationMs:number):string|null{
+  if(!value||typeof value!=='object'||Array.isArray(value))return 'invalid lip-sync block';
+  const l=value as Partial<ClipLipSync>;
+  if(typeof l.tool!=='string'||!l.tool.trim()||l.tool.length>80)return 'lip-sync tool missing';
+  if(l.recognizer!=='pocketSphinx'&&l.recognizer!=='phonetic')return 'unknown lip-sync recognizer';
+  if(!Array.isArray(l.cues)||l.cues.length===0||l.cues.length>MAX_LIP_CUES)return 'invalid lip-sync cue list';
+  let last=-1;
+  for(const c of l.cues){
+    if(!Array.isArray(c)||c.length!==2)return 'invalid lip-sync cue';
+    const [t,v]=c as [unknown,unknown];
+    if(!Number.isSafeInteger(t)||(t as number)<last||(t as number)<0||(t as number)>durationMs+50)return 'lip-sync cue out of order or range';
+    if(!MUMU_VISEMES.includes(v as MumuViseme))return 'unknown viseme';
+    last=t as number;
+  }
+  return null;
+}
+/** Clip cues as controller cues (seconds). The last cue runs to the end of the clip. */
+export function clipMouthCues(lipSync:ClipLipSync,durationMs:number):MumuMouthCue[]{
+  return lipSync.cues.map(([t,v],i)=>({start:t/1000,end:(lipSync.cues[i+1]?.[0]??Math.max(t,durationMs))/1000,value:v}));
 }
 export function voicePackInventory(pack:VoicePack){
   const result=inspectVoicePack(pack);
