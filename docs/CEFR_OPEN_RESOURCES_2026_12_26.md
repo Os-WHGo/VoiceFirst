@@ -12,7 +12,7 @@ Este informe es solo investigación: no se modificó ningún repositorio. VoiceF
   - Aplica a licencias NC o ND, a "todos los derechos reservados" y a textos sin licencia.
 - **Evitar**: los derechos no están claros o la fuente es una copia no autorizada.
 
-> Nota: el repositorio aún no tiene una licencia final (`LICENSE-NOTE.md`). Los datos NC (no comerciales) son incompatibles con publicar bajo MIT, Apache o GPL. Por eso se tratan como "solo referencia" aunque la app no tenga fines de lucro.
+> **Actualización 27-12-2026:** el propietario decidió que VoiceFirst nunca será comercial ni recibirá donaciones. Los recursos NC se pueden ingerir, cada uno con su licencia y sin mezclarse con otros de licencia distinta. Incorporados: EFLLex, FLELex y Kelly (en, it) en `data/lexicon/`. Pendientes por acceso: ELELex y DAFlex. Los descriptores del CoE siguen esperando la carta de permiso. Las clasificaciones "Solo referencia" de abajo se escribieron antes de esa decisión.
 
 ## 1. Descriptores del Consejo de Europa (CoE)
 

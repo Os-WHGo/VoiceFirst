@@ -1,0 +1,25 @@
+{
+ "_note": "Words a graded list places 2+ levels above the lesson band, reviewed and kept on purpose. A new flagged word must be reviewed and added here with its reason, or the phrase simplified.",
+ "en-CA": {
+  "browsing": "fixed shop phrase 'I'm just browsing', taught as a chunk",
+  "washroom": "Canadian everyday word (US 'restroom'); textbooks rarely use it",
+  "washrooms": "plural of washroom",
+  "shift": "work shift: core vocabulary for adult learners who work",
+  "package": "post-office task word, needed for the A2 task itself",
+  "luggage": "lost-luggage task word, needed for the A2 task itself",
+  "podcast": "everyday media word; newer than the source corpus",
+  "hockey": "Canadian cultural staple"
+ },
+ "fr-CA": {
+  "redire": "clarification request 'Pouvez-vous redire ?', taught as a chunk",
+  "deux": "numeral: first-occurrence artifact of the source",
+  "six": "numeral: first-occurrence artifact of the source",
+  "allergie": "safety vocabulary for ordering food",
+  "stationner": "Quebec usage for parking signs, needed for the A2 task itself",
+  "jaser": "Quebec everyday verb (to chat)"
+ },
+ "it": {
+  "_reason": "Kelly-it is graded by frequency in a translators' web corpus, so everyday tourist and home words come out high. All words below are basic conversational vocabulary.",
+  "words": ["arrivederci","lentamente","abito","appartamento","sorella","caffè","occhiata","autobus","bagno","biglietto","nove","stanco","passeggiata","riposo","turno","volentieri","dispiace","auguri","stasera","affitto","riscaldamento","pasti","valigia","bagaglio","rimborso","tè","colazione","cartello","parcheggiare","riposare","indovinare","piovere","comodo","tempesta","telegiornale","jazz","furto","tessera","pioverà"]
+ }
+}

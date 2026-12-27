@@ -19,12 +19,13 @@ Las PR de ChatGPT (#1, #3–#26) quedan como historia: no se reescriben. El trab
 
 VoiceFirst **nunca será comercial ni recibirá donaciones**. Es gratuita, sin anuncios, sin suscripciones y sin venta de datos.
 
-Por eso, los recursos con licencia no comercial (NC) se pueden usar. **Se incorporarán todos cuando la app esté lista, no antes**:
-- listas de vocabulario por nivel: FLELex (fr), ELELex (es), EFLLex (en), DAFlex (de) y Kelly (en, it), para revisar automáticamente que cada frase se ajuste a su nivel;
-- descriptores oficiales del Volumen Complementario del MCER: el propietario pedirá por escrito el permiso de uso no comercial al Consejo de Europa, y Claude redactará la solicitud;
-- cualquier otro recurso NC de `docs/CEFR_OPEN_RESOURCES_2026_12_26.md` que mejore la malla.
+Por eso los recursos con licencia no comercial (NC) **se incorporan desde ahora, todos los que sea posible**. Lo único que se deja para cuando la app esté terminada es la **carta de solicitud de permiso al Consejo de Europa** para usar el texto oficial de los descriptores del MCER; hasta entonces solo se usan identificadores y nombres de escalas.
+
+Incorporado el 27-12-2026:
+- listas de vocabulario por nivel EFLLex y Kelly (inglés), FLELex (francés) y Kelly (italiano), con formas flexionadas de lemmatization-lists (ODbL), en `data/lexicon/`, y una prueba que revisa el nivel del vocabulario de cada lección;
+- ELELex (español) y DAFlex (alemán) quedan pendientes porque sus servidores no responden desde el entorno de desarrollo; el portugués de Brasil no tiene lista graduada pública.
 
 Condiciones que se mantienen:
-- atribución y licencia de cada recurso en su propia carpeta, con fuente y checksum;
-- las obligaciones de «compartir igual» (SA) se aplican a lo que derive de esos datos;
+- atribución y licencia de cada recurso junto a sus datos, con fuente y checksum;
+- las obligaciones de «compartir igual» (SA) se aplican a lo que derive de esos datos, y fuentes con licencias distintas no se mezclan en un mismo archivo;
 - los recursos con todos los derechos reservados (PCIC, listas Goethe, Oxford 3000, English Vocabulary Profile, Referencial Camões) siguen siendo solo de consulta, y los marcados «evitar» no se usan.
