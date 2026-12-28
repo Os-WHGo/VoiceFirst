@@ -2,7 +2,7 @@
 
 **Estado:**
 - Implementado en la rama `claude/mumu-talk-v3-planeta` (PR #35) y probado en el PC: pruebas automáticas, TypeScript y paquetes JS de Android, iOS y web.
-- La compilación nativa en CI está pendiente; ver «Verificación».
+- Compila en CI para Android (APK) e iOS (simulador); ver «Verificación».
 - **No se ha probado en ningún teléfono real.** El modelo está marcado `deviceTested:false` y la app lo dice en pantalla.
 
 ## Qué hace
@@ -82,7 +82,7 @@
 - `scripts/voicefirst-privacy-config.mjs` lo exige.
 
 ## Coste conocido
-- **Tamaño de la app:** las librerías nativas de `llama.rn` ocupan unos 155 MB sin comprimir en Android (7 variantes para arm64 y 2 para x86_64). El APK crecerá bastante; se medirá en la compilación de CI.
+- **Tamaño de la app (medido en CI, run 52232182990):** la APK de Android pasa a **244 MB** (el paquete descargable de CI, de 41 MB a 111 MB). Casi todo son las librerías nativas de `llama.rn`: 7 variantes para arm64 (≈14–19 MB cada una) y 2 para x86_64 (solo emuladores). Mejora posible: quitar x86_64 y la variante Hexagon/OpenCL en la APK de prueba.
 - **Modelo:** 2,5 GB (recomendado) o 1,1 GB (ligero), en el teléfono y solo si el usuario lo descarga. Se recomienda wifi.
 - **Memoria:** unos 3,3 GB libres para el 4B y 1,6 GB para el 1,5B, con contexto de 2 048 tokens. Antes de cargar el modelo se consulta la memoria libre; si hay menos del 75 % de la estimación (los pesos se leen del archivo con mmap), se avisa en vez de cargar. Un teléfono de 8 GB debería bastar para el 4B; con 4–6 GB conviene el ligero.
 - **iPhone:** sin el derecho de «memoria ampliada» (no disponible con la cuenta gratuita), iOS puede cerrar la app con el 4B. Si pasa, usar el 1,5B. Sin probar.
@@ -92,6 +92,7 @@
 - Pruebas automáticas (`local-tutor-ai.test.mjs` y las existentes de tutor local) en el PC.
 - Paquetes JS de Android, iOS y web exportados.
 - Autoconexión de módulos y metadatos de iOS revisados.
+- **CI (commit `c9b9788`):** APK de Android compilada con `librnllama*.so` y el módulo `VoiceFirstModelStore` dentro; app de iOS compilada y arrancada en el simulador. Ninguna de las dos ha cargado un modelo en un teléfono.
 - **Prueba del modelo real en un PC:** ver la sección siguiente.
 
 ## Prueba real en un PC (28-12-2026) — no es un teléfono
@@ -118,7 +119,6 @@
 - Pedir la tarea concreta al final del mensaje («Write your explanation in Spanish») mejoró mucho el idioma de la respuesta en los modelos pequeños.
 
 **Pendiente (no afirmar hasta hacerlo):**
-- compilación nativa en CI (Android e iOS);
 - instalar en un teléfono y medir tiempo de carga, tokens por segundo, memoria máxima, temperatura y batería;
 - más pruebas de desvío y de preguntas fuera de tema en los seis idiomas (solo se probó una);
 - ofrecer voz: dictado de la pregunta y lectura en voz alta de la respuesta;
