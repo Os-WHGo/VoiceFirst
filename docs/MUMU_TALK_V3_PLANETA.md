@@ -73,7 +73,7 @@ Rama de revisión: `claude/mumu-talk-v3-planeta` (parte de `claude/mumu-talk-sky
 - Sin errores de consola y ningún control táctil por debajo de 44 px.
 - **No verificado:** dispositivos Android/iOS reales, Bluetooth, auriculares, manos libres, lector de pantalla real y texto grande del sistema. No se afirma compatibilidad sin esas pruebas.
 
-## Clase con pantalla apagada (Android, experimental, 28-12-2026)
+## Clase manos libres con pantalla apagada (Android y iPhone, experimental, 28-12-2026)
 **Por qué antes no funcionaba.** No era un fallo: estaba bloqueado a propósito por privacidad.
 - Al apagarse la pantalla, la app pasa a segundo plano y el código detenía la voz y el micrófono y pausaba la clase.
 - Además, Android pausa los temporizadores de React Native en segundo plano.
@@ -91,6 +91,11 @@ Rama de revisión: `claude/mumu-talk-v3-planeta` (parte de `claude/mumu-talk-sky
 - **Cuándo se detiene:** con «Detener» (notificación o app), al terminar o pausar la clase, al desactivar la guía o al cerrar la app.
 - Pruebas: `packages/core/test/screen-off-class.test.mjs`.
 
+**iPhone (añadido a petición de Oscar: el uso principal es manos libres con la pantalla apagada).**
+- **Modo de fondo:** la app declara solo el modo de fondo `audio` de iOS; cualquier otro modo lo rechazan las comprobaciones.
+- **Cómo sigue viva:** mientras la clase está activa, el módulo Swift reproduce silencio digital, sin usar el micrófono, para que iOS no suspenda la app entre una frase de MUMU y tu turno.
+- **Cómo se detiene:** con el control de reproducción de la pantalla bloqueada o con la pausa de los audífonos. Una llamada termina la clase.
+
 **Pendiente.**
-- Prueba en un teléfono Android real. No está verificado que el reconocimiento local del sistema acepte audio con la pantalla apagada en todas las versiones.
-- En iPhone sigue sin estar disponible.
+- **Android:** prueba en un teléfono real. No está verificado que el reconocimiento local del sistema acepte audio con la pantalla apagada en todas las versiones.
+- **iPhone:** prueba en un dispositivo real, que requiere una cuenta de desarrollador de Apple o TestFlight. La librería de reconocimiento corta la escucha si cambia la ruta de audio con la app en segundo plano (por ejemplo, al conectar o desconectar audífonos); hay que comprobar si también ocurre al empezar a escuchar con la pantalla bloqueada.

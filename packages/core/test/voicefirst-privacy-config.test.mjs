@@ -17,8 +17,12 @@ test('background audio/recording privileges are blocked until separately authori
   assert.equal(r.ok,false);
   assert.match(r.errors.join(' '),/Background/);
  }
- const ios=clone();ios.expo.ios.infoPlist={UIBackgroundModes:['audio']};
- assert.equal(auditVoiceFirstPrivacyConfig(ios).ok,false);
+ for(const modes of [['audio','location'],['fetch'],['voip'],['processing'],'audio']){
+  const ios=clone();ios.expo.ios.infoPlist={UIBackgroundModes:modes};
+  assert.equal(auditVoiceFirstPrivacyConfig(ios).ok,false,JSON.stringify(modes));
+ }
+ // The opt-in screen-off class only needs the audio mode, which the owner approved.
+ assert.deepEqual(source.expo.ios.infoPlist.UIBackgroundModes,['audio']);
  const android=clone();android.expo.android.permissions=['android.permission.FOREGROUND_SERVICE_MICROPHONE'];
  assert.equal(auditVoiceFirstPrivacyConfig(android).ok,false);
 });

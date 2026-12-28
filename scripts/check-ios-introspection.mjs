@@ -28,8 +28,10 @@ if(typeof microphone!=='string'||microphone.trim().length<20){
 if(typeof speech!=='string'||speech.trim().length<20){
  console.error('iOS speech recognition usage description absent or inadequate.');process.exit(1);
 }
-if(Array.isArray(plist.UIBackgroundModes)&&plist.UIBackgroundModes.includes('audio')){
- console.error('Background audio unexpectedly enabled in native iOS privacy metadata.');process.exit(1);
+// Only "audio" is approved, for the opt-in hands-free screen-off class.
+const modes=plist.UIBackgroundModes;
+if(modes!==undefined&&(!Array.isArray(modes)||modes.some(m=>m!=='audio'))){
+ console.error('Unexpected iOS background mode in native privacy metadata: '+JSON.stringify(modes));process.exit(1);
 }
-console.log('Expo iOS native privacy metadata validated: microphone + speech permissions; no background audio.');
+console.log('Expo iOS native privacy metadata validated: microphone + speech permissions; background modes limited to audio (opt-in screen-off class).');
 console.log('This is plugin introspection on Linux, NOT an iOS Simulator build or installed iPhone app.');

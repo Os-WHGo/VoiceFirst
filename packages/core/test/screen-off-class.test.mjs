@@ -24,7 +24,18 @@ test('Android service is private, microphone-typed and declares no other backgro
  assert.match(service,/acquire\(MAX_CLASS_MS\)/,'wake lock has an upper bound');
  assert.doesNotMatch(service,/AudioRecord|MediaRecorder|FileOutputStream/,'the service never records audio');
  const config=JSON.parse(read('mobile/modules/voicefirst-screen-off/expo-module.config.json'));
- assert.deepEqual(config.platforms,['android'],'no iOS background claim');
+ assert.deepEqual(config.platforms,['apple','android']);
+});
+
+test('iOS module keeps only an output stream alive, never records, and stops on calls or lock-screen pause',()=>{
+ const swift=read('mobile/modules/voicefirst-screen-off/ios/VoiceFirstScreenOffModule.swift');
+ assert.match(swift,/Name\("VoiceFirstScreenOff"\)/);
+ assert.doesNotMatch(swift,/inputNode|installTap|AVAudioRecorder|write\(|FileManager/,'no microphone access or files in the keep-alive');
+ assert.match(swift,/interruptionNotification/);
+ assert.match(swift,/if type == \.began \{\s*self\.requestStop\(\)/,'an incoming call ends the class');
+ assert.match(swift,/pauseCommand, commands\.stopCommand, commands\.togglePlayPauseCommand/,'lock screen and headset can stop it');
+ const app=JSON.parse(read('mobile/app.json')).expo;
+ assert.deepEqual(app.ios.infoPlist.UIBackgroundModes,['audio'],'only the audio background mode');
 });
 
 test('the class starts the service only for an active guided class while visible',()=>{
@@ -35,7 +46,7 @@ test('the class starts the service only for an active guided class while visible
  assert.match(course,/onScreenOffStopRequested\(\(\)=>\{if\(live\.current\)haltRef\.current\(\);\}\)/);
  assert.match(course,/if\(!active&&!screenOffRunning\(\)\)\{/);
  const js=read('mobile/screen-off-class.ts');
- assert.match(js,/if\(Platform\.OS!=='android'\)return null;/);
+ assert.match(js,/if\(Platform\.OS!=='android'&&Platform\.OS!=='ios'\)return null;/);
  assert.match(js,/PERMISSIONS\.RECORD_AUDIO/);
  assert.match(js,/if\(AppState\.currentState!=='active'\)return 'failed';/);
 });

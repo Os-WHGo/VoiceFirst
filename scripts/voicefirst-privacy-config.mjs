@@ -32,8 +32,10 @@ export function auditVoiceFirstPrivacyConfig(input){
   }
  }
  const modes=expo.ios?.infoPlist?.UIBackgroundModes;
- if(modes!==undefined&&(!Array.isArray(modes)||modes.length>0))
-  errors.push('iOS background modes need separate B2 approval and device tests');
+ // Owner-approved (2026-12-28): only "audio", used solely by the opt-in
+ // hands-free screen-off class. Every other iOS background mode stays blocked.
+ if(modes!==undefined&&(!Array.isArray(modes)||modes.some(m=>m!=='audio')||modes.length>1))
+  errors.push('Only the iOS audio background mode is approved (screen-off class)');
  const permissions=expo.android?.permissions;
  if(permissions!==undefined){
   if(!Array.isArray(permissions)||permissions.some(x=>typeof x!=='string'))

@@ -168,11 +168,13 @@ jobs:
               value = info.get(key)
               if not isinstance(value, str) or len(value.strip()) < 20:
                   raise SystemExit('Missing or inadequate packaged iOS privacy text: ' + key)
-          if 'audio' in info.get('UIBackgroundModes', []):
-              raise SystemExit('Background audio unexpectedly enabled in the packaged iOS app')
+          # Only "audio" is approved, for the opt-in hands-free screen-off class.
+          unexpected = [m for m in info.get('UIBackgroundModes', []) if m != 'audio']
+          if unexpected:
+              raise SystemExit('Unexpected iOS background modes in the packaged app: ' + repr(unexpected))
           if info.get('CFBundleIdentifier') != 'com.oswhgo.voicefirst':
               raise SystemExit('Unexpected packaged iOS bundle identifier')
-          print('Packaged simulator Info.plist checked: permissions, foreground audio and bundle identifier.')
+          print('Packaged simulator Info.plist checked: permissions, audio-only background mode and bundle identifier.')
           PY
           echo 'Simulator .app built and validated locally. Not an installable iPhone IPA or a hardware test.'
       - name: Launch fresh iPhone Simulator and verify actual React Native startup screen
