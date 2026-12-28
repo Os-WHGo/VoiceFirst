@@ -18,7 +18,8 @@ type ScreenOffModule={
 export const SCREEN_OFF_TASK='MumuTalkScreenOffKeepAlive';
 // The headless task only exists so React Native keeps timers running; it never
 // resolves on its own and does no work. Native finishes it when the class ends.
-AppRegistry.registerHeadlessTask(SCREEN_OFF_TASK,()=>()=>new Promise<void>(()=>{}));
+if(Platform.OS==='android'&&typeof AppRegistry.registerHeadlessTask==='function')
+ AppRegistry.registerHeadlessTask(SCREEN_OFF_TASK,()=>()=>new Promise<void>(()=>{}));
 
 function nativeModule():ScreenOffModule|null{
  if(Platform.OS!=='android')return null;
