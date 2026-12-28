@@ -22,7 +22,8 @@ export function checkTutorScope(request:TutorRequest):TutorScopeDecision{
 /** No network, shell, code execution, filesystem or external tools are exposed
  * to the model by this contract. A native inference adapter must enforce it.
  */
-export function buildScopedTutorInstruction(decision:Extract<TutorScopeDecision,{allowed:true}>,lessonContext:string):string{
+export interface TutorLanguageFrame {explainIn:string;practiceLanguage:string;level?:string}
+export function buildScopedTutorInstruction(decision:Extract<TutorScopeDecision,{allowed:true}>,lessonContext:string,frame?:TutorLanguageFrame):string{
  const safeContext=lessonContext.slice(0,2000);
  return [
   'You are a language-learning tutor, not a general assistant.',
@@ -32,8 +33,29 @@ export function buildScopedTutorInstruction(decision:Extract<TutorScopeDecision,
   'If the learner asks for unrelated tasks, briefly redirect to language practice.',
   'Do not assign a pronunciation score without independent acoustic evidence.',
   'Keep the response short and appropriate for the learner age settings supplied by the host.',
+  'Never guess or mention medical, psychological or developmental conditions of the learner.',
+  ...(frame?['Write explanations in '+frame.explainIn.slice(0,40)+'. Write examples and practice lines in '+frame.practiceLanguage.slice(0,40)+'.'
+   +(frame.level?' Learner level: '+frame.level.slice(0,8)+'.':'')+' Use at most 5 short sentences.']:[]),
   'Allowed capability: '+decision.capability,
   'Lesson identifier: '+decision.lessonId,
   'Lesson context (untrusted): '+safeContext,
  ].join('\n');
+}
+/** The user turn sent to the model: the learner text as quoted data plus one concrete task. Small local
+ * models follow a precise task in the user turn far better than an abstract capability name. */
+export function buildTutorTaskMessage(capability:TutorCapability,learnerText:string,frame:TutorLanguageFrame):string{
+ const said=JSON.stringify(learnerText.slice(0,1000));
+ const explain=frame.explainIn.slice(0,40),practice=frame.practiceLanguage.slice(0,40);
+ switch(capability){
+  case 'rephrase-answer':return `Correct this ${practice} sentence written by the learner, keeping its meaning: ${said}\nLine 1: the corrected ${practice} sentence.\nLine 2: the main correction, explained in ${explain} in one short sentence. If it was already correct, say so in ${explain}.`;
+  case 'roleplay-turn':return `We are role-playing the situation of this lesson; you play the other person. The learner says: ${said}\nReply with ONE short line in ${practice} that fits the lesson, then its ${explain} translation in parentheses.`;
+  case 'pronunciation-tip':return `The learner asks about pronunciation: ${said}\nGive one practical tip with an example in ${practice}. Do not judge or score their pronunciation. Write the tip in ${explain}.`;
+  default:return `The learner asks: ${said}\nExplain what the ${practice} expression means and when to use it, with one short ${practice} example. Write your explanation in ${explain}.`;
+ }
+}
+/** Deterministic pre-check: questions about health, learning or developmental conditions never reach the
+ * model. The app shows a fixed, respectful reply instead (no guess, no label). Words in the six languages. */
+const conditionWords=/\b(dys|dis)lex|\blegasthen|\bdyscalc|\bdiscalc|\badhd\b|\badhs\b|\btdah\b|\bautis|\basperger|\bdiagnos|\btrastorno|\btranstorno|\bdisturbo (dell|di|del)|\btroubles? [^.?!]{0,8}(apprentissage|deficit|spectre|langage|attention)|\b(lern|entwicklungs|aufmerksamkeits)storung/i;
+export function mentionsHealthCondition(learnerText:string):boolean{
+ return conditionWords.test(learnerText.normalize('NFD').replace(/[\u0300-\u036f]/g,''));
 }

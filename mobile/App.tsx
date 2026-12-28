@@ -9,6 +9,7 @@ import { VoicePractice } from './VoicePractice';
 import { LearningSessionCourse as OfflineCourse } from './LearningSessionCourse';
 import { A0CandidatePreview } from './A0CandidatePreview';
 import { A0TextOrientation } from './A0TextOrientation';
+import AskMumu from './AskMumu';
 import {readA0CatalogSource} from './a0-catalog-source';
 import a0CandidateJson from './assets/VoiceFirst_A0_Functional_6Langs_v0.2.json';
 import { GuidedDialoguePractice } from './GuidedDialoguePractice';
@@ -24,10 +25,10 @@ import {stopCuratedVoice} from './curated-voice-output';
 import {screenOffRunning, screenOffSupported} from './screen-off-class';
 import { useLearningPreferences } from './use-learning-preferences';
 import { useLanguageProfile } from './use-language-profile';
-import { missionsFor, courseReadingLocale, uiText, mumuTalkUi, languageNameIn, type LanguageVariant, type CefrBand, type TargetLanguage, type LearningFocus, type A0LessonCandidate } from '@voicefirst/core';
+import { missionsFor, courseReadingLocale, uiText, mumuTalkUi, askMumuUi, languageNameIn, type LanguageVariant, type CefrBand, type TargetLanguage, type LearningFocus, type A0LessonCandidate } from '@voicefirst/core';
 
 type Tab='today'|'course'|'practice'|'settings';
-type PracticeView='dialogue'|'situations'|'pragmatics'|'regions'|'a0'|'resources';
+type PracticeView='dialogue'|'situations'|'pragmatics'|'regions'|'a0'|'ask'|'resources';
 type SettingsView='languages'|'prefs'|'voices'|'models'|'about';
 const a0Catalog=readA0CatalogSource({id:'VoiceFirst_A0_Functional_6Langs_v0.2',read:()=>a0CandidateJson});
 const pendingA0Lessons: readonly A0LessonCandidate[] = a0Catalog.kind==='candidate'?a0Catalog.catalog.lessons:[];
@@ -42,6 +43,7 @@ export default function App() {
   const {nativeLanguage,target,interfaceLanguage}=languages.profile;
   const t=uiText(interfaceLanguage);
   const u=mumuTalkUi(interfaceLanguage);
+  const ask=askMumuUi(interfaceLanguage);
   const shell=useMumuTalkPrefs();
   const fontsReady=useMumuFonts();
   const wide=useWide();
@@ -101,9 +103,9 @@ export default function App() {
   const tabs:[Tab,string][]=[['today',u.tabToday],['course',u.tabCourse],['practice',u.tabPractice],['settings',u.tabSettings]];
   const languageName=languageNameIn[interfaceLanguage][target];
   const practiceRows:[PracticeView,string,string,MumuIconName][]=[['dialogue',u.pDialogue,u.pDialogueSub,'chat'],['situations',u.pSituations,u.pSituationsSub,'pin'],
-    ['pragmatics',u.pPragmatics,u.pPragmaticsSub,'prag'],['regions',u.pRegions,u.pRegionsSub,'globe'],['a0',u.pA0,u.pA0Sub,'lab'],['resources',u.pResources,u.pResourcesSub,'folder']];
+    ['pragmatics',u.pPragmatics,u.pPragmaticsSub,'prag'],['regions',u.pRegions,u.pRegionsSub,'globe'],['a0',u.pA0,u.pA0Sub,'lab'],['ask',ask.title,ask.rowSub,'chat'],['resources',u.pResources,u.pResourcesSub,'folder']];
   const practiceTitle:Record<PracticeView,[string,string]>={dialogue:[u.pDialogue,u.dialogueSub],situations:[u.pSituations,u.situationsSub],pragmatics:[u.pPragmatics,u.pragmaticsSub],
-    regions:[u.pRegions,u.regionsSub],a0:[u.pA0,u.a0Sub],resources:[u.pResources,u.resourcesSub]};
+    regions:[u.pRegions,u.regionsSub],a0:[u.pA0,u.a0Sub],ask:[ask.title,ask.sub],resources:[u.pResources,u.resourcesSub]};
   const settingsTitle:Record<SettingsView,[string,string,string]>={languages:[u.rowLanguages,u.rowLanguages,u.languagesSub],prefs:[u.secPreferences,u.secPreferences,u.prefsSub],
     voices:[u.rowVoices,u.rowVoices,u.voicesSub],models:[u.rowModels,u.rowModels,u.modelsSub],about:[u.rowAbout,u.aboutTitle,u.aboutSub]};
   const sub=tab==='practice'&&practiceView?{title:practiceTitle[practiceView][0],back:()=>{stop();setPracticeView(null);}}
@@ -177,6 +179,7 @@ export default function App() {
       {a0Catalog.kind==='candidate' && <A0CandidatePreview key={'a0-'+target} target={target} nativeLanguage={nativeLanguage} interfaceLanguage={interfaceLanguage} lessons={pendingA0Lessons} preflight={a0CatalogPreflight} />}
       <A0TextOrientation key={'orientation-'+target} target={target} nativeLanguage={nativeLanguage} rate={rate} />
     </View>
+    <View style={show('ask')}><AskMumu target={target} nativeLanguage={nativeLanguage} interfaceLanguage={interfaceLanguage} level={level} visible={tab==='practice'&&practiceView==='ask'}/></View>
     <View style={show('resources')}>
       <FreeResources target={target} ui={t}/>
       {__DEV__ && <VoicePractice nativeLanguage={nativeLanguage} target={target} level={level} rate={rate} lowStim={lowStim} experience={experience} />}

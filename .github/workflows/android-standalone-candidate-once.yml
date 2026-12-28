@@ -32,6 +32,7 @@ jobs:
           packages: 'platform-tools'
 
       - run: npm ci --ignore-scripts
+      - run: node scripts/fetch-llama-native-artifacts.mjs android
 
       - run: npm run build:core
 

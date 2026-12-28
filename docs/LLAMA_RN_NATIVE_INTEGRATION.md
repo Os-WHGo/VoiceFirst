@@ -1,6 +1,6 @@
 # VoiceFirst local LLM integration: gated implementation
 
-Status: adapter implemented; native dependency and GGUF model NOT installed or device-tested.
+Status (2026-12-28): llama.rn 0.13.1 is now a pinned dependency and the «Pregúntale a MUMU» screen uses this adapter. See [LOCAL_TUTOR_AI.md](LOCAL_TUTOR_AI.md). Still NOT device-tested.
 
 ## Existing compatibility evidence
 

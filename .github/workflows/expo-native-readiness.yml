@@ -72,6 +72,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --ignore-scripts
+      - run: node scripts/fetch-llama-native-artifacts.mjs android
       - run: npm run build:core
       - run: npm run check:android-prebuild
       - run: node scripts/check-android-autolinking.mjs
@@ -114,6 +115,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --ignore-scripts
+      - run: node scripts/fetch-llama-native-artifacts.mjs ios
       - run: npm run build:core
       - name: Select Expo SDK 57-compatible Xcode 26.6 toolchain
         shell: bash

@@ -34,6 +34,13 @@
           "microphonePermission": "Mumu Talk accede al micrófono solo cuando inicias una práctica hablada.",
           "speechRecognitionPermission": "Mumu Talk usa reconocimiento de voz del dispositivo cuando está disponible."
         }
+      ],
+      [
+        "llama.rn",
+        {
+          "enableEntitlements": false,
+          "enableOpenCLAndHexagon": false
+        }
       ]
     ]
   }

@@ -17,6 +17,7 @@ test('native bridge forwards bounded prompts, returns output and releases contex
  assert.deepEqual(loaded,{model:uri,n_ctx:1024,n_gpu_layers:0});
  assert.equal(await session.adapter.infer('Tutor','Hi',24),'Hello!');
  assert.equal(params.n_predict,24);assert.equal(params.messages[0].role,'system');
+ assert.equal(params.jinja,true);assert.equal(params.enable_thinking,false,'answers directly, no hidden reasoning');
  await session.close();await session.close();assert.equal(released,1);
  await assert.rejects(session.adapter.infer('Tutor','Hi',24),/unavailable/);
 });
@@ -29,16 +30,26 @@ test('rejects unsafe paths and token budgets before native calls',async()=>{
  await assert.rejects(session.adapter.infer('','Hi',24),/input/);
  await session.close();
 });
-test('serializes inference and rejects malformed output',async()=>{
- let finish;
+test('serializes inference, rejects malformed output and releases only after a running answer ends',async()=>{
+ let finish,released=0;
  const session=await openLlamaRnSession({modelId:'test',verifiedFileUri:uri,contextTokens:1024,initLlama:async()=>({
-  completion:async()=>new Promise(resolve=>{finish=resolve}),release:async()=>{}
+  completion:async()=>new Promise(resolve=>{finish=resolve}),release:async()=>{released++}
  })});
  const pending=session.adapter.infer('Tutor','Hi',10);
  await assert.rejects(session.adapter.infer('Tutor','Hi',10),/unavailable/);
- await assert.rejects(session.close(),/in progress/);
+ let closed=false;const closing=session.close().then(()=>{closed=true});
+ await new Promise(r=>setImmediate(r));
+ assert.equal(closed,false,'close waits for the running answer');assert.equal(released,0);
  finish({text:' '});
  await assert.rejects(pending,/output/);
+ await closing;assert.equal(released,1);
+ await session.close();assert.equal(released,1);
+});
+test('prefers the parsed answer over raw text with reasoning',async()=>{
+ const session=await openLlamaRnSession({modelId:'test',verifiedFileUri:uri,contextTokens:1024,initLlama:async()=>({
+  completion:async()=>({text:'<think>hmm</think>Hola',content:'Hola'}),release:async()=>{}
+ })});
+ assert.equal(await session.adapter.infer('Tutor','Hi',10),'Hola');
  await session.close();
 });
 

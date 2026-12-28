@@ -86,6 +86,8 @@ export * from './local-model-package.js';
 export * from './local-model-installation.js';
 
 export * from './local-model-file-verification.js';
+export * from './local-tutor-models.js';
+export * from './ask-mumu-ui-text.js';
 
 export * from './chilean-spanish.js';
 

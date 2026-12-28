@@ -26,6 +26,7 @@ jobs:
           java-version: '17'
       - uses: android-actions/setup-android@v3
       - run: npm ci --ignore-scripts
+      - run: node scripts/fetch-llama-native-artifacts.mjs android
       - run: npm run build:core
       - name: Generate and validate native release wiring
         run: node scripts/check-android-release-wiring.mjs

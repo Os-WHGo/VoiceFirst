@@ -3,7 +3,7 @@
  * separately validated development build. No network requests or model downloads. */
 import type {NativeLocalTutor} from '@voicefirst/core';
 type ChatMessage={role:'system'|'user';content:string};
-type LlamaContext={completion(params:{messages:ChatMessage[];n_predict:number;temperature:number;stop:string[]}):Promise<{text:string}>;release():Promise<void>};
+type LlamaContext={completion(params:{messages:ChatMessage[];n_predict:number;temperature:number;stop:string[];jinja?:boolean;enable_thinking?:boolean;reasoning_format?:'none'|'auto'|'deepseek'}):Promise<{text:string;content?:string}>;release():Promise<void>};
 export type LlamaInitializer=(params:{model:string;n_ctx:number;n_gpu_layers:number})=>Promise<LlamaContext>;
 export interface LlamaSession {adapter:NativeLocalTutor;close():Promise<void>}
 const STOP=['<|im_end|>','<|eot_id|>','</s>','<|endoftext|>'];
@@ -16,13 +16,20 @@ export async function openLlamaRnSession(args:{modelId:string;verifiedFileUri:st
   }
   throw Error('Invalid native context');
  }
- let closed=false;let busy=false;
+ let closed=false;let busy=false;let pending:Promise<unknown>|null=null;
  return {adapter:{modelId:args.modelId,async infer(prompt,input,limitTokens){
   if(closed||busy)throw Error('Session unavailable');
   if(typeof prompt!=='string'||!prompt.trim()||prompt.length>6000||typeof input!=='string'||!input.trim()||input.length>2000)throw Error('Invalid inference input');
   if(!Number.isInteger(limitTokens)||limitTokens<1||limitTokens>256)throw Error('Invalid token budget');
   busy=true;
-  try{const result=await context.completion({messages:[{role:'system',content:prompt},{role:'user',content:input}],n_predict:limitTokens,temperature:0.2,stop:STOP});if(typeof result?.text!=='string'||!result.text.trim()||result.text.length>2000)throw Error('Invalid inference output');return result.text;}
-  finally{busy=false;}
- }},async close(){if(closed)return;if(busy)throw Error('Inference in progress');closed=true;await context.release();}};
+  const run=context.completion({messages:[{role:'system',content:prompt},{role:'user',content:input}],n_predict:limitTokens,temperature:0.2,stop:STOP,
+   // Use the model's own chat template; models with a thinking mode (Qwen3) answer directly.
+   jinja:true,enable_thinking:false,reasoning_format:'auto'});
+  pending=run;
+  try{const result=await run;const text=typeof result?.content==='string'&&result.content.trim()?result.content:result?.text;if(typeof text!=='string'||!text.trim()||text.length>4000)throw Error('Invalid inference output');return text;}
+  finally{busy=false;pending=null;}
+ }},async close(){if(closed)return;closed=true;
+  // A running answer finishes (or fails) first, so the native context is always released exactly once.
+  if(pending){try{await pending;}catch{/* released below anyway */}}
+  await context.release();}};
 }

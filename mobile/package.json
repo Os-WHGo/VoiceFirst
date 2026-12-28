@@ -19,7 +19,8 @@
     "expo-sqlite": "~57.0.4",
     "expo-speech-recognition": "57.1.1",
     "expo-asset": "~57.0.20",
-    "expo-font": "~57.0.4"
+    "expo-font": "~57.0.4",
+    "llama.rn": "0.13.1"
   },
   "devDependencies": {
     "@types/react": "^19.2.0",

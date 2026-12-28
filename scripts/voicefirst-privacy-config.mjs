@@ -31,6 +31,15 @@ export function auditVoiceFirstPrivacyConfig(input){
     errors.push('Missing speech-recognition consent purpose '+key);
   }
  }
+ // Optional local tutor (llama.rn): CPU only, no extra iOS memory entitlements and no
+ // OpenCL/Hexagon native-library declarations. The model itself is an opt-in download.
+ const llama=lookup('llama.rn');
+ if(llama.length>1)errors.push('llama.rn plugin declared more than once');
+ if(llama.length===1){
+  const o=Array.isArray(llama[0])?llama[0][1]:undefined;
+  if(!o||o.enableEntitlements!==false||o.enableOpenCLAndHexagon!==false)
+   errors.push('llama.rn must run with enableEntitlements:false and enableOpenCLAndHexagon:false');
+ }
  const modes=expo.ios?.infoPlist?.UIBackgroundModes;
  // Owner-approved (2026-12-28): only "audio", used solely by the opt-in
  // hands-free screen-off class. Every other iOS background mode stays blocked.
