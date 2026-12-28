@@ -4,6 +4,7 @@
  */
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {AppState,Platform} from 'react-native';
+import {screenOffRunning,voiceMayRun} from './screen-off-class';
 import {readNativeInputSnapshot,observeNativeInputChanges} from './native-input-route';
 import {classifyVoiceConfidence,offlineSpeechFailure,queryLocalModelState,NativeSpeechSessionGate,newNativeCaptureEvidence,recordNativeCaptureSignal,shouldInterruptForInputRouteChange,type NativeInputSnapshot,type NativeCaptureEvidence,type LocalModelState,type TargetLanguage} from '@voicefirst/core';
 type Subscription={remove:()=>void};
@@ -121,11 +122,11 @@ export function useOnDeviceAnswer(language:TargetLanguage,
   const probe=++routeProbe.current;
   const initial=await readNativeInputSnapshot();
   if(!initial||routeProbe.current!==probe||!mounted.current||
-     active.current?.token!==token||AppState.currentState!=='active')return;
+     active.current?.token!==token||!voiceMayRun())return;
   observedInput.current=initial;
   const unsubscribe=observeNativeInputChanges(next=>{
    if(!mounted.current||routeProbe.current!==probe||active.current?.token!==token||
-      AppState.currentState!=='active')return;
+      !voiceMayRun())return;
    const previous=observedInput.current;
    observedInput.current=next;
    if(shouldInterruptForInputRouteChange(previous,next)){
@@ -137,7 +138,7 @@ export function useOnDeviceAnswer(language:TargetLanguage,
   // If that invalidates the turn, unsubscribe the newly returned listener
   // immediately rather than storing an orphaned observer after stop().
   if(routeProbe.current!==probe||!mounted.current||
-     active.current?.token!==token||AppState.currentState!=='active'){
+     active.current?.token!==token||!voiceMayRun()){
    try{unsubscribe();}catch{/* Native teardown is best-effort. */}
    return;
   }
@@ -147,7 +148,7 @@ export function useOnDeviceAnswer(language:TargetLanguage,
   // changes are observed. An unreadable second sample also fails closed.
   const afterSubscription=await readNativeInputSnapshot();
   if(!mounted.current||routeProbe.current!==probe||active.current?.token!==token||
-     AppState.currentState!=='active')return;
+     !voiceMayRun())return;
   if(shouldInterruptForInputRouteChange(observedInput.current,afterSubscription)){
    stop();
    setIssue('Cambió la entrada de audio durante la práctica. Se canceló esta respuesta; comprueba el micrófono y vuelve a intentarlo.');
@@ -157,7 +158,8 @@ export function useOnDeviceAnswer(language:TargetLanguage,
  },[stop]);
  useEffect(()=>{
   mounted.current=true;
-  const sub=AppState.addEventListener('change',state=>{if(state!=='active')stop();});
+  // An opt-in screen-off class keeps its turn alive; otherwise leaving the app stops the microphone.
+  const sub=AppState.addEventListener('change',state=>{if(state!=='active'&&!screenOffRunning())stop();});
   return()=>{mounted.current=false;stop();sub.remove();};
  },[stop]);
  // A locale change invalidates the old mic turn before another lesson can start.
@@ -170,7 +172,7 @@ export function useOnDeviceAnswer(language:TargetLanguage,
    // never whether samples came from a headset, phone, or Meta glasses.
    native.addListener('audiostart',event=>{
     if(!active.current||!mounted.current||microphoneOwner!==owner.current||
-       AppState.currentState!=='active'||nativeSessionGate.canStart())return;
+       !voiceMayRun()||nativeSessionGate.canStart())return;
     const previous=captureEvidence.current;
     if(!previous)return;
     const next=recordNativeCaptureSignal(previous,'audiostart',event?.timestamp);
@@ -211,7 +213,7 @@ export function useOnDeviceAnswer(language:TargetLanguage,
    native.addListener('result',event=>{
     const captured=active.current;
     if(!captured||!mounted.current||languageRef.current!==language||
-       AppState.currentState!=='active'||microphoneOwner!==owner.current||
+       !voiceMayRun()||microphoneOwner!==owner.current||
        nativeSessionGate.canStart())return;
     const spoken=event.results?.[0]?.transcript;
     if(typeof spoken!=='string'||!spoken.trim())return;
@@ -248,7 +250,7 @@ export function useOnDeviceAnswer(language:TargetLanguage,
   return()=>subs.forEach(sub=>sub.remove());
  },[native,language,stop,startRouteWatch,releaseRouteWatch]);
  const start=useCallback(async(exerciseId:string,options?:{waitForNativeEnd?:boolean}):Promise<boolean>=>{
-  if(!mounted.current||languageRef.current!==language||AppState.currentState!=='active')return false;
+  if(!mounted.current||languageRef.current!==language||!voiceMayRun())return false;
   if(!native){setIssue('Este dispositivo no dispone de reconocimiento local compatible.');return false;}
   if(Platform.OS==='android'&&currentModel.current==='missing'){
    setIssue('El idioma elegido figura como disponible pero no instalado para reconocer voz offline. Instala el modelo y comprueba de nuevo.');
@@ -276,7 +278,7 @@ export function useOnDeviceAnswer(language:TargetLanguage,
     const timeout=setTimeout(()=>{
      if(!finish())return;
      if(mounted.current&&epoch.current===token&&languageRef.current===requestedLanguage&&
-        AppState.currentState==='active')
+        voiceMayRun())
       setIssue('La escucha anterior no terminó a tiempo. Puedes volver a intentarlo o responder por texto.');
     },5000);
     pendingEndRetry.current=()=>{
@@ -286,7 +288,7 @@ export function useOnDeviceAnswer(language:TargetLanguage,
     unsubscribe=nativeSessionGate.onEnd(()=>{
      if(!finish())return;
      if(!mounted.current||epoch.current!==token||languageRef.current!==requestedLanguage||
-        AppState.currentState!=='active')return;
+        !voiceMayRun())return;
      void start(exerciseId); // A single new turn; no recursive waiting.
     });
     if(!settled)setIssue('Terminando la escucha anterior antes del siguiente turno…');
@@ -305,7 +307,7 @@ export function useOnDeviceAnswer(language:TargetLanguage,
   try{
    const permission=await native.requestMicrophonePermissionsAsync();
    if(epoch.current!==token||owner.current!==ours||microphoneOwner!==ours||
-      !mounted.current||languageRef.current!==language||AppState.currentState!=='active')return false;
+      !mounted.current||languageRef.current!==language||!voiceMayRun())return false;
    if(!permission.granted){setIssue('Autoriza el micrófono para practicar hablando.');return false;}
    if(!nativeSessionGate.begin()){
     setIssue('La sesión nativa anterior no ha terminado. Inténtalo nuevamente.');

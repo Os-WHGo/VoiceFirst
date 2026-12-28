@@ -32,7 +32,8 @@ function createAudioHarness(cue={}){
   'expo-audio':fixture.audio,
   '@voicefirst/core':fixture.core,
   './installed-voice-pack':fixture.local,
-  './mumu-speech':fixture.mumu
+  './mumu-speech':fixture.mumu,
+  './screen-off-class':{screenOffRunning:()=>false}
  })[name];
  const run=new Function('require','module','exports','setTimeout','clearTimeout',compiled);
  run(injected,module,module.exports,(cb,ms)=>{const timer={cb,ms};timers.push(timer);return timer;},()=>{});

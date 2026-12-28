@@ -42,6 +42,8 @@ export interface MumuTalkUiText {
  railCurrent:string;railCurrentSub:string;railFoot:string;asideKicker:string;asideOwnTitle:string;asideOwn:string;
  asideBetaTitle:string;asideBeta:string;classControlsKicker:string;classControlsSub:string;
  stopAll:string;stopAllA11y:string;
+ screenOffTitle:string;screenOffBody:string;screenOffOn:string;screenOffOff:string;screenOffUnsupported:string;
+ screenOffActive:string;screenOffFailed:string;screenOffNotifTitle:string;screenOffNotifBody:string;screenOffChannel:string;
 }
 
 const es:MumuTalkUiText={
@@ -113,6 +115,8 @@ const es:MumuTalkUiText={
  asideBetaTitle:'Acerca de esta beta',asideBeta:'Curso en revisión, voz sintética y pronunciación no evaluada. Sin certificación MCER.',
  classControlsKicker:'Controles de la clase',classControlsSub:'Usa los botones o responde con el teclado.',
  stopAll:'Detener voz y micrófono',stopAllA11y:'Detiene de inmediato la voz de MUMU y el micrófono.',
+ screenOffTitle:"Clase con pantalla apagada",screenOffBody:"Opcional, solo Android, experimental. Si lo activas, una clase guiada que tú inicies sigue con la pantalla apagada: MUMU habla y el micrófono escucha solo en tus turnos, en el dispositivo. Verás una notificación fija con «Detener». No se graba ni se guarda audio. Gasta más batería y depende del modelo de voz local del teléfono.",screenOffOn:"Activar",screenOffOff:"Desactivada",screenOffUnsupported:"No disponible en este dispositivo. En iPhone y en la web la clase se pausa al apagar la pantalla.",
+ screenOffActive:"Pantalla apagada activa: puedes bloquear el teléfono. Para terminar, usa «Detener» en la notificación o aquí.",screenOffFailed:"Android no permitió seguir con la pantalla apagada (permiso de micrófono o de notificaciones). La clase sigue solo con la app abierta.",screenOffNotifTitle:"Mumu Talk · clase con pantalla apagada",screenOffNotifBody:"La guía de voz sigue activa. El micrófono escucha solo en tus turnos, en el dispositivo; no se guarda audio.",screenOffChannel:"Clase con pantalla apagada",
 };
 const en:MumuTalkUiText={
  brand:'Mumu Talk',byline:'by Makers Unbound',beta:'Private beta',betaShort:'Beta',back:'Back',
@@ -183,6 +187,8 @@ const en:MumuTalkUiText={
  asideBetaTitle:'About this beta',asideBeta:'Course under review, synthetic voice and pronunciation not assessed. No CEFR certification.',
  classControlsKicker:'Class controls',classControlsSub:'Use the buttons or answer with the keyboard.',
  stopAll:'Stop voice and microphone',stopAllA11y:'Stops MUMU’s voice and the microphone immediately.',
+ screenOffTitle:"Screen-off class",screenOffBody:"Optional, Android only, experimental. When on, a guided class you start keeps going with the screen off: MUMU speaks and the microphone listens only during your turns, on the device. A persistent notification shows “Stop”. No audio is recorded or saved. It uses more battery and depends on the phone’s local speech model.",screenOffOn:"Turn on",screenOffOff:"Off",screenOffUnsupported:"Not available on this device. On iPhone and on the web the class pauses when the screen turns off.",
+ screenOffActive:"Screen-off mode is on: you can lock the phone. To finish, use “Stop” in the notification or here.",screenOffFailed:"Android did not allow continuing with the screen off (microphone or notification permission). The class only runs with the app open.",screenOffNotifTitle:"Mumu Talk · screen-off class",screenOffNotifBody:"The voice guide is still on. The microphone listens only during your turns, on the device; no audio is saved.",screenOffChannel:"Screen-off class",
 };
 const fr:MumuTalkUiText={
  brand:'Mumu Talk',byline:'by Makers Unbound',beta:'Bêta privée',betaShort:'Bêta',back:'Retour',
@@ -253,6 +259,8 @@ const fr:MumuTalkUiText={
  asideBetaTitle:'À propos de cette bêta',asideBeta:'Cours en révision, voix synthétique et prononciation non évaluée. Sans certification CECR.',
  classControlsKicker:'Commandes de la leçon',classControlsSub:'Utilise les boutons ou réponds au clavier.',
  stopAll:'Arrêter voix et micro',stopAllA11y:'Arrête immédiatement la voix de MUMU et le micro.',
+ screenOffTitle:"Cours écran éteint",screenOffBody:"Facultatif, Android seulement, expérimental. Si tu l’actives, un cours guidé que tu lances continue écran éteint : MUMU parle et le micro écoute seulement pendant tes tours, sur l’appareil. Une notification permanente affiche « Arrêter ». Aucun audio n’est enregistré ni conservé. Cela consomme plus de batterie et dépend du modèle vocal local du téléphone.",screenOffOn:"Activer",screenOffOff:"Désactivé",screenOffUnsupported:"Non disponible sur cet appareil. Sur iPhone et sur le Web, le cours se met en pause quand l’écran s’éteint.",
+ screenOffActive:"Mode écran éteint actif : tu peux verrouiller le téléphone. Pour terminer, utilise « Arrêter » dans la notification ou ici.",screenOffFailed:"Android n’a pas permis de continuer écran éteint (autorisation du micro ou des notifications). Le cours fonctionne seulement avec l’app ouverte.",screenOffNotifTitle:"Mumu Talk · cours écran éteint",screenOffNotifBody:"Le guide vocal reste actif. Le micro écoute seulement pendant tes tours, sur l’appareil ; aucun audio n’est conservé.",screenOffChannel:"Cours écran éteint",
 };
 const pt:MumuTalkUiText={
  brand:'Mumu Talk',byline:'by Makers Unbound',beta:'Beta privado',betaShort:'Beta',back:'Voltar',
@@ -323,6 +331,8 @@ const pt:MumuTalkUiText={
  asideBetaTitle:'Sobre este beta',asideBeta:'Curso em revisão, voz sintética e pronúncia não avaliada. Sem certificação QECR.',
  classControlsKicker:'Controles da aula',classControlsSub:'Use os botões ou responda com o teclado.',
  stopAll:'Parar voz e microfone',stopAllA11y:'Para na hora a voz do MUMU e o microfone.',
+ screenOffTitle:"Aula com a tela apagada",screenOffBody:"Opcional, só Android, experimental. Se você ativar, uma aula guiada iniciada por você continua com a tela apagada: o MUMU fala e o microfone escuta só nos seus turnos, no aparelho. Uma notificação fixa mostra “Parar”. Nenhum áudio é gravado nem guardado. Gasta mais bateria e depende do modelo de voz local do celular.",screenOffOn:"Ativar",screenOffOff:"Desativada",screenOffUnsupported:"Não disponível neste aparelho. No iPhone e na web a aula pausa quando a tela apaga.",
+ screenOffActive:"Modo tela apagada ativo: você pode bloquear o celular. Para terminar, use “Parar” na notificação ou aqui.",screenOffFailed:"O Android não permitiu continuar com a tela apagada (permissão de microfone ou de notificações). A aula só funciona com o app aberto.",screenOffNotifTitle:"Mumu Talk · aula com a tela apagada",screenOffNotifBody:"O guia de voz continua ativo. O microfone escuta só nos seus turnos, no aparelho; nenhum áudio é guardado.",screenOffChannel:"Aula com a tela apagada",
 };
 const de:MumuTalkUiText={
  brand:'Mumu Talk',byline:'by Makers Unbound',beta:'Private Beta',betaShort:'Beta',back:'Zurück',
@@ -393,6 +403,8 @@ const de:MumuTalkUiText={
  asideBetaTitle:'Über diese Beta',asideBeta:'Kurs in Prüfung, synthetische Stimme, Aussprache nicht bewertet. Keine GER-Zertifizierung.',
  classControlsKicker:'Steuerung der Lektion',classControlsSub:'Nutze die Tasten oder antworte mit der Tastatur.',
  stopAll:'Stimme und Mikro stoppen',stopAllA11y:'Stoppt sofort MUMUs Stimme und das Mikrofon.',
+ screenOffTitle:"Unterricht bei ausgeschaltetem Bildschirm",screenOffBody:"Optional, nur Android, experimentell. Wenn aktiviert, läuft eine von dir gestartete geführte Lektion bei ausgeschaltetem Bildschirm weiter: MUMU spricht und das Mikrofon hört nur in deinen Runden zu, auf dem Gerät. Eine dauerhafte Benachrichtigung zeigt „Stoppen“. Es wird kein Audio aufgenommen oder gespeichert. Das verbraucht mehr Akku und hängt vom lokalen Sprachmodell des Telefons ab.",screenOffOn:"Aktivieren",screenOffOff:"Aus",screenOffUnsupported:"Auf diesem Gerät nicht verfügbar. Auf dem iPhone und im Web pausiert die Lektion, wenn der Bildschirm ausgeht.",
+ screenOffActive:"Bildschirm-aus-Modus aktiv: Du kannst das Telefon sperren. Zum Beenden „Stoppen“ in der Benachrichtigung oder hier verwenden.",screenOffFailed:"Android hat das Weiterlaufen bei ausgeschaltetem Bildschirm nicht erlaubt (Mikrofon- oder Benachrichtigungsberechtigung). Die Lektion läuft nur bei geöffneter App.",screenOffNotifTitle:"Mumu Talk · Lektion bei ausgeschaltetem Bildschirm",screenOffNotifBody:"Die Sprachführung bleibt aktiv. Das Mikrofon hört nur in deinen Runden zu, auf dem Gerät; es wird kein Audio gespeichert.",screenOffChannel:"Lektion bei ausgeschaltetem Bildschirm",
 };
 const it:MumuTalkUiText={
  brand:'Mumu Talk',byline:'by Makers Unbound',beta:'Beta privata',betaShort:'Beta',back:'Indietro',
@@ -463,6 +475,8 @@ const it:MumuTalkUiText={
  asideBetaTitle:'Informazioni su questa beta',asideBeta:'Corso in revisione, voce sintetica e pronuncia non valutata. Nessuna certificazione QCER.',
  classControlsKicker:'Comandi della lezione',classControlsSub:'Usa i pulsanti o rispondi con la tastiera.',
  stopAll:'Ferma voce e microfono',stopAllA11y:'Ferma subito la voce di MUMU e il microfono.',
+ screenOffTitle:"Lezione a schermo spento",screenOffBody:"Facoltativa, solo Android, sperimentale. Se la attivi, una lezione guidata avviata da te continua a schermo spento: MUMU parla e il microfono ascolta solo nei tuoi turni, sul dispositivo. Una notifica fissa mostra «Ferma». Nessun audio viene registrato o salvato. Consuma più batteria e dipende dal modello vocale locale del telefono.",screenOffOn:"Attiva",screenOffOff:"Disattivata",screenOffUnsupported:"Non disponibile su questo dispositivo. Su iPhone e sul web la lezione va in pausa quando lo schermo si spegne.",
+ screenOffActive:"Modalità schermo spento attiva: puoi bloccare il telefono. Per terminare usa «Ferma» nella notifica o qui.",screenOffFailed:"Android non ha permesso di continuare a schermo spento (permesso del microfono o delle notifiche). La lezione funziona solo con l’app aperta.",screenOffNotifTitle:"Mumu Talk · lezione a schermo spento",screenOffNotifBody:"La guida vocale resta attiva. Il microfono ascolta solo nei tuoi turni, sul dispositivo; nessun audio viene salvato.",screenOffChannel:"Lezione a schermo spento",
 };
 
 export const mumuTalkUiTexts:Readonly<Record<TargetLanguage,MumuTalkUiText>>={es,'en-CA':en,'fr-CA':fr,'pt-BR':pt,de,it};

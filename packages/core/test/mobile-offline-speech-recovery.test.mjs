@@ -42,6 +42,7 @@ function setup({installed=true,allowed=true,routeSupport=false,android=false,imm
   connectedInputs:[{id:'phone',kind:'built-in'},{id:'headset',kind:'bluetooth-hfp'}],observedAtEpochMs:1780000100000};
  const imports={
   react:h.react,'react-native':{AppState:appState,Platform:{OS:'android'}},
+  './screen-off-class':{voiceMayRun:()=>appState.currentState==='active',screenOffRunning:()=>false},
   '@voicefirst/core':core,'expo-speech-recognition':{ExpoSpeechRecognitionModule:native},
   './native-input-route':{
    readNativeInputSnapshot:async()=>routeSupport?routeSnapshot():null,

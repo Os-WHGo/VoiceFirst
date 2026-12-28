@@ -5,14 +5,15 @@ import {useEffect, useRef, useState} from 'react';
 import Storage from 'expo-sqlite/kv-store';
 
 export const MUMU_TALK_PREFS_KEY = 'mumutalk.ui-prefs.v1';
-export interface MumuTalkPrefs {welcomeDone: boolean; intro: boolean}
-const defaults: MumuTalkPrefs = {welcomeDone: false, intro: true};
+/** screenOff: explicit opt-in (default off) to keep a guided class running with the screen off on Android. */
+export interface MumuTalkPrefs {welcomeDone: boolean; intro: boolean; screenOff: boolean}
+const defaults: MumuTalkPrefs = {welcomeDone: false, intro: true, screenOff: false};
 
 export function parseMumuTalkPrefs(raw: string | null): MumuTalkPrefs {
   if (!raw) return defaults;
   try {
     const v = JSON.parse(raw) as Partial<MumuTalkPrefs>;
-    return {welcomeDone: v.welcomeDone === true, intro: v.intro !== false};
+    return {welcomeDone: v.welcomeDone === true, intro: v.intro !== false, screenOff: v.screenOff === true};
   } catch {
     return defaults;
   }

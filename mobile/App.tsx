@@ -21,6 +21,7 @@ import {AdvancedEditorialReview} from './AdvancedEditorialReview';
 import {A1EditorialPractice} from './A1EditorialPractice';
 import {A2B2EditorialPractice} from './A2B2EditorialPractice';
 import {stopCuratedVoice} from './curated-voice-output';
+import {screenOffRunning, screenOffSupported} from './screen-off-class';
 import { useLearningPreferences } from './use-learning-preferences';
 import { useLanguageProfile } from './use-language-profile';
 import { missionsFor, courseReadingLocale, uiText, mumuTalkUi, languageNameIn, type LanguageVariant, type CefrBand, type TargetLanguage, type LearningFocus, type A0LessonCandidate } from '@voicefirst/core';
@@ -68,7 +69,8 @@ export default function App() {
   const stopAll = useCallback(() => {stop();setStopSignal(n=>n+1);},[stop]);
   useEffect(()=>{
     const subscription=AppState.addEventListener('change',state=>{
-      if(state!=='active')stop();
+      // An opt-in screen-off class keeps its narration; everything else stops on leaving the app.
+      if(state!=='active'&&!screenOffRunning())stop();
     });
     return()=>{subscription.remove();void stopCuratedVoice();};
   },[stop]);
@@ -188,6 +190,12 @@ export default function App() {
         <UiChip label={u.settingsIntroOn} active={shell.prefs.intro} onPress={()=>shell.change({intro:true})}/>
         <UiChip label={u.settingsIntroOff} active={!shell.prefs.intro} onPress={()=>shell.change({intro:false})}/>
       </View>
+      <Kicker>{u.screenOffTitle}</Kicker>
+      <Text style={styles.small}>{u.screenOffBody}</Text>
+      {screenOffSupported()?<View style={styles.row}>
+        <UiChip label={u.screenOffOn} active={shell.prefs.screenOff} onPress={()=>shell.change({screenOff:true})}/>
+        <UiChip label={u.screenOffOff} active={!shell.prefs.screenOff} onPress={()=>{stopAll();shell.change({screenOff:false});}}/>
+      </View>:<Note>{u.screenOffUnsupported}</Note>}
       <Btn label={u.settingsWelcomeAgain} onPress={()=>{stopAll();setSettingsView(null);shell.change({welcomeDone:false});}}/>
     </>}
     {tab==='settings'&&settingsView==='voices'&&<VoicePackImporter target={target} ui={t}/>}
@@ -211,7 +219,7 @@ export default function App() {
   /* One course instance for every tab: it owns the session, narration and microphones and opens the class
      full screen. It stays mounted (same tree position) while other screens are shown. */
   const course=ready && <OfflineCourse key={target} nativeLanguage={nativeLanguage} interfaceLanguage={interfaceLanguage} target={target} guideLocale={guideLocale} rate={rate} experience={experience}
-    screen={tab==='today'?'today':tab==='course'?'course':tab==='settings'&&settingsView==='models'?'models':'hidden'} stopSignal={stopSignal} showStop={false} extra={exampleRow}
+    screen={tab==='today'?'today':tab==='course'?'course':tab==='settings'&&settingsView==='models'?'models':'hidden'} stopSignal={stopSignal} showStop={false} extra={exampleRow} screenOff={shell.prefs.screenOff&&screenOffSupported()}
     onClassChange={visible=>{if(visible)stop();}}/>;
   const aside=wide&&(tab==='today'||tab==='practice'||tab==='settings')&&<View style={styles.aside}>
     <Card><Kicker>{u.asideKicker}</Kicker><Text style={styles.cardTitle}>{tab==='today'?u.asideOwnTitle:tab==='practice'?u.pDialogueSub:u.brand}</Text><Text style={styles.small}>{tab==='practice'?u.practiceSub:u.asideOwn}</Text></Card>

@@ -72,3 +72,25 @@ Rama de revisión: `claude/mumu-talk-v3-planeta` (parte de `claude/mumu-talk-sky
   - Hoy en los seis idiomas de interfaz.
 - Sin errores de consola y ningún control táctil por debajo de 44 px.
 - **No verificado:** dispositivos Android/iOS reales, Bluetooth, auriculares, manos libres, lector de pantalla real y texto grande del sistema. No se afirma compatibilidad sin esas pruebas.
+
+## Clase con pantalla apagada (Android, experimental, 28-12-2026)
+**Por qué antes no funcionaba.** No era un fallo: estaba bloqueado a propósito por privacidad.
+- Al apagarse la pantalla, la app pasa a segundo plano y el código detenía la voz y el micrófono y pausaba la clase.
+- Además, Android pausa los temporizadores de React Native en segundo plano.
+- La configuración no declaraba ningún servicio en primer plano.
+
+**Qué se añade.**
+- Opción en **Ajustes → Cómo prefieres aprender → Clase con pantalla apagada**, desactivada por defecto, con la explicación de consentimiento al lado.
+- Solo funciona si la activas **y** hay una clase activa con la guía de voz encendida, iniciada con la app visible.
+- **Módulo nativo `mobile/modules/voicefirst-screen-off`** (solo Android):
+  - servicio privado en primer plano de tipo micrófono;
+  - notificación fija con «Detener»;
+  - bloqueo de suspensión limitado a 2 horas;
+  - tarea headless para que sigan funcionando los temporizadores de la guía.
+- **Privacidad:** el servicio no graba ni guarda audio. El micrófono solo lo usa el reconocimiento local en tus turnos.
+- **Cuándo se detiene:** con «Detener» (notificación o app), al terminar o pausar la clase, al desactivar la guía o al cerrar la app.
+- Pruebas: `packages/core/test/screen-off-class.test.mjs`.
+
+**Pendiente.**
+- Prueba en un teléfono Android real. No está verificado que el reconocimiento local del sistema acepte audio con la pantalla apagada en todas las versiones.
+- En iPhone sigue sin estar disponible.

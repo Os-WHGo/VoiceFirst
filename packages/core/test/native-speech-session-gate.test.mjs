@@ -34,7 +34,9 @@ test('mobile hook reserves the mic before awaiting OS permissions',()=>{
  const ask=source.indexOf('await native.requestMicrophonePermissionsAsync()');
  assert.ok(claim>=0&&ask>claim,'pending permissions must already have a cancellable mic owner');
  assert.match(source,/epoch\.current!==token\|\|owner\.current!==ours\|\|microphoneOwner!==ours/);
- assert.match(source,/languageRef\.current!==language\|\|AppState\.currentState!=='active'/);
+ // Visible app, or an opt-in screen-off class (Android foreground service) only.
+ assert.match(source,/languageRef\.current!==language\|\|!voiceMayRun\(\)/);
+ assert.match(source,/state!=='active'&&!screenOffRunning\(\)\)stop\(\)/);
 });
 test('mobile hook does not reopen native recognition from final or abort alone',()=>{
  const source=readFileSync(new URL('../../../mobile/use-on-device-answer.ts',import.meta.url),'utf8');

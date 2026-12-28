@@ -3,6 +3,7 @@
  */
 import * as Speech from 'expo-speech';
 import {createAudioPlayer,setAudioModeAsync,type AudioPlayer} from 'expo-audio';
+import {screenOffRunning} from './screen-off-class';
 import {planVoiceOutput,PlaybackRequestOwnership,effectivePlaybackRate,curatedPlaybackTimeoutMs,clipMouthCues,type VoiceCue,type InstalledVoice} from '@voicefirst/core';
 import {publishMumuSpeech,mumuNow} from './mumu-speech';
 import {findVerifiedRecordedCue} from './installed-voice-pack';
@@ -35,7 +36,8 @@ export async function playCuratedVoice(line:VoiceCue,rate:number,
  }
  const playbackRate=effectivePlaybackRate(rate);
  try{
-  await setAudioModeAsync({playsInSilentMode:true,shouldPlayInBackground:false,interruptionMode:'doNotMix'});
+  // Background playback only during an opt-in screen-off class (Android foreground service).
+  await setAudioModeAsync({playsInSilentMode:true,shouldPlayInBackground:screenOffRunning(),interruptionMode:'doNotMix'});
   if(!owner.isCurrent(request))return;
   const local=await findVerifiedRecordedCue(line);
   if(!owner.isCurrent(request))return;

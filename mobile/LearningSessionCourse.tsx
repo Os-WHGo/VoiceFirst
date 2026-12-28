@@ -8,6 +8,7 @@ import {useLearningSession} from './use-learning-session';
 import {useOnDeviceAnswer} from './use-on-device-answer';
 import {playCuratedVoice,stopCuratedVoice} from './curated-voice-output';
 import {MumuTutor} from './MumuTutor';
+import {onScreenOffChange,onScreenOffStopRequested,screenOffRunning,startScreenOffClass,stopScreenOffClass} from './screen-off-class';
 import {color,fill,fonts,isWeb,MumuIcon,PlanetScene,type,useWide,VoiceStatus,type MumuIconName,type VoiceTone} from './mumu-talk-ui';
 
 // Original draft UI copy, pending native-language review like the session engine's copy.
@@ -69,7 +70,7 @@ const guideCopy:Record<TargetLanguage,{enable:string;disable:string;notice:strin
 export type CourseScreen='today'|'course'|'models'|'hidden';
 /** One mounted instance owns the session, narration and microphones. `screen` picks what it draws in place
  * (Today, Course, the speech-model section of Settings, or nothing); the class and its summary open full screen. */
-export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLanguage,target,guideLocale=null,rate=0.88,experience=defaultExperiencePreferences,screen='today',onClassChange,stopSignal=0,showStop=true,extra=null}:{nativeLanguage:TargetLanguage;interfaceLanguage?:TargetLanguage;target:TargetLanguage;guideLocale?:string|null;rate?:number;experience?:ExperiencePreferences;screen?:CourseScreen;onClassChange?:(visible:boolean)=>void;stopSignal?:number;/** False when the host already shows a global stop control. */showStop?:boolean;/** Host row shown on Today under the voice guide. */extra?:React.ReactNode}){
+export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLanguage,target,guideLocale=null,rate=0.88,experience=defaultExperiencePreferences,screen='today',onClassChange,stopSignal=0,showStop=true,extra=null,screenOff=false}:{nativeLanguage:TargetLanguage;interfaceLanguage?:TargetLanguage;target:TargetLanguage;guideLocale?:string|null;rate?:number;experience?:ExperiencePreferences;screen?:CourseScreen;onClassChange?:(visible:boolean)=>void;stopSignal?:number;/** False when the host already shows a global stop control. */showStop?:boolean;/** Host row shown on Today under the voice guide. */extra?:React.ReactNode;/** Learner opted in to keep a guided class running with the screen off (Android). */screenOff?:boolean}){
  const runtime=useLearningSession(target,nativeLanguage,experience);
  const session=runtime.value?.session;
  const known=session?.status!=='finished'&&session?session.known:nativeLanguage;
@@ -78,6 +79,9 @@ export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLa
  const c=labels[ui];
  const [answer,setAnswer]=useState(''),[speechAnswer,setSpeechAnswer]=useState(false),[audioIssue,setAudioIssue]=useState('');
  const [showReading,setShowReading]=useState(false),[foreground,setForeground]=useState(AppState.currentState==='active');
+ const [screenOffOn,setScreenOffOn]=useState(screenOffRunning()),[screenOffIssue,setScreenOffIssue]=useState('');
+ // Visible app, or an opt-in screen-off class kept alive by the Android foreground service.
+ const awake=foreground||screenOffOn;
  const [heardActivity,setHeardActivity]=useState<string|null>(null);
  const [showLibrary,setShowLibrary]=useState(false);
  const [pendingCommand,setPendingCommand]=useState<{command:VoiceCommand;text:string;sessionId:string;revision:number}|null>(null);
@@ -91,7 +95,7 @@ export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLa
  const narrator=useMemo(()=>new SessionNarrator({play:playCuratedVoice,stop:stopCuratedVoice}),[]);
  const epoch=useRef(0),live=useRef(true);
  const requestedNarration=useRef(false);
- const ready=!!session&&session.status==='active'&&!runtime.busy&&!runtime.blocked&&foreground;
+ const ready=!!session&&session.status==='active'&&!runtime.busy&&!runtime.blocked&&awake;
  const activity=runtime.activities.find(a=>a.id===session?.current?.activityId);
  const current=useRef({ready,id:activity?.id,revision:session?.revision,kind:activity?.kind});current.current={ready,id:activity?.id,revision:session?.revision,kind:activity?.kind};
  const mic=useOnDeviceAnswer(target,(result,id)=>{
@@ -104,7 +108,7 @@ export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLa
   }
  });
  const commandState=useRef({enabled:false,id:''});
- commandState.current={enabled:!!session&&!runtime.busy&&!runtime.blocked&&foreground,id:`${session?.sessionId}:${session?.revision}:command`};
+ commandState.current={enabled:!!session&&!runtime.busy&&!runtime.blocked&&awake,id:`${session?.sessionId}:${session?.revision}:command`};
  const commandMic=useOnDeviceAnswer(known,(result,id)=>{
   if(!commandState.current.enabled||id!==commandState.current.id)return;
   if(!session)return;
@@ -165,13 +169,27 @@ export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLa
   live.current=true;
   const sub=AppState.addEventListener('change',state=>{
    const active=state==='active';setForeground(active);
-   if(!active){epoch.current++;guidedRef.current=false;setGuided(false);setNarrating(false);narrator.cancel();mic.stop();commandMic.stop();setPendingCommand(null);setProposedChoice(null);setChoiceRetry(0);setCommandRetry(0);}
+   if(!active&&!screenOffRunning()){epoch.current++;guidedRef.current=false;setGuided(false);setNarrating(false);narrator.cancel();mic.stop();commandMic.stop();setPendingCommand(null);setProposedChoice(null);setChoiceRetry(0);setCommandRetry(0);}
   });
   return()=>{live.current=false;epoch.current++;guidedRef.current=false;narrator.cancel();mic.stop();commandMic.stop();sub.remove();};
  },[mic.stop,commandMic.stop,narrator]);
  useEffect(()=>{stop();setAnswer('');setSpeechAnswer(false);setShowReading(false);setHeardActivity(null);setPendingCommand(null);setProposedChoice(null);setChoiceRetry(0);setCommandRetry(0);},[activity?.id,session?.sessionId,nativeLanguage]);
  // A just-committed transition can finish after the app moved to the background.
- useEffect(()=>{if(!foreground&&!runtime.busy&&session?.status==='active')void runtime.transition({type:'pause'});},[foreground,runtime.busy,session?.revision]);
+ useEffect(()=>{if(!awake&&!runtime.busy&&session?.status==='active')void runtime.transition({type:'pause'});},[awake,runtime.busy,session?.revision]);
+ // Opt-in screen-off class: a microphone foreground service with a persistent "stop" notification runs
+ // only while the learner's voice guide drives an active class. Anything else stops it.
+ const haltRef=useRef(halt);haltRef.current=halt;
+ useEffect(()=>onScreenOffChange(setScreenOffOn),[]);
+ useEffect(()=>onScreenOffStopRequested(()=>{if(live.current)haltRef.current();}),[]);
+ const wantScreenOff=screenOff&&guided&&session?.status==='active';
+ useEffect(()=>{
+  if(!wantScreenOff){if(screenOffRunning())void stopScreenOffClass();return;}
+  if(screenOffRunning()||!foreground)return;
+  const copy=mumuTalkUi(ui);
+  void startScreenOffClass({title:copy.screenOffNotifTitle,body:copy.screenOffNotifBody,stop:copy.stopAll,channel:copy.screenOffChannel})
+   .then(result=>{if(live.current)setScreenOffIssue(result==='failed'||result==='no-microphone'?copy.screenOffFailed:'');});
+ },[wantScreenOff,foreground,ui]);
+ useEffect(()=>()=>{void stopScreenOffClass();},[]);
  const send=(event:LearningSessionEvent)=>{stop();requestedNarration.current=['replay','slower','hint'].includes(event.type);setPendingCommand(null);setProposedChoice(null);setChoiceRetry(0);setAnswer('');setSpeechAnswer(false);void runtime.transition(event);};
  const summary=session?summarizeSession(session,runtime.activities,runtime.value?.model):null;
  const prompt=session?sessionOpening(session,runtime.activities).find(o=>o.kind==='prompt'):undefined;
@@ -182,7 +200,7 @@ export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLa
  const speech=[...runtime.outputs].reverse().find(o=>'speech' in o&&o.speech);
  const narration=speech&&'speech' in speech?speech.speech:prompt?.kind==='prompt'?prompt.speech:undefined;
  const play=(text:string,language:TargetLanguage,slow=false)=>{
-  if(!foreground||runtime.blocked||runtime.busy)return;
+  if(!awake||runtime.blocked||runtime.busy)return;
   halt();setAudioIssue('');setNarrating(true);const token=epoch.current;
   void narrator.run([{text,language,purpose:'target-cue',slower:slow}],playbackRate,()=>{
    if(live.current&&token===epoch.current&&activity?.kind==='choice'&&text===activity.cue&&language===target)setHeardActivity(activity.id);
@@ -197,7 +215,7 @@ export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLa
   const automatic=guidedRef.current;
   if(!automatic&&!requestedNarration.current)return;
   requestedNarration.current=false;
-  if(runtime.blocked||!foreground||session.status==='paused')return;
+  if(runtime.blocked||!awake||session.status==='paused')return;
   const originalOutputs=runtime.outputs.length?runtime.outputs:sessionOpening(session,runtime.activities);
   // Failed answers, hints, replay and explicit rejection must leave a listening
   // opportunity. Previously these output-only transitions could strand the guide.
@@ -234,7 +252,7 @@ export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLa
    }
    const nextPrompt=outputs.find(o=>o.kind==='prompt')??followUp;
    if(!nextPrompt||nextPrompt.kind!=='prompt')return;
-   // One explicit foreground turn. An uncertain result is proposed, never auto-graded.
+   // One explicit awake turn. An uncertain result is proposed, never auto-graded.
    if(nextPrompt.activityKind==='listen'||nextPrompt.activityKind==='choice'){
     if(commandMic.available&&commandMic.model!=='missing')void commandMic.start(commandState.current.id,{waitForNativeEnd:true});
    }else if(mic.available&&mic.model!=='missing')void mic.start(`${activity?.id}:${revision}`,{waitForNativeEnd:true});
@@ -243,7 +261,7 @@ export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLa
  // A separately heard, explicit numbered choice is only a *proposal*.
  // Its spoken confirmation must complete before opening a second ASR command turn.
  useEffect(()=>{
-  if(!proposedChoice||!guidedRef.current||!foreground||runtime.busy||runtime.blocked||
+  if(!proposedChoice||!guidedRef.current||!awake||runtime.busy||runtime.blocked||
      !session||session.status!=='active'||session.sessionId!==proposedChoice.sessionId||
      session.revision!==proposedChoice.revision||activity?.id!==proposedChoice.activityId||
      heardActivity!==activity.id)return;
@@ -262,7 +280,7 @@ export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLa
  // A separate, audible confirmation round permits genuine touch-free course
  // navigation while rejecting uncalibrated ASR commands as learning evidence.
  useEffect(()=>{
-  if(!pendingCommand||!guidedRef.current||!foreground||runtime.busy||runtime.blocked||
+  if(!pendingCommand||!guidedRef.current||!awake||runtime.busy||runtime.blocked||
      !session||session.sessionId!==pendingCommand.sessionId||
      session.revision!==pendingCommand.revision||session.status==='finished')return;
   const token=++epoch.current;
@@ -272,14 +290,14 @@ export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLa
    if(!live.current||token!==epoch.current)return;
    setNarrating(false);
    if(result.kind==='failed'){setAudioIssue(guideCopy[ui].unavailable);return;}
-   if(result.kind==='completed'&&guidedRef.current&&foreground&&
+   if(result.kind==='completed'&&guidedRef.current&&awake&&
       session.sessionId===pendingCommand.sessionId&&current.current.revision===pendingCommand.revision&&
       commandMic.available&&commandMic.model!=='missing')
     void commandMic.start(commandState.current.id,{waitForNativeEnd:true});
   });
  },[pendingCommand]);
  useEffect(()=>{
-  if(!commandRetry||!guidedRef.current||!foreground||runtime.busy||runtime.blocked||
+  if(!commandRetry||!guidedRef.current||!awake||runtime.busy||runtime.blocked||
      !session||session.status!=='active'||pendingCommand)return;
   const token=++epoch.current;
   setNarrating(true);
@@ -293,7 +311,7 @@ export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLa
   });
  },[commandRetry]);
  useEffect(()=>{
-  if(!choiceRetry||!guidedRef.current||!foreground||runtime.busy||runtime.blocked||
+  if(!choiceRetry||!guidedRef.current||!awake||runtime.busy||runtime.blocked||
      !session||session.status!=='active'||activity?.kind!=='choice')return;
   const token=++epoch.current;
   setNarrating(true);
@@ -307,7 +325,7 @@ export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLa
   });
  },[choiceRetry]);
  const wide=useWide();
- const action=(label:string,fn:()=>void,disabled=runtime.busy||runtime.blocked||!foreground,variant:'normal'|'primary'|'quiet'|'stop'='normal',icon?:MumuIconName)=>{
+ const action=(label:string,fn:()=>void,disabled=runtime.busy||runtime.blocked||!awake,variant:'normal'|'primary'|'quiet'|'stop'='normal',icon?:MumuIconName)=>{
   const fg=disabled?color.disabledText:variant==='primary'?color.onPrimary:variant==='stop'?color.stop:variant==='quiet'?color.primary:color.text;
   return <Pressable accessibilityRole="button" accessibilityState={{disabled}} disabled={disabled} style={[s.button,variant==='primary'&&s.primary,variant==='quiet'&&s.quiet,variant==='stop'&&s.stopBtn,disabled&&s.disabled]} onPress={fn}>
    {icon&&<MumuIcon name={icon} size={variant==='stop'?14:20} tint={fg}/>}
@@ -319,7 +337,7 @@ export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLa
   <MumuIcon name={icon} size={22} tint={disabled?color.disabledText:color.text}/>
   <Text style={[s.tileText,disabled&&{color:color.disabledText}]}>{label}</Text>
  </Pressable>;
- const notReady=runtime.busy||runtime.blocked||!foreground;
+ const notReady=runtime.busy||runtime.blocked||!awake;
  const mumuState=mumuTutorStateFor({sessionStatus:session?.status??null,listening:mic.listening||commandMic.listening,
   processing:mic.capturePhase==='processing'||commandMic.capturePhase==='processing',narrating,outputs:runtime.outputs});
  // --- Mumu Talk V3 layout: the same session instance drives Today, Course, the full-screen class and Settings.
@@ -472,6 +490,8 @@ export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLa
   {messageCards}
   {showReading&&<Text style={s.reading}>{reading?`${reading.reading}\n${reading.approximateSyllables.join(' · ')}\n${reading.prominentSyllableIndex!==null?readingAidCopy[known].emphasis+': '+reading.approximateSyllables[reading.prominentSyllableIndex]+'\n':''}${reading.stressAndArticulation}\n${readingAidCopy[known].disclaimer}`:readingAidCopy[known].unavailable}</Text>}
   {pendingCommandBlock}
+  {screenOffOn&&<View style={s.noteBox}><Text style={s.noteWarn}>{u.screenOffActive}</Text></View>}
+  {!!screenOffIssue&&<Text accessibilityRole="alert" style={s.warning}>{screenOffIssue}</Text>}
   {narrating&&<Text style={s.noteCenter}>{u.micClosed}</Text>}
   <Text style={s.noteCenter}>{u.notScored}</Text>
   {(mic.available||commandMic.available)&&<Text style={s.noteCenter}>{unverifiedInputCopy[ui]}</Text>}
@@ -597,6 +617,7 @@ export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLa
    <View style={[s.switch,guided&&s.switchOn]}><View style={[s.knob,guided&&s.knobOn]}/></View>
   </Pressable>}
   {runtime.value&&<Text style={s.note}>{u.guideSub} · {playbackRate.toFixed(2)}×. {guideCopy[ui].notice}</Text>}
+  {!!screenOffIssue&&<Text accessibilityRole="alert" style={s.warning}>{screenOffIssue}</Text>}
   {extra}
   {session&&session.known!==nativeLanguage&&session.status!=='finished'&&<Text style={s.warning}>{c[27]}: {session.known}</Text>}
   {session&&summary&&session.status==='finished'&&!showSummary?<View style={s.cardBox}>

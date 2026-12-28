@@ -32,7 +32,12 @@ For physical iPhones, internal ad hoc provisioning or TestFlight requires approp
 6. **Audio routes**: built-in phone mic, wired earbuds, AirPods, generic Bluetooth HFP headset, and Ray-Ban glasses only as generic Bluetooth device when recognized; compare requested vs actual route (native route bridge still pending).
 7. **Accessibility**: test one-step vs full-context, subtitles and hidden transcript, low-stimulation, speech rate, longer breaks, correction on request, adult language, VoiceOver / TalkBack.
 8. **Reliability**: native launch, crash logs, battery/CPU, local storage migration, latency from prompt end to mic readiness, locale-specific quality, and any device-dependent limitations.
-9. **Locked screen**: currently unsupported and intentionally not enabled. Evaluate native iOS AVAudioSession and Android foreground service requirements and platform policy before promising or enabling.
+9. **Locked screen / screen off**:
+   - **Android:** experimental opt-in since 2026-12-28 («Clase con pantalla apagada», off by default, requested by the owner on the V3 review branch).
+     - A guided class can keep running with the screen off through the local module `mobile/modules/voicefirst-screen-off`: a private foreground service of type `microphone`, a persistent notification with «Detener», a wake lock limited to 2 h, and a headless JS task so React Native timers keep running.
+     - The service records nothing. The on-device recognizer remains the only microphone user, and only during the learner's turns.
+     - **Unverified on real devices.** To check: Android 13/14/15, lock and unlock, notification «Detener», calls, Bluetooth/headsets, battery, and whether the on-device recognizer accepts audio with the screen off.
+   - **iOS:** still unsupported (no `UIBackgroundModes`). The class pauses when the screen turns off.
 
 
 ## Bloque 18: APK offline CI generado, aceptación física pendiente (2026-10-17)

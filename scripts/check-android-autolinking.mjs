@@ -28,5 +28,9 @@ for(const [index,module] of output.modules.entries()){
 const moduleListed=output.modules.some(m=>JSON.stringify(m).includes('voicefirst-audio-route')||
  JSON.stringify(m).includes('VoiceFirstAudioRouteModule'));
 if(!moduleListed)invalid.push({module:'VoiceFirstAudioRoute',reason:'Local input route observer not registered with Android autolinking'});
+// The opt-in screen-off class service must be linked too, or the setting would silently do nothing.
+const screenOffListed=output.modules.some(m=>JSON.stringify(m).includes('voicefirst-screen-off')||
+ JSON.stringify(m).includes('VoiceFirstScreenOffModule'));
+if(!screenOffListed)invalid.push({module:'VoiceFirstScreenOff',reason:'Opt-in screen-off class service not registered with Android autolinking'});
 if(invalid.length){console.error('Invalid Expo Android autolinking:',JSON.stringify(invalid));process.exit(1);}
 console.log('Native Android Expo autolinking metadata has valid publication versions.');

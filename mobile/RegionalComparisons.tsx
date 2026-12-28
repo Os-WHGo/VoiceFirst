@@ -16,7 +16,7 @@ const regionLabels=(u:PracticeUiText):Record<LanguageVariant,string>=>({
 const styles=StyleSheet.create({wrap:{backgroundColor:'#FFFFFF',borderRadius:13,borderColor:'#DCE6ED',borderWidth:1,padding:17,gap:11,marginTop:12},
   title:{color:'#182941',fontSize:18,fontFamily:'Nunito-Bold'},sub:{color:'#53657A',fontSize:12,lineHeight:19,fontFamily:'DMSans-Regular'},
   cue:{color:'#182941',fontSize:16,lineHeight:23,fontFamily:'Nunito-Bold'},region:{color:'#53657A',fontSize:12,fontFamily:'Nunito-Bold'},row:{flexDirection:'row',flexWrap:'wrap',gap:8},
-  item:{padding:12,borderWidth:1,borderColor:'#DCE6ED',borderRadius:12,gap:5},button:{borderWidth:1,borderColor:'#DCE6ED',borderRadius:12,padding:10,minHeight:44,justifyContent:'center'},buttonOn:{backgroundColor:'#D8F0FA'},btnText:{color:'#182941',fontSize:12,fontFamily:'Nunito-Bold'},warn:{color:'#754222',fontSize:12,fontFamily:'DMSans-Regular'}});
+  item:{padding:12,borderWidth:1,borderColor:'#DCE6ED',borderRadius:12,gap:5},button:{borderWidth:1,borderColor:'#DCE6ED',borderRadius:12,padding:10,minHeight:44,justifyContent:'center'},buttonOn:{backgroundColor:'#D8F0FA'},primary:{backgroundColor:'#C84436',borderRadius:14,minHeight:52,paddingHorizontal:16,alignItems:'center',justifyContent:'center'},primaryText:{color:'#FFFFFF',fontFamily:'Nunito-Bold',fontSize:15,textAlign:'center'},btnText:{color:'#182941',fontSize:12,fontFamily:'Nunito-Bold'},warn:{color:'#754222',fontSize:12,fontFamily:'DMSans-Regular'}});
 function Action({text,onPress,chosen=false}:{text:string;onPress:()=>void;chosen?:boolean}){
   return <Pressable accessibilityRole="button" accessibilityState={{selected:chosen}} onPress={onPress} style={[styles.button,chosen&&styles.buttonOn]}><Text style={styles.btnText}>{text}</Text></Pressable>;
 }
@@ -61,7 +61,7 @@ export function RegionalComparisons({target,interfaceLanguage='es',nativeLanguag
       <Text style={styles.region}>{u.regCompare}</Text>
       <View style={styles.row}>{variantsFor(target).filter(v=>v!==selected.primary).map(v=><Action key={v} text={label[v]} chosen={selected.compare.includes(v)} onPress={()=>save({...selected,compare:selected.compare.includes(v)?selected.compare.filter(x=>x!==v):[...selected.compare,v]})}/>)}</View>
       <View style={styles.row}>
-        <Action text={compareNow?u.regHideComparisons:u.regShowComparisons} onPress={()=>{void Speech.stop();setCompareNow(x=>!x);}}/>
+        <Pressable accessibilityRole="button" accessibilityState={{expanded:compareNow}} onPress={()=>{void Speech.stop();setCompareNow(x=>!x);}} style={({pressed})=>[styles.primary,pressed&&{opacity:0.8}]}><Text style={styles.primaryText}>{compareNow?u.regHideComparisons:u.regShowComparisons}</Text></Pressable>
         <Action text={selected.display==='always'?u.regAutoOn:u.regAutoOff} onPress={()=>save({...selected,display:selected.display==='always'?'on-demand':'always'})} chosen={selected.display==='always'}/>
       </View>
       {examples.map(s=><View key={s.id} style={styles.item}>
