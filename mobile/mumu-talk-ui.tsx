@@ -1,0 +1,231 @@
+/** Mumu Talk design system, visual direction V3 «Planeta MUMU» (light theme, coral primary, MUMU sky/violet).
+ * Tokens and components follow the designer's kit (kit/components/tokens.ts, MumuUI.tsx, Icon.tsx); fonts are
+ * bundled locally (Nunito Bold, DM Sans — SIL OFL 1.1, licences in assets/v3/fonts). Presentation only: nothing
+ * here opens audio or the microphone.
+ */
+import React, {type ReactNode} from 'react';
+import {Image, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type ImageSourcePropType, type ImageStyle, type StyleProp, type TextStyle, type ViewStyle} from 'react-native';
+import {useFonts} from 'expo-font';
+
+export const color = {
+  background: '#FBFCFE', surface: '#FFFFFF', text: '#182941', secondaryText: '#53657A', border: '#DCE6ED',
+  primary: '#C84436', onPrimary: '#FFFFFF', primaryTint: '#D8F0FA', sky: '#6EC6F0', skyStrong: '#47AADA',
+  disabled: '#E8EDF1', disabledText: '#526277', stop: '#AF3028', stopBorder: '#C84436',
+  correct: '#176A53', correctTint: '#D9F1E9', warning: '#754222', warningTint: '#FFF2E9',
+  mouse: '#6EC6F0', cat: '#966CE6', cream: '#FFF0D4', blush: '#FF8FA3', outline: '#4A1F1E',
+  /** Navy ink behind the Makers Unbound logo in the intro storyboard. */
+  ink: '#182941', inputBorder: '#7A8CA0', rowFill: '#F3F6F9',
+} as const;
+export const space = {xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32} as const;
+export const radius = {small: 8, button: 14, card: 13} as const;
+/** Minimum 44 for any target; primary buttons 52, secondary 48, stop 46 (DIRECCION V3). */
+export const touch = {minimum: 44, secondary: 48, stop: 46, button: 52, row: 54, tab: 51} as const;
+export const fonts = {regular: 'DMSans-Regular', regularBold: 'DMSans-Bold', bold: 'Nunito-Bold', display: 'Nunito-Bold'} as const;
+export const type = {
+  caption: {fontSize: 12, lineHeight: 17, fontFamily: fonts.regular},
+  small: {fontSize: 13, lineHeight: 19, fontFamily: fonts.regular},
+  body: {fontSize: 15, lineHeight: 22, fontFamily: fonts.regular},
+  label: {fontSize: 15, lineHeight: 20, fontFamily: fonts.bold},
+  title: {fontSize: 22, lineHeight: 27, fontFamily: fonts.bold},
+  screen: {fontSize: 34, lineHeight: 38, fontFamily: fonts.bold, letterSpacing: -0.8},
+  phrase: {fontSize: 42, lineHeight: 48, fontFamily: fonts.bold},
+  kicker: {fontSize: 12, lineHeight: 16, fontFamily: fonts.regularBold, letterSpacing: 0.8, textTransform: 'uppercase'},
+} as const satisfies Record<string, TextStyle>;
+/** Wide (tablet / desktop web) layout with the side rail, as in the 1440×900 mockups. */
+export const WIDE = 840;
+export function useWide(): boolean { return useWindowDimensions().width >= WIDE; }
+
+/** Loads the bundled fonts. Resolves to true on error too, so text falls back to the system face instead of blocking. */
+export function useMumuFonts(): boolean {
+  const [loaded, error] = useFonts({
+    'Nunito-Bold': require('./assets/v3/fonts/Nunito_700Bold.ttf'),
+    'DMSans-Regular': require('./assets/v3/fonts/DMSans_400Regular.ttf'),
+    'DMSans-Bold': require('./assets/v3/fonts/DMSans_700Bold.ttf'),
+  });
+  return loaded || !!error;
+}
+
+const icons = {
+  arrow: require('./assets/v3/icons/arrow.png'), book: require('./assets/v3/icons/book.png'), chat: require('./assets/v3/icons/chat.png'),
+  check: require('./assets/v3/icons/check.png'), chevron: require('./assets/v3/icons/chevron.png'), close: require('./assets/v3/icons/close.png'),
+  folder: require('./assets/v3/icons/folder.png'), globe: require('./assets/v3/icons/globe.png'), home: require('./assets/v3/icons/home.png'),
+  lab: require('./assets/v3/icons/lab.png'), lock: require('./assets/v3/icons/lock.png'), mic: require('./assets/v3/icons/mic.png'),
+  mic_off: require('./assets/v3/icons/mic_off.png'), pause: require('./assets/v3/icons/pause.png'), pin: require('./assets/v3/icons/pin.png'),
+  play: require('./assets/v3/icons/play.png'), practice: require('./assets/v3/icons/practice.png'), prag: require('./assets/v3/icons/prag.png'),
+  repeat: require('./assets/v3/icons/repeat.png'), settings: require('./assets/v3/icons/settings.png'), sound: require('./assets/v3/icons/sound.png'),
+  speed: require('./assets/v3/icons/speed.png'), stop: require('./assets/v3/icons/stop.png'),
+} satisfies Record<string, ImageSourcePropType>;
+export type MumuIconName = keyof typeof icons;
+/** Decorative icon (hidden from screen readers): every control that carries one also has a text label. */
+export function MumuIcon({name, size = 24, tint = color.text, style}: {name: MumuIconName; size?: number; tint?: string; style?: StyleProp<ImageStyle>}) {
+  return <Image accessible={false} accessibilityElementsHidden importantForAccessibility="no" source={icons[name]} resizeMode="contain" style={[{width: size, height: size, tintColor: tint}, style]}/>;
+}
+export const planetArt = require('./assets/v3/art/planet-mumu.jpg');
+export const makersUnboundLogo = require('./assets/v3/art/makers-unbound-official.png');
+
+type Variant = 'primary' | 'secondary' | 'quiet' | 'stop';
+export function Btn({label, onPress, variant = 'secondary', disabled = false, icon, hint, style, a11yLabel}:
+  {label: string; onPress: () => void; variant?: Variant; disabled?: boolean; icon?: MumuIconName; hint?: string; style?: StyleProp<ViewStyle>; a11yLabel?: string}) {
+  const fg = disabled ? color.disabledText : variant === 'primary' ? color.onPrimary : variant === 'stop' ? color.stop : variant === 'quiet' ? color.primary : color.text;
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={a11yLabel} accessibilityHint={hint} accessibilityState={{disabled}} disabled={disabled} onPress={onPress}
+      style={({pressed}) => [s.btn, s[variant], disabled && s.btnDisabled, pressed && !disabled && s.pressed, style]}>
+      {icon && <MumuIcon name={icon} size={20} tint={fg}/>}
+      <Text style={[type.label, {color: fg, flexShrink: 1, textAlign: 'center'}]}>{label}</Text>
+    </Pressable>
+  );
+}
+export function Chip({label, active, onPress, disabled = false}: {label: string; active: boolean; onPress: () => void; disabled?: boolean}) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityState={{selected: active, disabled}} disabled={disabled} onPress={onPress}
+      style={({pressed}) => [s.chip, active && s.chipOn, disabled && s.btnDisabled, pressed && !disabled && s.pressed]}>
+      <Text style={[active ? type.label : type.body, {color: disabled ? color.disabledText : color.text}]}>{label}</Text>
+    </Pressable>
+  );
+}
+export function Card({children, style}: {children: ReactNode; style?: StyleProp<ViewStyle>}) {
+  return <View style={[s.card, style]}>{children}</View>;
+}
+export function Kicker({children, style}: {children: ReactNode; style?: StyleProp<TextStyle>}) {
+  return <Text style={[type.kicker, {color: color.secondaryText}, style]}>{children}</Text>;
+}
+/** Large screen title with the coral underline of the mockups. */
+export function ScreenTitle({title, sub, underline = true}: {title: string; sub?: string; underline?: boolean}) {
+  return <View style={s.screenHead}>
+    <Text accessibilityRole="header" style={[type.screen, {color: color.text}]}>{title}</Text>
+    {underline && <View style={s.underline}/>}
+    {!!sub && <Text style={[type.body, {color: color.secondaryText}]}>{sub}</Text>}
+  </View>;
+}
+export function H2({children}: {children: ReactNode}) {
+  return <Text accessibilityRole="header" style={[type.title, {color: color.text}]}>{children}</Text>;
+}
+export function Body({children, muted = false, style}: {children: ReactNode; muted?: boolean; style?: StyleProp<TextStyle>}) {
+  return <Text style={[type.body, {color: muted ? color.secondaryText : color.text}, style]}>{children}</Text>;
+}
+export function Small({children, style}: {children: ReactNode; style?: StyleProp<TextStyle>}) {
+  return <Text style={[type.small, {color: color.secondaryText}, style]}>{children}</Text>;
+}
+/** Notice in warning tint with the coral rule (synthetic voice, scope limits, device caveats). */
+export function Note({children, style}: {children: ReactNode; style?: StyleProp<ViewStyle>}) {
+  return <View style={[s.note, style]}><Text style={[type.small, {color: color.warning}]}>{children}</Text></View>;
+}
+export function Pill({label}: {label: string}) {
+  return <View style={s.pill}><Text style={[type.caption, {fontFamily: fonts.regularBold, color: color.secondaryText, letterSpacing: 0.6, fontSize: 11}]} numberOfLines={1}>{label.toUpperCase()}</Text></View>;
+}
+export function ListRow({title, subtitle, onPress, icon, disabled = false, external = false}:
+  {title: string; subtitle?: string; onPress?: () => void; icon?: MumuIconName; disabled?: boolean; external?: boolean}) {
+  const body = <>
+    {icon && <View style={s.rowIcon}><MumuIcon name={icon} size={20} tint={color.skyStrong}/></View>}
+    <View style={{flex: 1, minWidth: 0, gap: 2}}>
+      <Text style={[type.label, {color: disabled ? color.disabledText : color.text}]}>{title}</Text>
+      {!!subtitle && <Text style={[type.small, {color: color.secondaryText}]}>{subtitle}</Text>}
+    </View>
+    {onPress && (external ? <MumuIcon name="arrow" size={18} tint={color.text} style={{transform: [{rotate: '-45deg'}]}}/> : <MumuIcon name="chevron" size={18} tint={color.secondaryText}/>)}
+  </>;
+  return onPress
+    ? <Pressable accessibilityRole={external ? 'link' : 'button'} accessibilityState={{disabled}} disabled={disabled} onPress={onPress} style={({pressed}) => [s.listRow, pressed && !disabled && s.pressed]}>{body}</Pressable>
+    : <View style={s.listRow}>{body}</View>;
+}
+export type VoiceTone = 'speaking' | 'listening' | 'processing' | 'paused' | 'unavailable' | 'idle' | 'correct';
+export const voiceDot = (tone: VoiceTone) => tone === 'listening' || tone === 'correct' ? color.correct : tone === 'speaking' ? color.skyStrong
+  : tone === 'processing' || tone === 'unavailable' ? '#C77A2E' : color.secondaryText;
+/** Voice state is explicit text, never colour alone. */
+export function VoiceStatus({tone, label}: {tone: VoiceTone; label: string}) {
+  return <View accessibilityLiveRegion="polite" style={s.voiceLine}>
+    <View style={[s.dot, {backgroundColor: voiceDot(tone)}]}/>
+    <Text style={[type.label, {color: color.text, flexShrink: 1}]}>{label}</Text>
+  </View>;
+}
+export function ProgressBar({value, total, label, style}: {value: number; total: number; label?: string; style?: StyleProp<ViewStyle>}) {
+  const max = Math.max(1, total), now = Math.max(0, Math.min(value, max));
+  return <View accessible accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{min: 0, max, now}} style={[s.progress, style]}>
+    <View style={[s.progressFill, {width: `${now / max * 100}%`}]}/>
+  </View>;
+}
+/** Always-visible stop control: halts MUMU's voice and the microphone. */
+export function StopBar({label, hint, onPress, style}: {label: string; hint: string; onPress: () => void; style?: StyleProp<ViewStyle>}) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityHint={hint} onPress={onPress} style={({pressed}) => [s.stopBar, style, pressed && s.pressed]}>
+      <MumuIcon name="stop" size={14} tint={color.stop}/>
+      <Text style={[type.label, {color: color.stop, flexShrink: 1, textAlign: 'center', fontSize: 14}]}>{label}</Text>
+    </Pressable>
+  );
+}
+/** Switch look for a Pressable row (the Pressable owns role="switch" and the checked state). */
+export function SwitchMark({on}: {on: boolean}) {
+  return <View style={[s.switch, on && s.switchOn]}><View style={[s.knob, on && s.knobOn]}/></View>;
+}
+/** Brand line of the main screens: «Mumu Talk» + sky dash, «MAKERS UNBOUND», and the private-beta pill. */
+export function BrandHeader({brand, maker, beta, pill = true}: {brand: string; maker: string; beta: string; pill?: boolean}) {
+  return <View style={s.brandRow}>
+    <View style={{flexShrink: 1}}>
+      <View style={{flexDirection: 'row', alignItems: 'flex-start', gap: 3}}>
+        <Text style={[type.title, {color: color.text, fontSize: 24, lineHeight: 30}]} numberOfLines={1}>{brand}</Text>
+        <View style={s.dash}/>
+      </View>
+      <Text style={[type.kicker, {color: color.secondaryText, fontSize: 10, letterSpacing: 1}]} numberOfLines={1}>{maker}</Text>
+    </View>
+    {pill && <Pill label={beta}/>}
+  </View>;
+}
+/** Header of second-level screens: back chevron, centred title with the sky dash, beta pill. */
+export function SubHeader({title, onBack, backLabel, beta}: {title: string; onBack: () => void; backLabel: string; beta: string}) {
+  return <View style={s.subHead}>
+    <Pressable accessibilityRole="button" accessibilityLabel={backLabel} onPress={onBack} style={({pressed}) => [s.square, pressed && s.pressed]}>
+      <MumuIcon name="chevron" size={20} tint={color.text} style={{transform: [{rotate: '180deg'}]}}/>
+    </Pressable>
+    <View style={s.subTitleBox}>
+      <Text style={[type.label, {color: color.text, fontSize: 17, lineHeight: 22, textAlign: 'center', flexShrink: 1}]} numberOfLines={1}>{title}</Text>
+      <View style={s.dash}/>
+    </View>
+    <Pill label={beta}/>
+  </View>;
+}
+/** The Planeta MUMU scene (welcome and Today only, never in class). MUMU stands free on the landscape: no circle. */
+export function PlanetScene({children, height = 190, style}: {children?: ReactNode; height?: number; style?: StyleProp<ViewStyle>}) {
+  return <View style={[s.planet, {height}, style]}>
+    <Image accessible={false} source={planetArt} resizeMode="cover" style={[StyleSheet.absoluteFill, {width: '100%', height: '100%'}]}/>
+    <View style={s.planetMumu}>{children}</View>
+  </View>;
+}
+export const fill = (template: string, values: Readonly<Record<string, string | number>>) =>
+  template.replace(/\{(\w+)\}/g, (m, k: string) => (k in values ? String(values[k]) : m));
+
+export const s = StyleSheet.create({
+  btn: {minHeight: touch.button, paddingHorizontal: 16, paddingVertical: 11, borderRadius: radius.button, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8},
+  primary: {backgroundColor: color.primary, borderColor: color.primary},
+  secondary: {backgroundColor: color.surface, borderColor: color.border, minHeight: touch.secondary},
+  quiet: {backgroundColor: 'transparent', borderColor: 'transparent', minHeight: touch.minimum},
+  stop: {backgroundColor: color.surface, borderColor: color.stopBorder, minHeight: touch.stop},
+  btnDisabled: {backgroundColor: color.disabled, borderColor: color.border},
+  pressed: {opacity: 0.76},
+  chip: {minHeight: touch.minimum, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9, justifyContent: 'center', borderWidth: 1, borderColor: color.border, backgroundColor: color.surface},
+  chipOn: {borderColor: color.skyStrong, backgroundColor: color.primaryTint},
+  card: {backgroundColor: color.surface, borderColor: color.border, borderWidth: 1, borderRadius: radius.card, padding: space.lg, gap: space.sm},
+  screenHead: {gap: 6},
+  underline: {width: 44, height: 4, borderRadius: 2, backgroundColor: color.primary, marginTop: 2, marginBottom: 6},
+  note: {backgroundColor: color.warningTint, borderLeftWidth: 3, borderLeftColor: color.primary, borderRadius: 6, paddingVertical: 9, paddingHorizontal: 12},
+  pill: {backgroundColor: '#EEF3F6', borderRadius: 7, paddingHorizontal: 9, paddingVertical: 5, flexShrink: 0},
+  listRow: {minHeight: touch.row, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: 10, paddingHorizontal: 12, backgroundColor: color.rowFill, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.border},
+  rowIcon: {width: 38, height: 38, borderRadius: 9, backgroundColor: color.primaryTint, alignItems: 'center', justifyContent: 'center'},
+  voiceLine: {flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', paddingVertical: 4},
+  dot: {width: 9, height: 9, borderRadius: 5},
+  progress: {height: 6, backgroundColor: color.border, borderRadius: 4, overflow: 'hidden'},
+  progressFill: {height: '100%', backgroundColor: color.skyStrong, borderRadius: 4},
+  stopBar: {minHeight: touch.stop, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: radius.button,
+    borderWidth: 1.5, borderColor: color.stopBorder, backgroundColor: color.surface, paddingHorizontal: 14},
+  switch: {width: 44, height: 26, borderRadius: 13, backgroundColor: '#C9D4DD', padding: 3, justifyContent: 'center'},
+  switchOn: {backgroundColor: color.skyStrong},
+  knob: {width: 20, height: 20, borderRadius: 10, backgroundColor: color.surface},
+  knobOn: {alignSelf: 'flex-end'},
+  brandRow: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12},
+  dash: {width: 9, height: 3, borderRadius: 2, backgroundColor: color.sky, marginTop: 7},
+  subHead: {flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52},
+  subTitleBox: {flex: 1, flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-start', gap: 3},
+  square: {width: 44, height: 44, borderRadius: 10, borderWidth: 1, borderColor: color.border, backgroundColor: color.surface, alignItems: 'center', justifyContent: 'center'},
+  planet: {borderRadius: 16, overflow: 'hidden', backgroundColor: '#DDF2FC', justifyContent: 'flex-end', alignItems: 'center'},
+  planetMumu: {alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 6},
+});
+/** Web preview: there is no local speech recognition there, so the app never pretends to listen. */
+export const isWeb = Platform.OS === 'web';

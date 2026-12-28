@@ -1,0 +1,1182 @@
+{
+ "schema": "voicefirst.mumu-face-manifest.v1",
+ "status": "prototype — art generated outside this repo; owner approval and distribution permission pending",
+ "palette": {
+  "mouse": "#6EC6F0",
+  "cat": "#966CE6",
+  "cream": "#FFF0D4",
+  "blush": "#FF8FA3",
+  "outline": "#4A1F1E",
+  "name": "sky-violet"
+ },
+ "canvas": {
+  "width": 384,
+  "height": 384
+ },
+ "anchor": {
+  "name": "nose",
+  "x": 192,
+  "y": 196
+ },
+ "reference": {
+  "earSpan": 259.0
+ },
+ "sources": {
+  "master": {
+   "file": "MUMU_00_Cara_Neutral_Maestra.png",
+   "sha256": "6d0ee12f4b85ecbcf2610d4a02c2b2747649118118f7eb6d50c20d02987bb495",
+   "size": [
+    1024,
+    1024
+   ],
+   "alphaPresent": true
+  },
+  "expressions": {
+   "file": "MUMU_01_Expresiones_4x4.png",
+   "grid": [
+    4,
+    4
+   ],
+   "sha256": "ffec7219da7fd862b3f322879351fa408e306a50c599f8ec31d3323e320af3b9",
+   "size": [
+    1344,
+    756
+   ],
+   "alphaPresent": true
+  },
+  "mouths": {
+   "file": "MUMU_02_Bocas_LipSync_4x3.png",
+   "grid": [
+    4,
+    3
+   ],
+   "sha256": "e2cfaf38d254f81d73e97c048655d8f4996dc056ee3c8c15522a87a76029a211",
+   "size": [
+    1344,
+    756
+   ],
+   "alphaPresent": true
+  },
+  "eyes": {
+   "file": "MUMU_03_Ojos_4x3.png",
+   "grid": [
+    4,
+    3
+   ],
+   "sha256": "ebc6ef6334869d07cc76fc5923dcd9586325c5dd42d5c7271974bc799712df3a",
+   "size": [
+    1344,
+    756
+   ],
+   "alphaPresent": true
+  }
+ },
+ "base": {
+  "file": "sprites/base_master.png",
+  "darkFile": "sprites-dark/base_master.png"
+ },
+ "expressions": [
+  {
+   "id": "EXP00",
+   "name": "neutral",
+   "label": {
+    "es": "Neutral",
+    "en": "Neutral"
+   },
+   "eyesClosed": false,
+   "index": 0,
+   "file": "sprites/expressions/EXP00.png",
+   "darkFile": "sprites-dark/expressions/EXP00.png",
+   "qa": {
+    "row": 0,
+    "col": 0,
+    "noseInCell": [
+     168.95,
+     134.4
+    ],
+    "scaleApplied": 1.4,
+    "clippedSides": [],
+    "upscaleWarning": true,
+    "noseMatchScore": 0.965,
+    "bleedFragmentsRemoved": 0,
+    "flatCuts": [],
+    "needsRedraw": false
+   }
+  },
+  {
+   "id": "EXP01",
+   "name": "happy",
+   "label": {
+    "es": "Contento",
+    "en": "Happy"
+   },
+   "eyesClosed": false,
+   "index": 1,
+   "file": "sprites/expressions/EXP01.png",
+   "darkFile": "sprites-dark/expressions/EXP01.png",
+   "qa": {
+    "row": 0,
+    "col": 1,
+    "noseInCell": [
+     168.95,
+     131.82
+    ],
+    "scaleApplied": 1.4,
+    "clippedSides": [],
+    "upscaleWarning": true,
+    "noseMatchScore": 0.958,
+    "bleedFragmentsRemoved": 0,
+    "flatCuts": [],
+    "needsRedraw": false
+   }
+  },
+  {
+   "id": "EXP02",
+   "name": "wave_hello",
+   "label": {
+    "es": "Saluda",
+    "en": "Waves hello"
+   },
+   "eyesClosed": false,
+   "index": 2,
+   "file": "sprites/expressions/EXP02.png",
+   "darkFile": "sprites-dark/expressions/EXP02.png",
+   "qa": {
+    "row": 0,
+    "col": 2,
+    "noseInCell": [
+     167.45,
+     131.82
+    ],
+    "scaleApplied": 1.4309,
+    "clippedSides": [],
+    "upscaleWarning": true,
+    "noseMatchScore": 0.91,
+    "bleedFragmentsRemoved": 0,
+    "flatCuts": [
+     {
+      "side": "bottom",
+      "at": 182,
+      "length": 55
+     }
+    ],
+    "needsRedraw": true
+   }
+  },
+  {
+   "id": "EXP03",
+   "name": "raise_paw",
+   "label": {
+    "es": "Levanta la pata (tu turno)",
+    "en": "Raises paw (your turn)"
+   },
+   "eyesClosed": false,
+   "index": 3,
+   "file": "sprites/expressions/EXP03.png",
+   "darkFile": "sprites-dark/expressions/EXP03.png",
+   "qa": {
+    "row": 0,
+    "col": 3,
+    "noseInCell": [
+     178.45,
+     135.82
+    ],
+    "scaleApplied": 1.4309,
+    "clippedSides": [],
+    "upscaleWarning": true,
+    "noseMatchScore": 0.875,
+    "bleedFragmentsRemoved": 0,
+    "flatCuts": [
+     {
+      "side": "bottom",
+      "at": 183,
+      "length": 15
+     }
+    ],
+    "needsRedraw": true
+   }
+  },
+  {
+   "id": "EXP04",
+   "name": "attentive",
+   "label": {
+    "es": "Atento",
+    "en": "Attentive"
+   },
+   "eyesClosed": false,
+   "index": 4,
+   "file": "sprites/expressions/EXP04.png",
+   "darkFile": "sprites-dark/expressions/EXP04.png",
+   "qa": {
+    "row": 1,
+    "col": 0,
+    "noseInCell": [
+     169.45,
+     130.4
+    ],
+    "scaleApplied": 1.4,
+    "clippedSides": [],
+    "upscaleWarning": true,
+    "noseMatchScore": 0.965,
+    "bleedFragmentsRemoved": 0,
+    "flatCuts": [],
+    "needsRedraw": false
+   }
+  },
+  {
+   "id": "EXP05",
+   "name": "thinking",
+   "label": {
+    "es": "Pensando",
+    "en": "Thinking"
+   },
+   "eyesClosed": false,
+   "index": 5,
+   "file": "sprites/expressions/EXP05.png",
+   "darkFile": "sprites-dark/expressions/EXP05.png",
+   "qa": {
+    "row": 1,
+    "col": 1,
+    "noseInCell": [
+     174.95,
+     124.82
+    ],
+    "scaleApplied": 1.4231,
+    "clippedSides": [
+     "bottom"
+    ],
+    "upscaleWarning": true,
+    "noseMatchScore": 0.937,
+    "bleedFragmentsRemoved": 0,
+    "flatCuts": [],
+    "needsRedraw": true
+   }
+  },
+  {
+   "id": "EXP06",
+   "name": "unsure",
+   "label": {
+    "es": "Dudoso",
+    "en": "Unsure"
+   },
+   "eyesClosed": false,
+   "index": 6,
+   "file": "sprites/expressions/EXP06.png",
+   "darkFile": "sprites-dark/expressions/EXP06.png",
+   "qa": {
+    "row": 1,
+    "col": 2,
+    "noseInCell": [
+     174.45,
+     130.4
+    ],
+    "scaleApplied": 1.4469,
+    "clippedSides": [],
+    "upscaleWarning": true,
+    "noseMatchScore": 0.897,
+    "bleedFragmentsRemoved": 0,
+    "flatCuts": [],
+    "needsRedraw": false
+   }
+  },
+  {
+   "id": "EXP07",
+   "name": "explaining",
+   "label": {
+    "es": "Explicando",
+    "en": "Explaining"
+   },
+   "eyesClosed": false,
+   "index": 7,
+   "file": "sprites/expressions/EXP07.png",
+   "darkFile": "sprites-dark/expressions/EXP07.png",
+   "qa": {
+    "row": 1,
+    "col": 3,
+    "noseInCell": [
+     167.95,
+     129.82
+    ],
+    "scaleApplied": 1.4076,
+    "clippedSides": [
+     "bottom"
+    ],
+    "upscaleWarning": true,
+    "noseMatchScore": 0.95,
+    "bleedFragmentsRemoved": 0,
+    "flatCuts": [],
+    "needsRedraw": true
+   }
+  },
+  {
+   "id": "EXP08",
+   "name": "surprised",
+   "label": {
+    "es": "Sorprendido",
+    "en": "Surprised"
+   },
+   "eyesClosed": false,
+   "index": 8,
+   "file": "sprites/expressions/EXP08.png",
+   "darkFile": "sprites-dark/expressions/EXP08.png",
+   "qa": {
+    "row": 2,
+    "col": 0,
+    "noseInCell": [
+     169.95,
+     126.82
+    ],
+    "scaleApplied": 1.4076,
+    "clippedSides": [],
+    "upscaleWarning": true,
+    "noseMatchScore": 0.964,
+    "bleedFragmentsRemoved": 0,
+    "flatCuts": [],
+    "needsRedraw": false
+   }
+  },
+  {
+   "id": "EXP09",
+   "name": "confused",
+   "label": {
+    "es": "Confundido",
+    "en": "Confused"
+   },
+   "eyesClosed": false,
+   "index": 9,
+   "file": "sprites/expressions/EXP09.png",
+   "darkFile": "sprites-dark/expressions/EXP09.png",
+   "qa": {
+    "row": 2,
+    "col": 1,
+    "noseInCell": [
+     176.45,
+     129.4
+    ],
+    "scaleApplied": 1.4469,
+    "clippedSides": [
+     "top"
+    ],
+    "upscaleWarning": true,
+    "noseMatchScore": 0.904,
+    "bleedFragmentsRemoved": 1,
+    "flatCuts": [
+     {
+      "side": "bottom",
+      "at": 1,
+      "length": 18
+     }
+    ],
+    "needsRedraw": true
+   }
+  },
+  {
+   "id": "EXP10",
+   "name": "hint_wink",
+   "label": {
+    "es": "Guiño de pista",
+    "en": "Hint wink"
+   },
+   "eyesClosed": false,
+   "wink": true,
+   "index": 10,
+   "file": "sprites/expressions/EXP10.png",
+   "darkFile": "sprites-dark/expressions/EXP10.png",
+   "qa": {
+    "row": 2,
+    "col": 2,
+    "noseInCell": [
+     169.45,
+     127.82
+    ],
+    "scaleApplied": 1.4,
+    "clippedSides": [
+     "bottom"
+    ],
+    "upscaleWarning": true,
+    "noseMatchScore": 0.958,
+    "bleedFragmentsRemoved": 0,
+    "flatCuts": [],
+    "needsRedraw": true
+   }
+  },
+  {
+   "id": "EXP11",
+   "name": "encourage",
+   "label": {
+    "es": "¡Tú puedes!",
+    "en": "You can do it"
+   },
+   "eyesClosed": false,
+   "index": 11,
+   "file": "sprites/expressions/EXP11.png",
+   "darkFile": "sprites-dark/expressions/EXP11.png",
+   "qa": {
+    "row": 2,
+    "col": 3,
+    "noseInCell": [
+     168.45,
+     126.82
+    ],
+    "scaleApplied": 1.4076,
+    "clippedSides": [
+     "bottom",
+     "top"
+    ],
+    "upscaleWarning": true,
+    "noseMatchScore": 0.932,
+    "bleedFragmentsRemoved": 1,
+    "flatCuts": [],
+    "needsRedraw": true
+   }
+  },
+  {
+   "id": "EXP12",
+   "name": "celebrate",
+   "label": {
+    "es": "Celebra",
+    "en": "Celebrates"
+   },
+   "eyesClosed": true,
+   "index": 12,
+   "file": "sprites/expressions/EXP12.png",
+   "darkFile": "sprites-dark/expressions/EXP12.png",
+   "qa": {
+    "row": 3,
+    "col": 0,
+    "noseInCell": [
+     169.95,
+     119.24
+    ],
+    "scaleApplied": 1.4,
+    "clippedSides": [
+     "bottom"
+    ],
+    "upscaleWarning": true,
+    "noseMatchScore": 0.923,
+    "bleedFragmentsRemoved": 0,
+    "flatCuts": [],
+    "needsRedraw": true
+   }
+  },
+  {
+   "id": "EXP13",
+   "name": "proud_full_body",
+   "label": {
+    "es": "Orgulloso (cuerpo)",
+    "en": "Proud (full body)"
+   },
+   "eyesClosed": true,
+   "index": 13,
+   "file": "sprites/expressions/EXP13.png",
+   "darkFile": "sprites-dark/expressions/EXP13.png",
+   "qa": {
+    "row": 3,
+    "col": 1,
+    "noseInCell": [
+     171.46,
+     96.51
+    ],
+    "scaleApplied": 1.671,
+    "clippedSides": [
+     "bottom"
+    ],
+    "upscaleWarning": true,
+    "noseMatchScore": 0.948,
+    "bleedFragmentsRemoved": 0,
+    "flatCuts": [],
+    "needsRedraw": true
+   }
+  },
+  {
+   "id": "EXP14",
+   "name": "wave_goodbye",
+   "label": {
+    "es": "Se despide",
+    "en": "Waves goodbye"
+   },
+   "eyesClosed": false,
+   "index": 14,
+   "file": "sprites/expressions/EXP14.png",
+   "darkFile": "sprites-dark/expressions/EXP14.png",
+   "qa": {
+    "row": 3,
+    "col": 2,
+    "noseInCell": [
+     168.95,
+     126.4
+    ],
+    "scaleApplied": 1.3925,
+    "clippedSides": [
+     "bottom",
+     "top"
+    ],
+    "upscaleWarning": true,
+    "noseMatchScore": 0.944,
+    "bleedFragmentsRemoved": 1,
+    "flatCuts": [],
+    "needsRedraw": true
+   }
+  },
+  {
+   "id": "EXP15",
+   "name": "sleepy",
+   "label": {
+    "es": "Dormido (pausa)",
+    "en": "Sleepy (paused)"
+   },
+   "eyesClosed": true,
+   "index": 15,
+   "file": "sprites/expressions/EXP15.png",
+   "darkFile": "sprites-dark/expressions/EXP15.png",
+   "qa": {
+    "row": 3,
+    "col": 3,
+    "noseInCell": [
+     167.95,
+     128.4
+    ],
+    "scaleApplied": 1.4,
+    "clippedSides": [],
+    "upscaleWarning": true,
+    "noseMatchScore": 0.959,
+    "bleedFragmentsRemoved": 0,
+    "flatCuts": [],
+    "needsRedraw": false
+   }
+  }
+ ],
+ "mouths": [
+  {
+   "id": "MOU00",
+   "name": "rest_smile",
+   "viseme": "X",
+   "index": 0,
+   "file": "sprites/mouths/MOU00.png",
+   "darkFile": "sprites-dark/mouths/MOU00.png",
+   "patch": "patches/mouths/MOU00.png",
+   "qa": {
+    "row": 0,
+    "col": 0,
+    "noseInCell": [
+     170.92,
+     176.02
+    ],
+    "scaleApplied": 1.0,
+    "clippedSides": [],
+    "upscaleWarning": false,
+    "noseMatchScore": 0.984,
+    "bleedFragmentsRemoved": 0,
+    "flatCuts": [],
+    "needsRedraw": false
+   }
+  },
+  {
+   "id": "MOU01",
+   "name": "lips_closed",
+   "viseme": "A",
+   "index": 1,
+   "file": "sprites/mouths/MOU01.png",
+   "darkFile": "sprites-dark/mouths/MOU01.png",
+   "patch": "patches/mouths/MOU01.png",
+   "qa": {
+    "row": 0,
+    "col": 1,
+    "noseInCell": [
+     170.92,
+     176.02
+    ],
+    "scaleApplied": 1.0,
+    "clippedSides": [],
+    "upscaleWarning": false,
+    "noseMatchScore": 0.972,
+    "bleedFragmentsRemoved": 0,
+    "flatCuts": [],
+    "needsRedraw": false
+   }
+  },
+  {
+   "id": "MOU02",
+   "name": "open_mid",
+   "viseme": "C",
+   "index": 2,
+   "file": "sprites/mouths/MOU02.png",
+   "darkFile": "sprites-dark/mouths/MOU02.png",
+   "patch": "patches/mouths/MOU02.png",
+   "qa": {
+    "row": 0,
+    "col": 2,
+    "noseInCell": [
+     170.92,
+     176.02
+    ],
+    "scaleApplied": 0.9962,
+    "clippedSides": [],
+    "upscaleWarning": false,
+    "noseMatchScore": 0.983,
+    "bleedFragmentsRemoved": 0,
+    "flatCuts": [],
+    "needsRedraw": false
+   }
+  },
+  {
+   "id": "MOU03",
+   "name": "open_wide",
+   "viseme": "D",
+   "index": 3,
+   "file": "sprites/mouths/MOU03.png",
+   "darkFile": "sprites-dark/mouths/MOU03.png",
+   "patch": "patches/mouths/MOU03.png",
+   "qa": {
+    "row": 0,
+    "col": 3,
+    "noseInCell": [
+     170.42,
+     176.02
+    ],
+    "scaleApplied": 1.0,
+    "clippedSides": [],
+    "upscaleWarning": false,
+    "noseMatchScore": 0.976,
+    "bleedFragmentsRemoved": 0,
+    "flatCuts": [],
+    "needsRedraw": false
+   }
+  },
+  {
+   "id": "MOU04",
+   "name": "teeth_ee",
+   "viseme": "B",
+   "index": 4,
+   "file": "sprites/mouths/MOU04.png",
+   "darkFile": "sprites-dark/mouths/MOU04.png",
+   "patch": "patches/mouths/MOU04.png",
+   "qa": {
+    "row": 1,
+    "col": 0,
+    "noseInCell": [
+     170.92,
+     176.02
+    ],
+    "scaleApplied": 1.0,
+    "clippedSides": [],
+    "upscaleWarning": false,
+    "noseMatchScore": 0.989,
+    "bleedFragmentsRemoved": 0,
+    "flatCuts": [],
+    "needsRedraw": false
+   }
+  },
+  {
+   "id": "MOU05",
+   "name": "round_o",
+   "viseme": "E",
+   "index": 5,
+   "file": "sprites/mouths/MOU05.png",
+   "darkFile": "sprites-dark/mouths/MOU05.png",
+   "patch": "patches/mouths/MOU05.png",
+   "qa": {
+    "row": 1,
+    "col": 1,
+    "noseInCell": [
+     170.42,
+     176.02
+    ],
+    "scaleApplied": 1.0,
+    "clippedSides": [],
+    "upscaleWarning": false,
+    "noseMatchScore": 0.991,
+    "bleedFragmentsRemoved": 0,
+    "flatCuts": [],
+    "needsRedraw": false
+   }
+  },
+  {
+   "id": "MOU06",
+   "name": "pucker_oo",
+   "viseme": "F",
+   "index": 6,
+   "file": "sprites/mouths/MOU06.png",
+   "darkFile": "sprites-dark/mouths/MOU06.png",
+   "patch": "patches/mouths/MOU06.png",
+   "qa": {
+    "row": 1,
+    "col": 2,
+    "noseInCell": [
+     170.92,
+     176.02
+    ],
+    "scaleApplied": 0.9962,
+    "clippedSides": [],
+    "upscaleWarning": false,
+    "noseMatchScore": 0.988,
+    "bleedFragmentsRemoved": 0,
+    "flatCuts": [],
+    "needsRedraw": false
+   }
+  },
+  {
+   "id": "MOU07",
+   "name": "teeth_on_lip_fv",
+   "viseme": "G",
+   "index": 7,
+   "file": "sprites/mouths/MOU07.png",
+   "darkFile": "sprites-dark/mouths/MOU07.png",
+   "patch": "patches/mouths/MOU07.png",
+   "qa": {
+    "row": 1,
+    "col": 3,
+    "noseInCell": [
+     170.42,
+     176.02
+    ],
+    "scaleApplied": 1.0,
+    "clippedSides": [],
+    "upscaleWarning": false,
+    "noseMatchScore": 0.988,
+    "bleedFragmentsRemoved": 0,
+    "flatCuts": [],
+    "needsRedraw": false
+   }
+  },
+  {
+   "id": "MOU08",
+   "name": "open_tongue_l",
+   "viseme": "H",
+   "index": 8,
+   "file": "sprites/mouths/MOU08.png",
+   "darkFile": "sprites-dark/mouths/MOU08.png",
+   "patch": "patches/mouths/MOU08.png",
+   "qa": {
+    "row": 2,
+    "col": 0,
+    "noseInCell": [
+     170.92,
+     176.02
+    ],
+    "scaleApplied": 0.9962,
+    "clippedSides": [],
+    "upscaleWarning": false,
+    "noseMatchScore": 0.964,
+    "bleedFragmentsRemoved": 0,
+    "flatCuts": [],
+    "needsRedraw": false
+   }
+  },
+  {
+   "id": "MOU09",
+   "name": "open_wide_flat",
+   "viseme": "D",
+   "alternate": true,
+   "index": 9,
+   "file": "sprites/mouths/MOU09.png",
+   "darkFile": "sprites-dark/mouths/MOU09.png",
+   "patch": "patches/mouths/MOU09.png",
+   "qa": {
+    "row": 2,
+    "col": 1,
+    "noseInCell": [
+     170.42,
+     176.6
+    ],
+    "scaleApplied": 1.0,
+    "clippedSides": [],
+    "upscaleWarning": false,
+    "noseMatchScore": 0.979,
+    "bleedFragmentsRemoved": 0,
+    "flatCuts": [],
+    "needsRedraw": false
+   }
+  },
+  {
+   "id": "MOU10",
+   "name": "teeth_wide",
+   "viseme": "B",
+   "alternate": true,
+   "index": 10,
+   "file": "sprites/mouths/MOU10.png",
+   "darkFile": "sprites-dark/mouths/MOU10.png",
+   "patch": "patches/mouths/MOU10.png",
+   "qa": {
+    "row": 2,
+    "col": 2,
+    "noseInCell": [
+     170.92,
+     176.02
+    ],
+    "scaleApplied": 0.9962,
+    "clippedSides": [],
+    "upscaleWarning": false,
+    "noseMatchScore": 0.965,
+    "bleedFragmentsRemoved": 0,
+    "flatCuts": [],
+    "needsRedraw": false
+   }
+  },
+  {
+   "id": "MOU11",
+   "name": "teeth_small",
+   "viseme": "B",
+   "alternate": true,
+   "index": 11,
+   "file": "sprites/mouths/MOU11.png",
+   "darkFile": "sprites-dark/mouths/MOU11.png",
+   "patch": "patches/mouths/MOU11.png",
+   "qa": {
+    "row": 2,
+    "col": 3,
+    "noseInCell": [
+     170.42,
+     176.6
+    ],
+    "scaleApplied": 1.0,
+    "clippedSides": [],
+    "upscaleWarning": false,
+    "noseMatchScore": 0.975,
+    "bleedFragmentsRemoved": 0,
+    "flatCuts": [],
+    "needsRedraw": false
+   }
+  }
+ ],
+ "eyes": [
+  {
+   "id": "EYE00",
+   "name": "open",
+   "index": 0,
+   "file": "sprites/eyes/EYE00.png",
+   "darkFile": "sprites-dark/eyes/EYE00.png",
+   "patch": "patches/eyes/EYE00.png",
+   "qa": {
+    "row": 0,
+    "col": 0,
+    "noseInCell": [
+     171.93,
+     175.44
+    ],
+    "scaleApplied": 1.036,
+    "clippedSides": [],
+    "upscaleWarning": false,
+    "noseMatchScore": 0.988,
+    "bleedFragmentsRemoved": 0,
+    "flatCuts": [],
+    "needsRedraw": false
+   }
+  },
+  {
+   "id": "EYE01",
+   "name": "look_left",
+   "index": 1,
+   "file": "sprites/eyes/EYE01.png",
+   "darkFile": "sprites-dark/eyes/EYE01.png",
+   "patch": "patches/eyes/EYE01.png",
+   "qa": {
+    "row": 0,
+    "col": 1,
+    "noseInCell": [
+     171.93,
+     175.44
+    ],
+    "scaleApplied": 1.036,
+    "clippedSides": [],
+    "upscaleWarning": false,
+    "noseMatchScore": 0.987,
+    "bleedFragmentsRemoved": 0,
+    "flatCuts": [],
+    "needsRedraw": false
+   }
+  },
+  {
+   "id": "EYE02",
+   "name": "look_right",
+   "index": 2,
+   "file": "sprites/eyes/EYE02.png",
+   "darkFile": "sprites-dark/eyes/EYE02.png",
+   "patch": "patches/eyes/EYE02.png",
+   "qa": {
+    "row": 0,
+    "col": 2,
+    "noseInCell": [
+     171.93,
+     175.44
+    ],
+    "scaleApplied": 1.036,
+    "clippedSides": [],
+    "upscaleWarning": false,
+    "noseMatchScore": 0.987,
+    "bleedFragmentsRemoved": 0,
+    "flatCuts": [],
+    "needsRedraw": false
+   }
+  },
+  {
+   "id": "EYE03",
+   "name": "look_up",
+   "index": 3,
+   "file": "sprites/eyes/EYE03.png",
+   "darkFile": "sprites-dark/eyes/EYE03.png",
+   "patch": "patches/eyes/EYE03.png",
+   "qa": {
+    "row": 0,
+    "col": 3,
+    "noseInCell": [
+     171.93,
+     175.44
+    ],
+    "scaleApplied": 1.036,
+    "clippedSides": [],
+    "upscaleWarning": false,
+    "noseMatchScore": 0.983,
+    "bleedFragmentsRemoved": 0,
+    "flatCuts": [],
+    "needsRedraw": false
+   }
+  },
+  {
+   "id": "EYE04",
+   "name": "look_down",
+   "index": 4,
+   "file": "sprites/eyes/EYE04.png",
+   "darkFile": "sprites-dark/eyes/EYE04.png",
+   "patch": "patches/eyes/EYE04.png",
+   "qa": {
+    "row": 1,
+    "col": 0,
+    "noseInCell": [
+     171.93,
+     173.44
+    ],
+    "scaleApplied": 1.0319,
+    "clippedSides": [],
+    "upscaleWarning": false,
+    "noseMatchScore": 0.984,
+    "bleedFragmentsRemoved": 0,
+    "flatCuts": [],
+    "needsRedraw": false
+   }
+  },
+  {
+   "id": "EYE05",
+   "name": "lids_50",
+   "index": 5,
+   "file": "sprites/eyes/EYE05.png",
+   "darkFile": "sprites-dark/eyes/EYE05.png",
+   "patch": "patches/eyes/EYE05.png",
+   "qa": {
+    "row": 1,
+    "col": 1,
+    "noseInCell": [
+     171.93,
+     173.44
+    ],
+    "scaleApplied": 1.036,
+    "clippedSides": [],
+    "upscaleWarning": false,
+    "noseMatchScore": 0.984,
+    "bleedFragmentsRemoved": 0,
+    "flatCuts": [],
+    "needsRedraw": false
+   }
+  },
+  {
+   "id": "EYE06",
+   "name": "lids_70",
+   "index": 6,
+   "file": "sprites/eyes/EYE06.png",
+   "darkFile": "sprites-dark/eyes/EYE06.png",
+   "patch": "patches/eyes/EYE06.png",
+   "qa": {
+    "row": 1,
+    "col": 2,
+    "noseInCell": [
+     171.93,
+     173.44
+    ],
+    "scaleApplied": 1.0319,
+    "clippedSides": [],
+    "upscaleWarning": false,
+    "noseMatchScore": 0.984,
+    "bleedFragmentsRemoved": 0,
+    "flatCuts": [],
+    "needsRedraw": false
+   }
+  },
+  {
+   "id": "EYE07",
+   "name": "lids_90",
+   "index": 7,
+   "file": "sprites/eyes/EYE07.png",
+   "darkFile": "sprites-dark/eyes/EYE07.png",
+   "patch": "patches/eyes/EYE07.png",
+   "qa": {
+    "row": 1,
+    "col": 3,
+    "noseInCell": [
+     171.93,
+     173.44
+    ],
+    "scaleApplied": 1.036,
+    "clippedSides": [],
+    "upscaleWarning": false,
+    "noseMatchScore": 0.982,
+    "bleedFragmentsRemoved": 0,
+    "flatCuts": [],
+    "needsRedraw": false
+   }
+  },
+  {
+   "id": "EYE08",
+   "name": "closed",
+   "index": 8,
+   "file": "sprites/eyes/EYE08.png",
+   "darkFile": "sprites-dark/eyes/EYE08.png",
+   "patch": "patches/eyes/EYE08.png",
+   "qa": {
+    "row": 2,
+    "col": 0,
+    "noseInCell": [
+     171.93,
+     171.44
+    ],
+    "scaleApplied": 1.0319,
+    "clippedSides": [],
+    "upscaleWarning": false,
+    "noseMatchScore": 0.983,
+    "bleedFragmentsRemoved": 0,
+    "flatCuts": [],
+    "needsRedraw": false
+   }
+  },
+  {
+   "id": "EYE09",
+   "name": "wink",
+   "index": 9,
+   "file": "sprites/eyes/EYE09.png",
+   "darkFile": "sprites-dark/eyes/EYE09.png",
+   "patch": "patches/eyes/EYE09.png",
+   "qa": {
+    "row": 2,
+    "col": 1,
+    "noseInCell": [
+     171.93,
+     171.44
+    ],
+    "scaleApplied": 1.036,
+    "clippedSides": [],
+    "upscaleWarning": false,
+    "noseMatchScore": 0.985,
+    "bleedFragmentsRemoved": 0,
+    "flatCuts": [],
+    "needsRedraw": false
+   }
+  },
+  {
+   "id": "EYE10",
+   "name": "happy_closed",
+   "index": 10,
+   "file": "sprites/eyes/EYE10.png",
+   "darkFile": "sprites-dark/eyes/EYE10.png",
+   "patch": "patches/eyes/EYE10.png",
+   "qa": {
+    "row": 2,
+    "col": 2,
+    "noseInCell": [
+     171.93,
+     171.44
+    ],
+    "scaleApplied": 1.0319,
+    "clippedSides": [],
+    "upscaleWarning": false,
+    "noseMatchScore": 0.984,
+    "bleedFragmentsRemoved": 0,
+    "flatCuts": [],
+    "needsRedraw": false
+   }
+  },
+  {
+   "id": "EYE11",
+   "name": "sparkle",
+   "index": 11,
+   "file": "sprites/eyes/EYE11.png",
+   "darkFile": "sprites-dark/eyes/EYE11.png",
+   "patch": "patches/eyes/EYE11.png",
+   "qa": {
+    "row": 2,
+    "col": 3,
+    "noseInCell": [
+     171.93,
+     171.44
+    ],
+    "scaleApplied": 1.0402,
+    "clippedSides": [],
+    "upscaleWarning": false,
+    "noseMatchScore": 0.984,
+    "bleedFragmentsRemoved": 0,
+    "flatCuts": [],
+    "needsRedraw": false
+   }
+  }
+ ],
+ "visemes": {
+  "A": [
+   "MOU01"
+  ],
+  "B": [
+   "MOU04",
+   "MOU10",
+   "MOU11"
+  ],
+  "C": [
+   "MOU02"
+  ],
+  "D": [
+   "MOU03",
+   "MOU09"
+  ],
+  "E": [
+   "MOU05"
+  ],
+  "F": [
+   "MOU06"
+  ],
+  "G": [
+   "MOU07"
+  ],
+  "H": [
+   "MOU08"
+  ],
+  "X": [
+   "MOU00"
+  ]
+ },
+ "blink": {
+  "frames": [
+   "EYE05",
+   "EYE07",
+   "EYE08",
+   "EYE07",
+   "EYE05"
+  ],
+  "frameMs": 40
+ },
+ "tutorStates": {
+  "saludo": "EXP02",
+  "espera": "EXP00",
+  "escucha": "EXP04",
+  "habla": "EXP00",
+  "pensamiento": "EXP05",
+  "explicacion": "EXP07",
+  "correccion_amable": "EXP11",
+  "celebracion": "EXP12",
+  "despedida": "EXP14",
+  "pista": "EXP10",
+  "tu_turno": "EXP03",
+  "no_entendi": "EXP09",
+  "pausa": "EXP15"
+ },
+ "composition": {
+  "speaking": "full-frame swap of mouths/<MOUxx> (all share one anchor) + optional eyes patch overlay for blinks",
+  "idle": "expressions/<EXPxx> full frame; cross-fade between poses",
+  "darkBackground": "use darkFile (thin cream rim outside the outline; no shadow)"
+ }
+}

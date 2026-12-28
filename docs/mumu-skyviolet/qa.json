@@ -1,0 +1,147 @@
+{
+ "pngSprites": 82,
+ "layers": 24,
+ "spriteSizes": {
+  "384x384": 82
+ },
+ "modes": {
+  "RGBA": 106
+ },
+ "canvas": [
+  384,
+  384
+ ],
+ "noseAnchor": [
+  192,
+  196
+ ],
+ "anchorsMeasured": true,
+ "boxes": "calibrated per character",
+ "recoloured": false,
+ "paletteCoverageMaster": {
+  "mouse": 0.2169,
+  "cat": 0.1701,
+  "cream": 0.1543,
+  "blush": 0.1337,
+  "outline": 0.1715,
+  "orangeResidue": 0.0
+ },
+ "sourceFixes": {
+  "EYE01": {
+   "rightIrisRecolouredPx": 132
+  },
+  "EYE02": {
+   "rightIrisRecolouredPx": 126
+  },
+  "EYE03": {
+   "rightIrisRecolouredPx": 118,
+   "yellowScleraNeutralisedPx": 950
+  },
+  "EYE04": {
+   "rightIrisRecolouredPx": 69
+  },
+  "EXP01": {
+   "bottomFadePx": 16,
+   "bustCutRow": 281
+  },
+  "EXP02": {
+   "bottomFadePx": 16,
+   "bustCutRow": 281
+  },
+  "EXP03": {
+   "bottomFadePx": 16,
+   "bustCutRow": 280
+  },
+  "EXP04": {
+   "bottomFadePx": 16,
+   "bustCutRow": 279
+  },
+  "EXP05": {
+   "bottomFadePx": 16,
+   "bustCutRow": 285
+  },
+  "EXP06": {
+   "bottomFadePx": 16,
+   "bustCutRow": 281
+  },
+  "EXP07": {
+   "bottomFadePx": 16,
+   "bustCutRow": 279
+  },
+  "EXP08": {
+   "bottomFadePx": 16,
+   "bustCutRow": 282
+  },
+  "EXP09": {
+   "bottomFadePx": 16,
+   "bustCutRow": 281
+  },
+  "EXP10": {
+   "bottomFadePx": 16,
+   "bustCutRow": 278
+  },
+  "EXP11": {
+   "bottomFadePx": 16,
+   "bustCutRow": 284
+  },
+  "EXP12": {
+   "bottomFadePx": 16,
+   "bustCutRow": 291
+  },
+  "EXP13": {
+   "bottomFadePx": 16,
+   "bustCutRow": 313
+  },
+  "EXP14": {
+   "bottomFadePx": 16,
+   "bustCutRow": 281
+  },
+  "EXP15": {
+   "bottomFadePx": 16,
+   "bustCutRow": 272
+  }
+ },
+ "sourceDefectsRemaining": {
+  "expressionsBustCut": [
+   "EXP01",
+   "EXP02",
+   "EXP03",
+   "EXP04",
+   "EXP05",
+   "EXP06",
+   "EXP07",
+   "EXP08",
+   "EXP09",
+   "EXP10",
+   "EXP11",
+   "EXP12",
+   "EXP13",
+   "EXP14",
+   "EXP15"
+  ],
+  "tiltedHeads": [],
+  "upscaledOver1_35": [
+   "EXP00",
+   "EXP01",
+   "EXP02",
+   "EXP03",
+   "EXP04",
+   "EXP05",
+   "EXP06",
+   "EXP07",
+   "EXP08",
+   "EXP09",
+   "EXP10",
+   "EXP11",
+   "EXP12",
+   "EXP13",
+   "EXP14",
+   "EXP15"
+  ]
+ },
+ "expected": {
+  "pngSprites": 82,
+  "layers": 24
+ },
+ "pass": true
+}
