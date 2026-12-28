@@ -190,12 +190,9 @@ export function GuidedDialoguePractice({nativeLanguage,interfaceLanguage=nativeL
   if(!dialogue)return null;
   const display=lessonDisplayPolicy(experience.sensoryPresentation,showOtherSituations);
   return <View style={[s.wrap,display.calm&&s.calmWrap]}>
-    <Text style={s.kicker}>{u.dlgKicker}</Text>
-    <Text style={s.title}>{u.dlgTitle}</Text>
     {display.calm&&<Text style={s.calmNotice}>{u.dlgCalmNotice}</Text>}
     {storageError?<Text style={s.warning}>{storageError}</Text>:null}
     {!progress && !storageError?<Text style={s.sub}>{u.dlgLoading}</Text>:null}
-    <Text style={s.sub}>{dialogue.label[nativeLanguage]} · {dialogue.level} · {practiceText(u.dlgCompletions,{count:progress?.dialogues[dialogue.id]?.completions??0})}</Text>
     {progress && run ? (run.completed ? <>
       <Text style={s.success}>{u.dlgAllDone}</Text>
       <Text style={s.sub}>{practiceText(u.dlgNextReview,{date:progress.dialogues[dialogue.id]?.reviewDueOn??u.dlgPending})}</Text>
@@ -204,25 +201,23 @@ export function GuidedDialoguePractice({nativeLanguage,interfaceLanguage=nativeL
       {!!feedback&&<Text style={s.sub}>{feedback}</Text>}
       <Action label={u.dlgRepeat} onPress={repeatCompleted}/>
     </>:<>
-      <Text style={s.step}>{practiceText(u.dlgQuestion,{n:run.turnIndex+1,total:dialogue.turns.length})}</Text>
+      <Text style={s.kicker}>{practiceText(u.dlgQuestion,{n:run.turnIndex+1,total:dialogue.turns.length})} · {dialogue.label[nativeLanguage]} · {dialogue.level}</Text>
       <Text style={s.question}>{turn?.teacherCue}</Text>
       {(instructionFormat==='full-context'||showSupport)&&<Text style={s.sub}>{turn?.support[nativeLanguage]}</Text>}
       {instructionFormat==='one-step'&&<Action label={showSupport?u.dlgHideContext:u.dlgShowContext} onPress={()=>setShowSupport(v=>!v)}/>}
       <View style={s.row}>
-        <Action label={u.dlgListenQuestion} onPress={()=>speak(false)}/>
-        <Action label={u.dlgHelpMyLanguage} onPress={()=>speak(true)}/>
-        <Action label={u.dlgListenModel} onPress={speakModelAnswer}/>
+        <Action half label={u.dlgListenQuestion} onPress={()=>speak(false)}/>
+        <Action half label={u.dlgHelpMyLanguage} onPress={()=>speak(true)}/>
       </View>
-      <View style={s.row}>
-        <Action label={mic.listening?u.dlgStopMic:u.dlgAnswerVoice} onPress={()=>mic.listening?stopListening():void beginRecognition()}/>
-        <Action label={u.dlgListenAndAnswer} onPress={()=>void startVoiceLesson()}/>
-      </View>
+      <Action label={u.dlgListenModel} onPress={speakModelAnswer}/>
+      <Action label={mic.listening?u.dlgStopMic:u.dlgAnswerVoice} onPress={()=>mic.listening?stopListening():void beginRecognition()}/>
+      <Action label={u.dlgListenAndAnswer} onPress={()=>void startVoiceLesson()}/>
       {!mic.available?<Text style={s.warning}>{u.dlgAsrUnavailable}</Text>:null}
       {mic.canDownload?<Action label={u.dlgInstallModel} onPress={()=>void downloadOfflineModel()}/>:null}
       <TextInput style={s.input} multiline value={draft} onChangeText={setDraft} placeholder={u.dlgPlaceholder} placeholderTextColor="#53657A" autoCorrect={false}/>
       <View style={s.row}>
-        <Action label={u.dlgConfirm} onPress={verifyTyped}/>
-        <Action label={showExamples?u.dlgHideAlternatives:u.dlgShowModels} onPress={()=>setShowExamples(v=>!v)}/>
+        <Action half label={u.dlgConfirm} onPress={verifyTyped}/>
+        <Action half label={showExamples?u.dlgHideAlternatives:u.dlgShowModels} onPress={()=>setShowExamples(v=>!v)}/>
       </View>
       {showExamples&&<Text style={s.hint}>{turn?.acceptedReplies.join(' · ')}</Text>}
       {experience.subtitles && !!latestSpeech && <Text style={s.sub}>{practiceText(u.dlgTranscript,{text:latestSpeech})}</Text>}
@@ -238,11 +233,12 @@ export function GuidedDialoguePractice({nativeLanguage,interfaceLanguage=nativeL
     <View style={s.row}>{dialogues.map(d=><Action key={d.id} label={`${d.domain==='foundation'?u.dlgDomainDaily:d.domain==='work'?u.dlgDomainWork:u.dlgDomainTravel}${(progress?.dialogues[d.id]?.run.completed?' ✓':'')}`} onPress={()=>changeDialogue(d.id)}/>)}</View>
     {display.calm&&<Action label={u.dlgHideOthers} onPress={()=>setShowOtherSituations(false)}/>}
     </>}
+    <Text style={s.note}>{practiceText(u.dlgCompletions,{count:progress?.dialogues[dialogue.id]?.completions??0})} · {u.dlgKicker}</Text>
     <Text style={s.note}>{u.dlgNote}</Text>
   </View>;
 }
-function Action({label,onPress}:{label:string;onPress:()=>void;key?:string}){return <Pressable accessibilityRole="button" style={s.button} onPress={onPress}><Text style={s.buttonText}>{label}</Text></Pressable>}
+function Action({label,onPress,half}:{label:string;onPress:()=>void;key?:string;half?:boolean}){return <Pressable accessibilityRole="button" style={({pressed})=>[s.button,half&&s.half,pressed&&{opacity:0.76}]} onPress={onPress}><Text style={s.buttonText}>{label}</Text></Pressable>}
 const s=StyleSheet.create({calmWrap:{backgroundColor:'#FBFCFE',borderColor:'#DCE6ED',gap:14},calmNotice:{color:'#182941',fontSize:13,lineHeight:20,fontFamily:'DMSans-Regular'},wrap:{borderColor:'#DCE6ED',borderWidth:1,borderRadius:13,backgroundColor:'#FFFFFF',padding:18,gap:11,marginTop:12},
-  kicker:{color:'#53657A',fontFamily:'Nunito-Bold',textTransform:'uppercase',letterSpacing:0.6,fontSize:12},title:{fontSize:19,color:'#182941',fontFamily:'Nunito-Bold'},sub:{fontSize:13,color:'#53657A',lineHeight:19,fontFamily:'DMSans-Regular'},step:{color:'#53657A',fontFamily:'Nunito-Bold'},question:{color:'#182941',fontSize:18,lineHeight:25,fontFamily:'Nunito-Bold'},
-  row:{flexDirection:'row',flexWrap:'wrap',gap:9},button:{backgroundColor:'#D8F0FA',borderColor:'#DCE6ED',borderWidth:1,borderRadius:12,padding:11,minHeight:44},buttonText:{color:'#182941',fontSize:12,fontFamily:'Nunito-Bold'},
+  kicker:{color:'#53657A',fontFamily:'Nunito-Bold',textTransform:'uppercase',letterSpacing:0.6,fontSize:12},title:{fontSize:19,color:'#182941',fontFamily:'Nunito-Bold'},sub:{fontSize:13,color:'#53657A',lineHeight:19,fontFamily:'DMSans-Regular'},step:{color:'#53657A',fontFamily:'Nunito-Bold'},question:{color:'#182941',fontSize:24,lineHeight:30,fontFamily:'Nunito-Bold'},
+  row:{flexDirection:'row',flexWrap:'wrap',gap:9},half:{flexGrow:1,flexBasis:'40%'},button:{backgroundColor:'#FFFFFF',borderColor:'#DCE6ED',borderWidth:1,borderRadius:12,paddingVertical:12,paddingHorizontal:14,minHeight:48,alignItems:'center',justifyContent:'center'},buttonText:{color:'#182941',fontSize:15,lineHeight:20,fontFamily:'Nunito-Bold',textAlign:'center'},
   input:{borderColor:'#7A8CA0',borderWidth:1,borderRadius:12,padding:12,minHeight:63,color:'#182941',fontSize:15,fontFamily:'DMSans-Regular'},hint:{color:'#182941',fontSize:12,lineHeight:21,fontFamily:'DMSans-Regular'},success:{color:'#176A53',fontSize:16,fontFamily:'DMSans-Regular'},warning:{color:'#754222',fontSize:12,lineHeight:18,fontFamily:'DMSans-Regular'},note:{fontSize:11,color:'#53657A',lineHeight:17,fontFamily:'DMSans-Regular'}});

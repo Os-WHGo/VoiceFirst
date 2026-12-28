@@ -55,13 +55,19 @@ Rama de revisión: `claude/mumu-talk-v3-planeta` (parte de `claude/mumu-talk-sky
 - **Planeta MUMU** solo aparece en bienvenida, Hoy e inicio, nunca en clase.
 
 ## Diferencias conocidas con los mockups
-- Los títulos de lección aparecen en el idioma que el usuario habla, como el resto de explicaciones, no siempre en español como en el mockup.
-- Los pasos 2 y 3 de la bienvenida mantienen la marca arriba y un indicador «Bienvenida · n de 3» en lugar del título centrado del mockup.
-- Las frases de «Qué puedo decir» van en minúscula, tal como las reconoce el analizador de comandos.
-- El mockup de Practicar muestra una nota («Algunas prácticas están disponibles solo en español actualmente») que no se añadió porque no describe el estado real.
-- Los botones internos de los componentes de práctica (Situaciones, Pragmática, Regiones) conservan su estilo secundario. Solo «Escuchar ejemplo» de Situaciones usa el coral principal.
-- La guía de voz en Hoy muestra el aviso completo de limitaciones, más largo que el subtítulo del mockup.
-- En la web, el texto grande no se pudo emular, porque el navegador no aplica la escala de fuente del sistema. Los textos usan tamaños escalables de React Native y deben verificarse en un teléfono con texto grande.
+Corregido el 28-12-2026:
+- Los pasos 2 y 3 de la bienvenida usan la cabecera del mockup: «Volver», título centrado y BETA.
+- «Qué puedo decir» muestra las frases con mayúscula inicial. El analizador sigue aceptando mayúsculas y minúsculas.
+- Diálogo guiado: la pregunta va en grande y los botones son blancos, a todo el ancho y en negrita. El tema y el nivel van en la línea superior, como en el mockup.
+- Laboratorio A0: casillas 1–6 en una fila, contexto y consigna en grande, y opciones como botones blancos centrados. La orientación A0 pasa debajo.
+- Pragmática y Regiones usan el botón coral principal.
+- La guía de voz en Hoy muestra un subtítulo corto («Solo con la app abierta» o «También con la pantalla apagada») y el aviso completo detrás de «Más información».
+
+Siguen distintos, a propósito:
+- Los títulos de lección aparecen en el idioma que el usuario habla, como el resto de explicaciones, y no siempre en español como en el mockup.
+- No se añadió la nota del mockup de Practicar («Algunas prácticas están disponibles solo en español actualmente») porque ya no describe el estado real.
+- El aviso de baja estimulación y los avisos de privacidad del Diálogo y del Laboratorio A0 se conservan, aunque el mockup no los muestra.
+- En la web, el texto grande no se pudo emular. Los textos usan tamaños escalables y deben verificarse en un teléfono con texto grande.
 
 ## Verificación realizada
 - `npm run check`: 964/964 pruebas, comprobación de tipos móvil y paquetes Android/iOS de Metro exportados. No es un instalable nativo.

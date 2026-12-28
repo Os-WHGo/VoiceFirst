@@ -16,7 +16,7 @@ export interface MumuTalkUiText {
  installVoices:string;installVoicesSub:string;
  tabToday:string;tabCourse:string;tabPractice:string;tabSettings:string;tabsA11y:string;
  todayTitle:string;planetLine:string;nextLesson:string;activities:string;activitiesOne:string;allDone:string;todayPaused:string;
- statLessons:string;statReviews:string;guideTitle:string;guideSub:string;exampleTitle:string;exampleSub:string;summaryLater:string;lastSession:string;
+ statLessons:string;statReviews:string;guideTitle:string;guideSub:string;guideSubScreenOff:string;moreInfo:string;lessInfo:string;exampleTitle:string;exampleSub:string;summaryLater:string;lastSession:string;
  courseTitle:string;courseSub:string;courseDoneLabel:string;reviewsDue:string;reviewsDueOne:string;unitProgress:string;
  lessonDone:string;lessonNew:string;lessonLocked:string;showAll:string;showLess:string;levelTitle:string;levelExplore:string;
  classClose:string;classStep:string;
@@ -64,7 +64,7 @@ const es:MumuTalkUiText={
  todayTitle:'Hoy',planetLine:'Planeta MUMU · {language}',nextLesson:'Siguiente lección · {level}',
  activities:'{n} actividades breves',activitiesOne:'1 actividad breve',allDone:'Completaste todas las lecciones nuevas. Una sesión ahora repasa lo aprendido.',
  todayPaused:'Tienes una clase en pausa.',
- statLessons:'Lecciones',statReviews:'Repasos pendientes',guideTitle:'Guía de voz',guideSub:'Solo con la app abierta',
+ statLessons:'Lecciones',statReviews:'Repasos pendientes',guideTitle:'Guía de voz',guideSub:'Solo con la app abierta',guideSubScreenOff:'También con la pantalla apagada',moreInfo:'Más información',lessInfo:'Menos información',
  exampleTitle:'Escuchar ejemplo',exampleSub:'Voz sintética',summaryLater:'Resumen disponible tras una sesión.',lastSession:'Última sesión',
  courseTitle:'Tu curso',courseSub:'{language} · A1–C2',courseDoneLabel:'Lecciones completadas',
  reviewsDue:'{n} repasos vencidos',reviewsDueOne:'1 repaso vencido',unitProgress:'{done} de {total} lecciones',
@@ -136,7 +136,7 @@ const en:MumuTalkUiText={
  todayTitle:'Today',planetLine:'Planet MUMU · {language}',nextLesson:'Next lesson · {level}',
  activities:'{n} short activities',activitiesOne:'1 short activity',allDone:'You’ve completed every new lesson. A session now reviews what you’ve learned.',
  todayPaused:'You have a paused class.',
- statLessons:'Lessons',statReviews:'Reviews due',guideTitle:'Voice guide',guideSub:'Only while the app is open',
+ statLessons:'Lessons',statReviews:'Reviews due',guideTitle:'Voice guide',guideSub:'Only while the app is open',guideSubScreenOff:'Also with the screen off',moreInfo:'More information',lessInfo:'Less information',
  exampleTitle:'Hear an example',exampleSub:'Synthetic voice',summaryLater:'A summary is available after a session.',lastSession:'Last session',
  courseTitle:'Your course',courseSub:'{language} · A1–C2',courseDoneLabel:'Lessons completed',
  reviewsDue:'{n} reviews due',reviewsDueOne:'1 review due',unitProgress:'{done} of {total} lessons',
@@ -208,7 +208,7 @@ const fr:MumuTalkUiText={
  todayTitle:'Aujourd’hui',planetLine:'Planète MUMU · {language}',nextLesson:'Prochaine leçon · {level}',
  activities:'{n} activités courtes',activitiesOne:'1 activité courte',allDone:'Tu as terminé toutes les nouvelles leçons. Une séance sert maintenant à réviser.',
  todayPaused:'Tu as une leçon en pause.',
- statLessons:'Leçons',statReviews:'Révisions à faire',guideTitle:'Guide vocal',guideSub:'Seulement quand l’app est ouverte',
+ statLessons:'Leçons',statReviews:'Révisions à faire',guideTitle:'Guide vocal',guideSub:'Seulement quand l’app est ouverte',guideSubScreenOff:'Aussi écran éteint',moreInfo:'Plus d’information',lessInfo:'Moins d’information',
  exampleTitle:'Écouter un exemple',exampleSub:'Voix synthétique',summaryLater:'Un résumé est disponible après une séance.',lastSession:'Dernière séance',
  courseTitle:'Ton cours',courseSub:'{language} · A1–C2',courseDoneLabel:'Leçons terminées',
  reviewsDue:'{n} révisions dues',reviewsDueOne:'1 révision due',unitProgress:'{done} leçons sur {total}',
@@ -280,7 +280,7 @@ const pt:MumuTalkUiText={
  todayTitle:'Hoje',planetLine:'Planeta MUMU · {language}',nextLesson:'Próxima lição · {level}',
  activities:'{n} atividades curtas',activitiesOne:'1 atividade curta',allDone:'Você concluiu todas as lições novas. Agora uma sessão revisa o que aprendeu.',
  todayPaused:'Você tem uma aula pausada.',
- statLessons:'Lições',statReviews:'Revisões pendentes',guideTitle:'Guia de voz',guideSub:'Só com o app aberto',
+ statLessons:'Lições',statReviews:'Revisões pendentes',guideTitle:'Guia de voz',guideSub:'Só com o app aberto',guideSubScreenOff:'Também com a tela apagada',moreInfo:'Mais informações',lessInfo:'Menos informações',
  exampleTitle:'Ouvir exemplo',exampleSub:'Voz sintética',summaryLater:'O resumo fica disponível depois de uma sessão.',lastSession:'Última sessão',
  courseTitle:'Seu curso',courseSub:'{language} · A1–C2',courseDoneLabel:'Lições concluídas',
  reviewsDue:'{n} revisões vencidas',reviewsDueOne:'1 revisão vencida',unitProgress:'{done} de {total} lições',
@@ -352,7 +352,7 @@ const de:MumuTalkUiText={
  todayTitle:'Heute',planetLine:'Planet MUMU · {language}',nextLesson:'Nächste Lektion · {level}',
  activities:'{n} kurze Aktivitäten',activitiesOne:'1 kurze Aktivität',allDone:'Du hast alle neuen Lektionen abgeschlossen. Eine Sitzung wiederholt jetzt, was du gelernt hast.',
  todayPaused:'Du hast eine pausierte Lektion.',
- statLessons:'Lektionen',statReviews:'Fällige Wiederholungen',guideTitle:'Sprachführung',guideSub:'Nur bei geöffneter App',
+ statLessons:'Lektionen',statReviews:'Fällige Wiederholungen',guideTitle:'Sprachführung',guideSub:'Nur bei geöffneter App',guideSubScreenOff:'Auch bei ausgeschaltetem Bildschirm',moreInfo:'Mehr Informationen',lessInfo:'Weniger Informationen',
  exampleTitle:'Beispiel anhören',exampleSub:'Synthetische Stimme',summaryLater:'Nach einer Sitzung gibt es eine Zusammenfassung.',lastSession:'Letzte Sitzung',
  courseTitle:'Dein Kurs',courseSub:'{language} · A1–C2',courseDoneLabel:'Abgeschlossene Lektionen',
  reviewsDue:'{n} fällige Wiederholungen',reviewsDueOne:'1 fällige Wiederholung',unitProgress:'{done} von {total} Lektionen',
@@ -424,7 +424,7 @@ const it:MumuTalkUiText={
  todayTitle:'Oggi',planetLine:'Pianeta MUMU · {language}',nextLesson:'Prossima lezione · {level}',
  activities:'{n} attività brevi',activitiesOne:'1 attività breve',allDone:'Hai completato tutte le lezioni nuove. Ora una sessione ripassa ciò che hai imparato.',
  todayPaused:'Hai una lezione in pausa.',
- statLessons:'Lezioni',statReviews:'Ripassi da fare',guideTitle:'Guida vocale',guideSub:'Solo con l’app aperta',
+ statLessons:'Lezioni',statReviews:'Ripassi da fare',guideTitle:'Guida vocale',guideSub:'Solo con l’app aperta',guideSubScreenOff:'Anche a schermo spento',moreInfo:'Più informazioni',lessInfo:'Meno informazioni',
  exampleTitle:'Ascolta un esempio',exampleSub:'Voce sintetica',summaryLater:'Il riepilogo è disponibile dopo una sessione.',lastSession:'Ultima sessione',
  courseTitle:'Il tuo corso',courseSub:'{language} · A1–C2',courseDoneLabel:'Lezioni completate',
  reviewsDue:'{n} ripassi scaduti',reviewsDueOne:'1 ripasso scaduto',unitProgress:'{done} di {total} lezioni',

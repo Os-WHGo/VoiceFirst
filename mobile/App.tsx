@@ -173,9 +173,9 @@ export default function App() {
     <View style={show('pragmatics')}><PragmaticsPractice interfaceLanguage={interfaceLanguage} nativeLanguage={nativeLanguage}/></View>
     <View style={show('regions')}><RegionalComparisons key={'regional-'+target} target={target} interfaceLanguage={interfaceLanguage} nativeLanguage={nativeLanguage} rate={rate} onPrimaryChange={onPrimaryRegion}/></View>
     <View style={show('a0')}>
-      <A0TextOrientation key={'orientation-'+target} target={target} nativeLanguage={nativeLanguage} rate={rate} />
       {a0Catalog.kind==='blocked' && <Text style={styles.note}>{t.a0Blocked}</Text>}
       {a0Catalog.kind==='candidate' && <A0CandidatePreview key={'a0-'+target} target={target} nativeLanguage={nativeLanguage} interfaceLanguage={interfaceLanguage} lessons={pendingA0Lessons} preflight={a0CatalogPreflight} />}
+      <A0TextOrientation key={'orientation-'+target} target={target} nativeLanguage={nativeLanguage} rate={rate} />
     </View>
     <View style={show('resources')}>
       <FreeResources target={target} ui={t}/>

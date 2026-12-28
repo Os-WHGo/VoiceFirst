@@ -79,6 +79,7 @@ export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLa
  const c=labels[ui];
  const [answer,setAnswer]=useState(''),[speechAnswer,setSpeechAnswer]=useState(false),[audioIssue,setAudioIssue]=useState('');
  const [showReading,setShowReading]=useState(false),[foreground,setForeground]=useState(AppState.currentState==='active');
+ const [guideInfoOpen,setGuideInfoOpen]=useState(false);
  const [screenOffOn,setScreenOffOn]=useState(screenOffRunning()),[screenOffIssue,setScreenOffIssue]=useState('');
  // Visible app, or an opt-in screen-off class kept alive by the Android foreground service.
  const awake=foreground||screenOffOn;
@@ -537,7 +538,7 @@ export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLa
   <Text style={s.sub}>{u.saySub}</Text>
   <View style={s.listCard}>{classCommandExamples[known].map((row,i)=><View key={row.touch} style={[s.sayRow,i>0&&s.sayRowSep]}>
    <View style={s.num}><Text style={s.numText}>{String(i+1).padStart(2,'0')}</Text></View>
-   <View style={{flex:1}}><Text style={s.sayPhrase}>{row.phrases.map(p=>`«${p}»`).join(' / ')}</Text><Text style={s.note}>{touchFor[row.touch]}</Text></View>
+   <View style={{flex:1}}><Text style={s.sayPhrase}>{row.phrases.map(p=>`«${p.charAt(0).toLocaleUpperCase()}${p.slice(1)}»`).join(' / ')}</Text><Text style={s.note}>{touchFor[row.touch]}</Text></View>
   </View>)}</View>
   <Text style={s.note}>{u.sayHow}</Text>
  </ScrollView>;
@@ -616,7 +617,11 @@ export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLa
    <Text style={[s.guideTitle]}>{guided?guideCopy[ui].disable:guideCopy[ui].enable}</Text>
    <View style={[s.switch,guided&&s.switchOn]}><View style={[s.knob,guided&&s.knobOn]}/></View>
   </Pressable>}
-  {runtime.value&&<Text style={s.note}>{u.guideSub} · {playbackRate.toFixed(2)}×. {guideCopy[ui].notice}</Text>}
+  {runtime.value&&<View style={s.guideInfo}>
+   <Text style={s.note}>{screenOff?u.guideSubScreenOff:u.guideSub} · {playbackRate.toFixed(2)}×</Text>
+   <Pressable accessibilityRole="button" accessibilityState={{expanded:guideInfoOpen}} onPress={()=>setGuideInfoOpen(v=>!v)} hitSlop={8} style={s.infoLink}><Text style={s.infoLinkText}>{guideInfoOpen?u.lessInfo:u.moreInfo}</Text></Pressable>
+  </View>}
+  {runtime.value&&guideInfoOpen&&<Text style={s.note}>{guideCopy[ui].notice}</Text>}
   {!!screenOffIssue&&<Text accessibilityRole="alert" style={s.warning}>{screenOffIssue}</Text>}
   {extra}
   {session&&session.known!==nativeLanguage&&session.status!=='finished'&&<Text style={s.warning}>{c[27]}: {session.known}</Text>}
@@ -754,6 +759,7 @@ const s=StyleSheet.create({
  stat:{flex:1,gap:2},statSep:{borderLeftWidth:StyleSheet.hairlineWidth,borderLeftColor:color.border,paddingLeft:16},
  statNum:{...type.title,color:color.text},statOf:{...type.body,color:color.secondaryText},
  guideRow:{minHeight:54,flexDirection:'row',alignItems:'center',gap:12},
+ guideInfo:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:8},infoLink:{minHeight:44,justifyContent:'center'},infoLinkText:{color:'#C84436',fontFamily:'Nunito-Bold',fontSize:14},
  guideTitle:{...type.label,color:color.text,flex:1},
  switch:{width:44,height:26,borderRadius:13,backgroundColor:'#C9D4DD',padding:3,justifyContent:'center'},switchOn:{backgroundColor:color.skyStrong},
  knob:{width:20,height:20,borderRadius:10,backgroundColor:color.surface},knobOn:{alignSelf:'flex-end'},

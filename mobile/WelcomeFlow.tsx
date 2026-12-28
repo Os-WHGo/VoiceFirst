@@ -8,7 +8,7 @@ import {canSelectCourseLanguage, canSelectCoursePair, interfaceLanguageNames, in
   withInterfaceLanguage, withNativeLanguage, withTarget, type ExperiencePreferences, type LanguageProfile, type TargetLanguage} from '@voicefirst/core';
 import {MumuTutor} from './MumuTutor';
 import {LearningAdjustments} from './LearningAdjustments';
-import {BrandHeader, Btn, Chip, Kicker, MumuIcon, Note, PlanetScene, StopBar, color, fill, type, useWide} from './mumu-talk-ui';
+import {BrandHeader, Btn, Chip, Kicker, MumuIcon, Note, PlanetScene, StopBar, SubHeader, color, fill, type, useWide} from './mumu-talk-ui';
 
 /** Chip names of the mockups: the language in its own name, with the variant code where the course has one. */
 const chipName: Readonly<Record<TargetLanguage, string>> = {es: 'Español', 'en-CA': 'English CA', 'fr-CA': 'Français CA', 'pt-BR': 'Português BR', de: 'Deutsch', it: 'Italiano'};
@@ -52,18 +52,15 @@ export function WelcomeFlow({profile, onProfile, settings, onSettings, speaking,
     <View style={s.root}>
       <View style={[s.column, wide && s.columnWide]}>
         <View style={s.top}>
-          <BrandHeader brand={u.brand} maker="Makers Unbound" beta={u.beta}/>
+          {step === 1
+            ? <BrandHeader brand={u.brand} maker="Makers Unbound" beta={u.beta}/>
+            : <SubHeader title={step === 2 ? u.w2Title : u.rowPrefs} onBack={() => { onStop(); setStep(step - 1); }} backLabel={u.back} beta={u.betaShort}/>}
           <View style={s.segments} accessible accessibilityRole="progressbar" accessibilityLabel={kicker} accessibilityValue={{min: 1, max: 3, now: step}}>
             {[1, 2, 3].map(n => <View key={n} style={[s.segment, n <= step && s.segmentOn]} />)}
           </View>
         </View>
         <ScrollView contentContainerStyle={s.body} keyboardShouldPersistTaps="handled">
-          <View style={s.kickerRow}>
-            {step > 1 && <Pressable accessibilityRole="button" accessibilityLabel={u.back} onPress={() => { onStop(); setStep(step - 1); }} style={s.back}>
-              <MumuIcon name="chevron" size={18} tint={color.text} style={{transform: [{rotate: '180deg'}]}}/>
-            </Pressable>}
-            <Kicker>{kicker}</Kicker>
-          </View>
+          {step === 1 && <View style={s.kickerRow}><Kicker>{kicker}</Kicker></View>}
           {step === 1 && <>
             <Text accessibilityRole="header" style={s.hello}>{u.w1Title}</Text>
             <View style={s.skyRule}/>
