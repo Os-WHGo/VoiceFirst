@@ -9,7 +9,7 @@ export const MUMU_TALK_PREFS_KEY = 'mumutalk.ui-prefs.v1';
  * appearance: light, dark or the system scheme read at start-up (never switched automatically mid-use). */
 export type AppearancePref = 'system' | 'light' | 'dark';
 export interface MumuTalkPrefs {welcomeDone: boolean; intro: boolean; screenOff: boolean; appearance: AppearancePref}
-const defaults: MumuTalkPrefs = {welcomeDone: false, intro: true, screenOff: false, appearance: 'system'};
+const defaults: MumuTalkPrefs = {welcomeDone: false, intro: true, appearance: 'system', screenOff: false};
 
 export function parseMumuTalkPrefs(raw: string | null): MumuTalkPrefs {
   if (!raw) return defaults;

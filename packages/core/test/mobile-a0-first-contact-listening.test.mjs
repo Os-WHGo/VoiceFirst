@@ -34,7 +34,7 @@ function harness(target='en-CA',known='es',rate=0.75){
  const result={exports:{}};
  const mods={
   react:h.react,'react-native':{View:'View',Text:'Text',Pressable:'Pressable',StyleSheet:{create:x=>x},AppState:app},
-  '@voicefirst/core':core,'./curated-voice-output':{
+  '@voicefirst/core':core,'./mumu-talk-ui':{themed:make=>make(),color:new Proxy({},{get:()=>'#000000'})},'./curated-voice-output':{
    playCuratedVoice(cue,rate,done,error){calls.push({cue,rate,done,error});},
    stopCuratedVoice(){stops.push('stop');}
   }
