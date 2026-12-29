@@ -9,7 +9,7 @@ import {useOnDeviceAnswer} from './use-on-device-answer';
 import {playCuratedVoice,stopCuratedVoice} from './curated-voice-output';
 import {MumuTutor} from './MumuTutor';
 import {onScreenOffChange,onScreenOffStopRequested,screenOffRunning,startScreenOffClass,stopScreenOffClass} from './screen-off-class';
-import {color,fill,fonts,isWeb,MumuIcon,PlanetScene,type,useWide,VoiceStatus,type MumuIconName,type VoiceTone} from './mumu-talk-ui';
+import {color,fill,fonts,isWeb,MumuIcon,PlanetScene,ProgressBar,type,useWide,VoiceStatus,type MumuIconName,type VoiceTone} from './mumu-talk-ui';
 
 // Original draft UI copy, pending native-language review like the session engine's copy.
 const labels:Record<TargetLanguage,readonly string[]>={
@@ -445,13 +445,13 @@ export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLa
   <View style={s.stepPill}><Text style={s.stepText}>{fill(u.classStep,{n:Math.min(session.position+1,session.queue.length),total:session.queue.length})}</Text></View>
  </View>;
  const track=session&&<View accessibilityRole="progressbar" accessibilityValue={{min:0,max:session.queue.length,now:session.position+1}} style={s.track}><View style={[s.trackFill,{width:`${Math.round((session.position+1)/Math.max(1,session.queue.length)*100)}%`}]}/></View>;
+ const phraseShown=!paused&&(activity?.kind==='listen'||activity?.kind==='repeat')&&!session?.current?.pendingConfirmation&&!audioIssue;
  const classBody=session&&inClass&&<>
   <View style={s.mumu}><MumuTutor state={mumuState} speaking={narrating} size={wide?176:150} language={ui}/></View>
   <VoiceStatus tone={status[0]} label={status[1]}/>
-  <Text accessibilityRole="header" style={s.heading}>{heading}</Text>
+  <Text accessibilityRole="header" style={phraseShown?s.instruction:s.heading}>{heading}</Text>
   {paused&&<Text style={s.sub}>{u.pausedBody}</Text>}
   {!paused&&!!audioIssue&&<View style={s.noteBox}><Text style={s.noteWarn}>{audioIssue}</Text></View>}
-  {!paused&&activity&&!session.current?.pendingConfirmation&&!audioIssue&&<Text style={s.goal}>{activity.goal[known]}</Text>}
   {!paused&&(activity?.kind==='listen'||activity?.kind==='repeat')&&<View style={s.phraseCard}>
    <Text style={[s.kicker,{color:'#1F5F80'}]}>{fill(u.listenIn,{language:languageNameIn[ui][target]})}</Text>
    <Text style={[s.phrase,activity.model.length>28&&s.phraseLong]}>{activity.model}</Text>
@@ -594,7 +594,10 @@ export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLa
   {stopBar}
  </ScrollView>;
 
- // ---- Today (mockup 04): Planeta MUMU scene, next lesson, start, stats, voice guide.
+ // ---- Today (mockup 04): Planeta MUMU scene, next lesson and its level progress, one main action, then secondary items.
+ const focusLesson=paused?classLesson:nextLesson;
+ const levelRows=focusLesson?courseIndex.order.filter(x=>x.unit.level===focusLesson.unit.level):[];
+ const levelDone=levelRows.filter(x=>runtime.value?.progress.completed.includes(x.lesson.id)).length;
  const today=<View style={s.wrap}>
   <PlanetScene height={wide?250:196}><MumuTutor state={mumuState} speaking={narrating} size={wide?200:160} language={ui}/></PlanetScene>
   <Text style={s.planetLine}>{fill(u.planetLine,{language:languageNameIn[ui][target]})}</Text>
@@ -605,14 +608,18 @@ export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLa
     :nextLesson?<Text style={s.nextTitle}>{nextLesson.lesson.goal[nativeLanguage]}</Text>:<Text style={s.text}>{u.allDone}</Text>}
    {!paused&&nextLesson&&<Text style={s.sub}>{nextLesson.unit.title[nativeLanguage]} · {(n=>n===1?u.activitiesOne:fill(u.activities,{n}))(runtime.activities.filter(a=>a.lessonId===nextLesson.lesson.id).length)}</Text>}
   </View>}
+  {focusLesson&&<View style={s.levelProgress}>
+   <View style={s.levelProgressHead}>
+    <Text style={s.levelProgressLabel}>{fill(u.levelTitle,{level:focusLesson.unit.level})}</Text>
+    <Text style={s.note}>{fill(u.unitProgress,{done:levelDone,total:levelRows.length})}</Text>
+   </View>
+   <ProgressBar value={levelDone} total={levelRows.length} label={`${fill(u.levelTitle,{level:focusLesson.unit.level})}: ${fill(u.unitProgress,{done:levelDone,total:levelRows.length})}`}/>
+  </View>}
   <View style={wide?s.startWide:undefined}>
    {runtime.value&&(!session||session.status==='finished')&&action(c[1]!,()=>{stop();void runtime.transition('start');},notReady,'primary','play')}
    {paused&&action(c[2]!,()=>{setPausedFor(session!.sessionId);send({type:'resume',day:deviceLocalDay()});},notReady,'primary','play')}
   </View>
-  {runtime.value&&<View style={s.stats}>
-   <View style={s.stat}><Text style={s.statNum}>{runtime.value.progress.completed.length}<Text style={s.statOf}>/{totalLessons}</Text></Text><Text style={s.note}>{u.statLessons}</Text></View>
-   <View style={[s.stat,s.statSep]}><Text style={s.statNum}>{due}</Text><Text style={s.note}>{u.statReviews}</Text></View>
-  </View>}
+  {runtime.value&&<Text style={s.note}>{u.statLessons}: {runtime.value.progress.completed.length}/{totalLessons} · {u.statReviews}: {due}</Text>}
   {runtime.value&&<Pressable accessibilityRole="switch" accessibilityState={{checked:guided,disabled:notReady}} disabled={notReady} accessibilityHint={u.guideSub} onPress={toggleGuide} style={s.guideRow}>
    <Text style={[s.guideTitle]}>{guided?guideCopy[ui].disable:guideCopy[ui].enable}</Text>
    <View style={[s.switch,guided&&s.switchOn]}><View style={[s.knob,guided&&s.knobOn]}/></View>
@@ -699,7 +706,9 @@ const s=StyleSheet.create({
  text:{...type.body,color:color.text},sub:{...type.body,color:color.secondaryText},
  kicker:{...type.kicker,color:color.secondaryText},
  heading:{...type.title,fontSize:26,lineHeight:31,color:color.text,textAlign:'center'},
- goal:{...type.small,color:color.secondaryText,textAlign:'center'},
+ instruction:{...type.body,fontSize:17,lineHeight:24,color:color.secondaryText,textAlign:'center'},
+ levelProgress:{gap:8},levelProgressHead:{flexDirection:'row',justifyContent:'space-between',alignItems:'baseline',gap:8},
+ levelProgressLabel:{...type.label,color:color.text},
  phraseCard:{alignSelf:'stretch',backgroundColor:color.primaryTint,borderRadius:13,paddingVertical:18,paddingHorizontal:16,alignItems:'center',gap:6},
  phrase:{...type.phrase,color:color.text,textAlign:'center'},phraseLong:{fontSize:28,lineHeight:34},
  proposal:{...type.title,color:color.text},
