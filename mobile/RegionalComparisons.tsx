@@ -13,10 +13,10 @@ const regionLabels=(u:PracticeUiText):Record<LanguageVariant,string>=>({
   'en-CA':'🇨🇦 '+u.regCanada,'en-US':'🇺🇸 '+u.regUS,'en-GB':'🇬🇧 '+u.regUK,
   'fr-CA':'🇨🇦 '+u.regQuebec,'fr-FR':'🇫🇷 '+u.regFrance,
 });
-const styles=StyleSheet.create({wrap:{backgroundColor:'#FFFFFF',borderRadius:13,borderColor:'#DCE6ED',borderWidth:1,padding:17,gap:11,marginTop:12},
+const styles=StyleSheet.create({wrap:{backgroundColor:'#FFFFFF',borderRadius:13,borderColor:'#DCE6ED',borderWidth:1,padding:17,gap:12,marginTop:12},
   title:{color:'#182941',fontSize:18,fontFamily:'Nunito-Bold'},sub:{color:'#53657A',fontSize:12,lineHeight:19,fontFamily:'DMSans-Regular'},
   cue:{color:'#182941',fontSize:16,lineHeight:23,fontFamily:'Nunito-Bold'},region:{color:'#53657A',fontSize:12,fontFamily:'Nunito-Bold'},row:{flexDirection:'row',flexWrap:'wrap',gap:8},
-  item:{padding:12,borderWidth:1,borderColor:'#DCE6ED',borderRadius:12,gap:5},button:{borderWidth:1,borderColor:'#DCE6ED',borderRadius:12,padding:10,minHeight:44,justifyContent:'center'},buttonOn:{backgroundColor:'#D8F0FA'},primary:{backgroundColor:'#C84436',borderRadius:14,minHeight:52,paddingHorizontal:16,alignItems:'center',justifyContent:'center'},primaryText:{color:'#FFFFFF',fontFamily:'Nunito-Bold',fontSize:15,textAlign:'center'},btnText:{color:'#182941',fontSize:12,fontFamily:'Nunito-Bold'},warn:{color:'#754222',fontSize:12,fontFamily:'DMSans-Regular'}});
+  item:{padding:12,borderWidth:1,borderColor:'#DCE6ED',borderRadius:12,gap:4},button:{borderWidth:1,borderColor:'#DCE6ED',borderRadius:12,padding:8,minHeight:44,justifyContent:'center'},buttonOn:{backgroundColor:'#D8F0FA'},primary:{backgroundColor:'#C84436',borderRadius:14,minHeight:56,paddingHorizontal:16,alignItems:'center',justifyContent:'center'},primaryText:{color:'#FFFFFF',fontFamily:'Nunito-Bold',fontSize:15,textAlign:'center'},btnText:{color:'#182941',fontSize:12,fontFamily:'Nunito-Bold'},warn:{color:'#754222',fontSize:12,fontFamily:'DMSans-Regular'}});
 function Action({text,onPress,chosen=false}:{text:string;onPress:()=>void;chosen?:boolean}){
   return <Pressable accessibilityRole="button" accessibilityState={{selected:chosen}} onPress={onPress} style={[styles.button,chosen&&styles.buttonOn]}><Text style={styles.btnText}>{text}</Text></Pressable>;
 }
@@ -66,7 +66,7 @@ export function RegionalComparisons({target,interfaceLanguage='es',nativeLanguag
       </View>
       {examples.map(s=><View key={s.id} style={styles.item}>
         <Text style={styles.sub}>{s.cefr} · {regionalIntentIn(s.id,nativeLanguage)} · {s.topic==='work'?u.regTopicWork:u.regTopicEveryday}</Text>
-        {s.examples.map(e=><View key={e.locale} style={{gap:5,marginTop:5}}>
+        {s.examples.map(e=><View key={e.locale} style={{gap:4,marginTop:4}}>
           <Text style={styles.region}>{label[e.locale]} · {e.register==='polite'?u.regPolite:e.register==='informal'?u.regInformal:u.regNeutral}</Text>
           <Text selectable style={styles.cue}>{e.sentence}</Text>
           <Text style={styles.sub}>{regionalUsageNoteIn(s.id,e.locale,nativeLanguage)}</Text>

@@ -16,10 +16,11 @@ export const color = {
   /** Navy ink behind the Makers Unbound logo in the intro storyboard. */
   ink: '#182941', inputBorder: '#7A8CA0', rowFill: '#F3F6F9',
 } as const;
-export const space = {xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32} as const;
-export const radius = {small: 8, button: 14, card: 13} as const;
-/** Minimum 44 for any target; primary buttons 52, secondary 48, stop 46 (DIRECCION V3). */
-export const touch = {minimum: 44, secondary: 48, stop: 46, button: 52, row: 54, tab: 51} as const;
+/** 8-point grid; 4 only for fine inner adjustments. */
+export const space = {xs: 4, sm: 8, md: 16, lg: 24, xl: 32, xxl: 40} as const;
+export const radius = {small: 8, button: 12, card: 16} as const;
+/** 8-point grid. Never below 44 for any target; primary 56, secondary and stop 48, rows and tabs 56. */
+export const touch = {minimum: 48, secondary: 48, stop: 48, button: 56, row: 56, tab: 56} as const;
 export const fonts = {regular: 'DMSans-Regular', regularBold: 'DMSans-Bold', bold: 'Nunito-Bold', display: 'Nunito-Bold'} as const;
 export const type = {
   caption: {fontSize: 12, lineHeight: 17, fontFamily: fonts.regular},
@@ -117,7 +118,7 @@ export function ListRow({title, subtitle, onPress, icon, disabled = false, exter
   {title: string; subtitle?: string; onPress?: () => void; icon?: MumuIconName; disabled?: boolean; external?: boolean}) {
   const body = <>
     {icon && <View style={s.rowIcon}><MumuIcon name={icon} size={20} tint={color.skyStrong}/></View>}
-    <View style={{flex: 1, minWidth: 0, gap: 2}}>
+    <View style={{flex: 1, minWidth: 0, gap:2}}>
       <Text style={[type.label, {color: disabled ? color.disabledText : color.text}]}>{title}</Text>
       {!!subtitle && <Text style={[type.small, {color: color.secondaryText}]}>{subtitle}</Text>}
     </View>
@@ -160,7 +161,7 @@ export function SwitchMark({on}: {on: boolean}) {
 export function BrandHeader({brand, maker, beta, pill = true}: {brand: string; maker: string; beta: string; pill?: boolean}) {
   return <View style={s.brandRow}>
     <View style={{flexShrink: 1}}>
-      <View style={{flexDirection: 'row', alignItems: 'flex-start', gap: 3}}>
+      <View style={{flexDirection: 'row', alignItems: 'flex-start', gap:4}}>
         <Text style={[type.title, {color: color.text, fontSize: 24, lineHeight: 30}]} numberOfLines={1}>{brand}</Text>
         <View style={s.dash}/>
       </View>
@@ -193,39 +194,39 @@ export const fill = (template: string, values: Readonly<Record<string, string | 
   template.replace(/\{(\w+)\}/g, (m, k: string) => (k in values ? String(values[k]) : m));
 
 export const s = StyleSheet.create({
-  btn: {minHeight: touch.button, paddingHorizontal: 16, paddingVertical: 11, borderRadius: radius.button, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8},
+  btn: {minHeight: touch.button, paddingHorizontal:16, paddingVertical:12, borderRadius: radius.button, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap:8},
   primary: {backgroundColor: color.primary, borderColor: color.primary},
   secondary: {backgroundColor: color.surface, borderColor: color.border, minHeight: touch.secondary},
   quiet: {backgroundColor: 'transparent', borderColor: 'transparent', minHeight: touch.minimum},
   stop: {backgroundColor: color.surface, borderColor: color.stopBorder, minHeight: touch.stop},
   btnDisabled: {backgroundColor: color.disabled, borderColor: color.border},
   pressed: {opacity: 0.76},
-  chip: {minHeight: touch.minimum, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9, justifyContent: 'center', borderWidth: 1, borderColor: color.border, backgroundColor: color.surface},
+  chip: {minHeight: touch.minimum, borderRadius:8, paddingHorizontal:12, paddingVertical:8, justifyContent: 'center', borderWidth: 1, borderColor: color.border, backgroundColor: color.surface},
   chipOn: {borderColor: color.skyStrong, backgroundColor: color.primaryTint},
-  card: {backgroundColor: color.surface, borderColor: color.border, borderWidth: 1, borderRadius: radius.card, padding: space.lg, gap: space.sm},
-  screenHead: {gap: 6},
-  underline: {width: 44, height: 4, borderRadius: 2, backgroundColor: color.primary, marginTop: 2, marginBottom: 6},
-  note: {backgroundColor: color.warningTint, borderLeftWidth: 3, borderLeftColor: color.primary, borderRadius: 6, paddingVertical: 9, paddingHorizontal: 12},
-  pill: {backgroundColor: '#EEF3F6', borderRadius: 7, paddingHorizontal: 9, paddingVertical: 5, flexShrink: 0},
-  listRow: {minHeight: touch.row, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: 10, paddingHorizontal: 12, backgroundColor: color.rowFill, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.border},
-  rowIcon: {width: 38, height: 38, borderRadius: 9, backgroundColor: color.primaryTint, alignItems: 'center', justifyContent: 'center'},
-  voiceLine: {flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', paddingVertical: 4},
+  card: {backgroundColor: color.surface, borderColor: color.border, borderWidth: 1, borderRadius: radius.card, padding: space.md, gap: space.sm},
+  screenHead: {gap:8},
+  underline: {width: 44, height: 4, borderRadius: 2, backgroundColor: color.primary, marginTop:2, marginBottom:8},
+  note: {backgroundColor: color.warningTint, borderLeftWidth: 3, borderLeftColor: color.primary, borderRadius: 6, paddingVertical:8, paddingHorizontal:12},
+  pill: {backgroundColor: '#EEF3F6', borderRadius:8, paddingHorizontal:8, paddingVertical:4, flexShrink: 0},
+  listRow: {minHeight: touch.row, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical:8, paddingHorizontal:12, backgroundColor: color.rowFill, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.border},
+  rowIcon: {width: 38, height: 38, borderRadius:8, backgroundColor: color.primaryTint, alignItems: 'center', justifyContent: 'center'},
+  voiceLine: {flexDirection: 'row', gap:8, alignItems: 'center', justifyContent: 'center', paddingVertical:4},
   dot: {width: 9, height: 9, borderRadius: 5},
   progress: {height: 6, backgroundColor: color.border, borderRadius: 4, overflow: 'hidden'},
   progressFill: {height: '100%', backgroundColor: color.skyStrong, borderRadius: 4},
-  stopBar: {minHeight: touch.stop, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: radius.button,
-    borderWidth: 1.5, borderColor: color.stopBorder, backgroundColor: color.surface, paddingHorizontal: 14},
-  switch: {width: 44, height: 26, borderRadius: 13, backgroundColor: '#C9D4DD', padding: 3, justifyContent: 'center'},
+  stopBar: {minHeight: touch.stop, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap:8, borderRadius: radius.button,
+    borderWidth: 1.5, borderColor: color.stopBorder, backgroundColor: color.surface, paddingHorizontal:16},
+  switch:{width:48,height:28,borderRadius:14,backgroundColor:'#C9D4DD',padding:4, justifyContent: 'center'},
   switchOn: {backgroundColor: color.skyStrong},
-  knob: {width: 20, height: 20, borderRadius: 10, backgroundColor: color.surface},
+  knob:{width:20,height:20,borderRadius:10, backgroundColor: color.surface},
   knobOn: {alignSelf: 'flex-end'},
-  brandRow: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12},
-  dash: {width: 9, height: 3, borderRadius: 2, backgroundColor: color.sky, marginTop: 7},
-  subHead: {flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52},
-  subTitleBox: {flex: 1, flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-start', gap: 3},
-  square: {width: 44, height: 44, borderRadius: 10, borderWidth: 1, borderColor: color.border, backgroundColor: color.surface, alignItems: 'center', justifyContent: 'center'},
+  brandRow: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap:12},
+  dash: {width: 9, height: 3, borderRadius: 2, backgroundColor: color.sky, marginTop:8},
+  subHead: {flexDirection: 'row', alignItems: 'center', gap:8, minHeight:56},
+  subTitleBox: {flex: 1, flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-start', gap:4},
+  square: {width: 48, height: 48, borderRadius:8, borderWidth: 1, borderColor: color.border, backgroundColor: color.surface, alignItems: 'center', justifyContent: 'center'},
   planet: {borderRadius: 16, overflow: 'hidden', backgroundColor: '#DDF2FC', justifyContent: 'flex-end', alignItems: 'center'},
-  planetMumu: {alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 6},
+  planetMumu: {alignItems: 'center', justifyContent: 'flex-end', paddingBottom:8},
 });
 /** Web preview: there is no local speech recognition there, so the app never pretends to listen. */
 export const isWeb = Platform.OS === 'web';

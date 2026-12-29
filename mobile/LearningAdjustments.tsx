@@ -33,6 +33,6 @@ export function LearningAdjustments({settings,onChange,ui,headings,showIntro=fal
   <Text style={[typo.small,{color:color.secondaryText}]}>{ui.prefsNote}</Text>
  </View>;
 }
-const s=StyleSheet.create({wrap:{gap:10},row:{flexDirection:'row',flexWrap:'wrap',gap:8,marginBottom:6},
- card:{backgroundColor:color.surface,borderColor:color.border,borderWidth:1,borderRadius:13,paddingHorizontal:14,marginTop:6},
- switchRow:{minHeight:54,flexDirection:'row',alignItems:'center',gap:12},sep:{height:StyleSheet.hairlineWidth,backgroundColor:color.border}});
+const s=StyleSheet.create({wrap:{gap:8},row:{flexDirection:'row',flexWrap:'wrap',gap:8,marginBottom:8},
+ card:{backgroundColor:color.surface,borderColor:color.border,borderWidth:1,borderRadius:13,paddingHorizontal:16,marginTop:8},
+ switchRow:{minHeight:56,flexDirection:'row',alignItems:'center',gap:12},sep:{height:StyleSheet.hairlineWidth,backgroundColor:color.border}});
