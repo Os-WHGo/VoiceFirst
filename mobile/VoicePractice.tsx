@@ -5,10 +5,11 @@ import { File } from 'expo-file-system';
 import * as Speech from 'expo-speech';
 import { defaultPreferences, validatePreferences, type CefrBand, type TargetLanguage,type ExperiencePreferences,defaultExperiencePreferences } from '@voicefirst/core';
 import {privateVoiceLabDevUrl} from './voice-lab-development-policy';
+import {themed, color} from './mumu-talk-ui';
 
 /** Experimental turn-by-turn microphone route. NOT hands-free/background yet. */
 const DEV_URL = privateVoiceLabDevUrl(process.env.EXPO_PUBLIC_VOICEFIRST_DEV_URL, __DEV__) ?? '';
-const colors = { bg:'#FFFFFF', border:'#DCE6ED', ink:'#182941', muted:'#53657A', accent:'#176A53' };
+const colors = { get bg(){return color.surface}, get border(){return color.border}, get ink(){return color.text}, get muted(){return color.secondaryText}, get accent(){return color.correct} };
 interface HistoryTurn {role:'user'|'assistant';text:string}
 interface VoicePracticeProps { nativeLanguage: TargetLanguage; target: TargetLanguage; level: CefrBand; rate: number; lowStim: boolean; experience?:ExperiencePreferences }
 export function VoicePractice({nativeLanguage,target,level,rate,lowStim,experience=defaultExperiencePreferences}:VoicePracticeProps) {
@@ -142,11 +143,11 @@ export function VoicePractice({nativeLanguage,target,level,rate,lowStim,experien
     <Text style={styles.note}>Solo para pruebas en simulador/local. No guardamos grabaciones de forma intencional; si falla la eliminación, pueden permanecer temporalmente en la caché del dispositivo. No uses datos personales en las pruebas.</Text>
   </View>;
 }
-const styles=StyleSheet.create({
+const styles=themed(()=>StyleSheet.create({
   container:{backgroundColor:colors.bg,borderWidth:1,borderColor:colors.border,borderRadius:18,padding:18,gap:12,marginTop:18},
   header:{fontSize:16,color:colors.ink,fontFamily:'Nunito-Bold'},description:{color:colors.muted,fontSize:13,lineHeight:20,fontFamily:'DMSans-Regular'},
-  warning:{color:'#754222',fontSize:13,lineHeight:20,fontFamily:'DMSans-Regular'},input:{color:colors.ink,borderColor:colors.border,borderWidth:1,borderRadius:10,padding:12,minHeight:48,fontFamily:'DMSans-Regular'},
+  warning:{color:color.warning,fontSize:13,lineHeight:20,fontFamily:'DMSans-Regular'},input:{color:colors.ink,borderColor:colors.border,borderWidth:1,borderRadius:10,padding:12,minHeight:48,fontFamily:'DMSans-Regular'},
   cta:{borderRadius:13,backgroundColor:colors.accent,padding:14,minHeight:48,alignItems:'center',justifyContent:'center'},
-  ctaText:{color:'#FFFFFF',fontFamily:'Nunito-Bold'},result:{fontSize:13,lineHeight:20,color:colors.ink,fontFamily:'DMSans-Regular'},strong:{color:colors.accent,fontFamily:'Nunito-Bold'},
+  ctaText:{color:color.onPrimary,fontFamily:'Nunito-Bold'},result:{fontSize:13,lineHeight:20,color:colors.ink,fontFamily:'DMSans-Regular'},strong:{color:colors.accent,fontFamily:'Nunito-Bold'},
   secondary:{minHeight:40,justifyContent:'center'},secondaryText:{color:colors.accent,fontSize:13,fontFamily:'DMSans-Regular'},note:{fontSize:13,lineHeight:20,color:colors.muted,fontFamily:'DMSans-Regular'},
-});
+}));

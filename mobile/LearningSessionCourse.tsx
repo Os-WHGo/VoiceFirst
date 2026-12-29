@@ -9,7 +9,7 @@ import {useOnDeviceAnswer} from './use-on-device-answer';
 import {playCuratedVoice,stopCuratedVoice} from './curated-voice-output';
 import {MumuTutor} from './MumuTutor';
 import {onScreenOffChange,onScreenOffStopRequested,screenOffRunning,startScreenOffClass,stopScreenOffClass} from './screen-off-class';
-import {color,fill,fonts,GlassPanel,isWeb,MumuIcon,PlanetScene,ProgressBar,type,useWide,VoiceStatus,type MumuIconName,type VoiceTone} from './mumu-talk-ui';
+import {color,fill,fonts,GlassPanel,isWeb,MumuIcon,PlanetScene,ProgressBar,type,useWide,VoiceStatus,type MumuIconName,type VoiceTone, themed} from './mumu-talk-ui';
 
 // Original draft UI copy, pending native-language review like the session engine's copy.
 const labels:Record<TargetLanguage,readonly string[]>={
@@ -327,7 +327,7 @@ export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLa
  },[choiceRetry]);
  const wide=useWide();
  const action=(label:string,fn:()=>void,disabled=runtime.busy||runtime.blocked||!awake,variant:'normal'|'primary'|'quiet'|'stop'='normal',icon?:MumuIconName)=>{
-  const fg=disabled?color.disabledText:variant==='primary'?color.onPrimary:variant==='stop'?color.stop:variant==='quiet'?color.primary:color.text;
+  const fg=disabled?color.disabledText:variant==='primary'?color.onPrimary:variant==='stop'?color.stop:variant==='quiet'?color.accent:color.text;
   return <Pressable accessibilityRole="button" accessibilityState={{disabled}} disabled={disabled} style={[s.button,variant==='primary'&&s.primary,variant==='quiet'&&s.quiet,variant==='stop'&&s.stopBtn,disabled&&s.disabled]} onPress={fn}>
    {icon&&<MumuIcon name={icon} size={variant==='stop'?14:20} tint={fg}/>}
    <Text style={[variant==='stop'?s.stopText:s.btnText,{color:fg}]}>{label}</Text>
@@ -453,7 +453,7 @@ export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLa
   {paused&&<Text style={s.sub}>{u.pausedBody}</Text>}
   {!paused&&!!audioIssue&&<View style={s.noteBox}><Text style={s.noteWarn}>{audioIssue}</Text></View>}
   {!paused&&(activity?.kind==='listen'||activity?.kind==='repeat')&&<View style={s.phraseCard}>
-   <Text style={[s.kicker,{color:'#1F5F80'}]}>{fill(u.listenIn,{language:languageNameIn[ui][target]})}</Text>
+   <Text style={[s.kicker,{color:color.skyText}]}>{fill(u.listenIn,{language:languageNameIn[ui][target]})}</Text>
    <Text style={[s.phrase,activity.model.length>28&&s.phraseLong]}>{activity.model}</Text>
   </View>}
   {!paused&&activity?.kind==='choice'&&<View style={s.col}>{(prompt?.kind==='prompt'?prompt.options:undefined)?.map((o,i)=><React.Fragment key={o.id}>{action(`${voiceChoiceLabel(known,i)}: ${o.text}`,()=>send({type:'choose',optionId:o.id}),!ready||heardActivity!==activity.id)}</React.Fragment>)}</View>}
@@ -683,7 +683,7 @@ export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLa
        const label=isDone?u.lessonDone:locked?u.lessonLocked:u.lessonNew;
        return <Pressable key={lesson.id} accessibilityRole="button" accessibilityState={{disabled:notReady||locked}} accessibilityLabel={`${lesson.band} · ${lesson.goal[nativeLanguage]} · ${label}`}
          disabled={notReady||locked} onPress={()=>{stop();void runtime.transition({type:'start-lesson',lessonId:lesson.id});}} style={s.lesson}>
-        <View style={[s.lessonIcon,isDone&&s.lessonIconDone,locked&&s.lessonIconLocked]}><MumuIcon name={isDone?'check':locked?'lock':'play'} size={18} tint={isDone?color.correct:locked?color.disabledText:color.primary}/></View>
+        <View style={[s.lessonIcon,isDone&&s.lessonIconDone,locked&&s.lessonIconLocked]}><MumuIcon name={isDone?'check':locked?'lock':'play'} size={18} tint={isDone?color.correct:locked?color.disabledText:color.accent}/></View>
         <View style={{flex:1}}><Text style={[s.lessonText,locked&&{color:color.disabledText}]}>{lesson.goal[nativeLanguage]}</Text><Text style={s.note}>{label}</Text></View>
        </Pressable>;})}
       {lessons.length>3&&<Pressable accessibilityRole="button" onPress={()=>setAllLessons(allLessons===unit.id?null:unit.id)} style={s.linkBtn}><Text style={s.link}>{allLessons===unit.id?u.showLess:fill(u.showAll,{n:lessons.length})}</Text></Pressable>}
@@ -701,7 +701,7 @@ export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLa
  </>;
 }
 const cap=(text:string)=>text.charAt(0).toUpperCase()+text.slice(1);
-const s=StyleSheet.create({
+const s=themed(()=>StyleSheet.create({
  flex:{flex:1},wrap:{gap:16},
  block:{gap:8,backgroundColor:color.surface,borderColor:color.border,borderWidth:1,borderRadius:16,padding:16},
  cardBox:{gap:8,backgroundColor:color.surface,borderColor:color.border,borderWidth:1,borderRadius:16,padding:16,alignSelf:'stretch'},
@@ -730,7 +730,7 @@ const s=StyleSheet.create({
  disabled:{backgroundColor:color.disabled,borderColor:color.border},
  stopBtn:{borderColor:color.stopBorder,borderWidth:1.5,minHeight:48},stopText:{...type.label,textAlign:'center',flexShrink:1},
  tiles:{flexDirection:'row',gap:8},
- tile:{flex:1,minHeight:56,borderRadius:12,backgroundColor:'#EEF3F7',alignItems:'center',justifyContent:'center',gap:4,paddingVertical:8,paddingHorizontal:4},
+ tile:{flex:1,minHeight:56,borderRadius:12,backgroundColor:color.tile,alignItems:'center',justifyContent:'center',gap:4,paddingVertical:8,paddingHorizontal:4},
  tileOff:{backgroundColor:color.disabled},tileText:{...type.label,fontSize:13,lineHeight:20,color:color.text,textAlign:'center'},
  micRow:{alignItems:'center',gap:8,alignSelf:'stretch'},
  micBtn:{minHeight:56,borderRadius:12,borderWidth:1,borderColor:color.border,backgroundColor:color.surface,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8,paddingHorizontal:24,alignSelf:'stretch'},
@@ -744,7 +744,7 @@ const s=StyleSheet.create({
  topBar:{flexDirection:'row',alignItems:'center',gap:12},
  close:{width:48,height:48,borderRadius:8,alignItems:'center',justifyContent:'center',backgroundColor:color.surface,borderWidth:1,borderColor:color.border},
  lessonTitle:{...type.label,fontSize:16,color:color.text},
- stepPill:{backgroundColor:'#EEF3F6',borderRadius:8,paddingHorizontal:8,paddingVertical:4},stepText:{...type.caption,fontFamily:fonts.regularBold,color:color.secondaryText},
+ stepPill:{backgroundColor:color.tile,borderRadius:8,paddingHorizontal:8,paddingVertical:4},stepText:{...type.caption,fontFamily:fonts.regularBold,color:color.secondaryText},
  track:{height:5,borderRadius:3,backgroundColor:color.border,overflow:'hidden'},trackFill:{height:5,borderRadius:3,backgroundColor:color.skyStrong},
  subHead:{flexDirection:'row',alignItems:'center',gap:8,minHeight:56},
  classBody:{paddingHorizontal:24,paddingTop:16,paddingBottom:24,gap:16,alignItems:'center'},
@@ -770,9 +770,9 @@ const s=StyleSheet.create({
  stat:{flex:1,gap:2},statSep:{borderLeftWidth:StyleSheet.hairlineWidth,borderLeftColor:color.border,paddingLeft:16},
  statNum:{...type.title,color:color.text},statOf:{...type.body,color:color.secondaryText},
  guideRow:{minHeight:56,flexDirection:'row',alignItems:'center',gap:12},
- guideInfo:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:8},infoLink:{minHeight:48,justifyContent:'center'},infoLinkText:{color:'#C84436',fontFamily:'Nunito-Bold',fontSize:13},
+ guideInfo:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:8},infoLink:{minHeight:48,justifyContent:'center'},infoLinkText:{color:color.accent,fontFamily:'Nunito-Bold',fontSize:13},
  guideTitle:{...type.label,color:color.text,flex:1},
- switch:{width:48,height:28,borderRadius:14,backgroundColor:'#C9D4DD',padding:4,justifyContent:'center'},switchOn:{backgroundColor:color.skyStrong},
+ switch:{width:48,height:28,borderRadius:14,backgroundColor:color.switchOff,padding:4,justifyContent:'center'},switchOn:{backgroundColor:color.skyStrong},
  knob:{width:20,height:20,borderRadius:10,backgroundColor:color.surface},knobOn:{alignSelf:'flex-end'},
  courseStats:{flexDirection:'row',alignItems:'center',gap:12,backgroundColor:color.surface,borderColor:color.border,borderWidth:1,borderRadius:16,padding:16},
  duePill:{backgroundColor:color.primaryTint,borderRadius:8,paddingHorizontal:8,paddingVertical:8},duePillText:{...type.caption,fontFamily:fonts.regularBold,color:color.text,letterSpacing:0.5},
@@ -783,8 +783,8 @@ const s=StyleSheet.create({
  unit:{paddingHorizontal:16,paddingBottom:12,gap:4,borderTopWidth:StyleSheet.hairlineWidth,borderTopColor:color.border,paddingTop:8},
  unitTitle:{...type.label,color:color.text},
  lesson:{flexDirection:'row',alignItems:'center',gap:12,minHeight:56,paddingVertical:8},
- lessonIcon:{width:36,height:36,borderRadius:8,backgroundColor:'#FBE7E4',alignItems:'center',justifyContent:'center'},
+ lessonIcon:{width:36,height:36,borderRadius:8,backgroundColor:color.coralTint,alignItems:'center',justifyContent:'center'},
  lessonIconDone:{backgroundColor:color.correctTint},lessonIconLocked:{backgroundColor:color.disabled},
  lessonText:{...type.label,color:color.text},
- linkBtn:{minHeight:48,justifyContent:'center'},link:{...type.label,color:color.primary},
-});
+ linkBtn:{minHeight:48,justifyContent:'center'},link:{...type.label,color:color.accent},
+}));

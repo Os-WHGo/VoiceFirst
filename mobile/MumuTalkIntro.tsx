@@ -9,7 +9,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import {AccessibilityInfo, Animated, Easing, Image, Pressable, StyleSheet, Text, View, useWindowDimensions} from 'react-native';
 import {mumuTalkUi, type TargetLanguage} from '@voicefirst/core';
 import {mumuSources} from './mumu-sources';
-import {color, fonts, makersUnboundLogo, planetArt, type} from './mumu-talk-ui';
+import {color, fonts, makersUnboundLogo, planetArt, type, themed} from './mumu-talk-ui';
 
 export const INTRO_MS = 2400;
 export const INTRO_REDUCED_MS = 1200;
@@ -83,7 +83,7 @@ export function MumuTalkIntro({language, onDone}: {language: TargetLanguage; onD
   );
 }
 
-const s = StyleSheet.create({
+const s=themed(()=>StyleSheet.create({
   wrap: {flex: 1},
   light: {backgroundColor: color.background},
   ink: {backgroundColor: color.ink, alignItems: 'center', justifyContent: 'center'},
@@ -95,4 +95,4 @@ const s = StyleSheet.create({
   title: {...type.screen, fontSize: 34, lineHeight: 38, letterSpacing: -0.8, color: color.text, textAlign: 'center'},
   byline: {...type.body, color: color.secondaryText, textAlign: 'center', fontFamily: fonts.regular},
   skip: {position: 'absolute', bottom: 34, alignSelf: 'center', ...type.body, minHeight: 44, paddingHorizontal: 20, paddingVertical: 12},
-});
+}));

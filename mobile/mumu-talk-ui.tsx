@@ -4,18 +4,63 @@
  * here opens audio or the microphone.
  */
 import React, {useEffect, useReducer, useState, type ReactNode} from 'react';
-import {AccessibilityInfo, Image, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type ImageSourcePropType, type ImageStyle, type StyleProp, type TextStyle, type ViewStyle} from 'react-native';
+import {AccessibilityInfo, Appearance, Image, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type ImageSourcePropType, type ImageStyle, type StyleProp, type TextStyle, type ViewStyle} from 'react-native';
 import {useFonts} from 'expo-font';
 
-export const color = {
+const lightPalette = {
   background: '#FBFCFE', surface: '#FFFFFF', text: '#182941', secondaryText: '#53657A', border: '#DCE6ED',
   primary: '#C84436', onPrimary: '#FFFFFF', primaryTint: '#D8F0FA', sky: '#6EC6F0', skyStrong: '#47AADA',
+  /** Coral for text and icons (links, selected tab, quiet buttons); fills keep `primary`. */
+  accent: '#C84436', coralTint: '#FBE7E4', skyText: '#1F5F80',
   disabled: '#E8EDF1', disabledText: '#526277', stop: '#AF3028', stopBorder: '#C84436',
   correct: '#176A53', correctTint: '#D9F1E9', warning: '#754222', warningTint: '#FFF2E9',
   mouse: '#6EC6F0', cat: '#966CE6', cream: '#FFF0D4', blush: '#FF8FA3', outline: '#4A1F1E',
   /** Navy ink behind the Makers Unbound logo in the intro storyboard. */
-  ink: '#182941', inputBorder: '#7A8CA0', rowFill: '#F3F6F9',
-} as const;
+  ink: '#182941', inputBorder: '#7A8CA0', rowFill: '#F3F6F9', tile: '#EEF3F7', switchOff: '#C9D4DD',
+  glass: 'rgba(255,255,255,0.88)', glassEdge: 'rgba(255,255,255,0.95)', sceneShade: 'transparent', shadow: '#182941',
+};
+export type Palette = {[K in keyof typeof lightPalette]: string};
+/** Dark «crepúsculo» variant: same coral, sky and violet identity on navy. Text pairs keep at least 4.5:1. The
+ * mascot's SkyViolet sprites are never recoloured; the planet art is only shaded. */
+const darkPalette: Palette = {
+  background: '#0F1824', surface: '#172333', text: '#EAF1F7', secondaryText: '#A9B8C7', border: '#2A3A4E',
+  primary: '#C84436', onPrimary: '#FFFFFF', primaryTint: '#16384A', sky: '#6EC6F0', skyStrong: '#5BB8E6',
+  accent: '#FF9A8A', coralTint: '#3A2326', skyText: '#9ED8F5',
+  disabled: '#243245', disabledText: '#9AA9BA', stop: '#FF9A8A', stopBorder: '#E0644F',
+  correct: '#6FD6AE', correctTint: '#12362D', warning: '#FFC9A3', warningTint: '#33261C',
+  mouse: '#6EC6F0', cat: '#966CE6', cream: '#FFF0D4', blush: '#FF8FA3', outline: '#4A1F1E',
+  ink: '#0B1320', inputBorder: '#6F8399', rowFill: '#1C2A3C', tile: '#1F2D40', switchOff: '#3A4B60',
+  glass: 'rgba(23,35,51,0.88)', glassEdge: 'rgba(255,255,255,0.10)', sceneShade: 'rgba(11,22,38,0.55)', shadow: '#000000',
+};
+/** Live palette. Styles read it through `themed`, so a theme change rebuilds them on the next render. */
+export const color: Palette = {...lightPalette};
+
+export type AppearanceChoice = 'system' | 'light' | 'dark';
+export type Scheme = 'light' | 'dark';
+let scheme: Scheme = 'light';
+let themeVersion = 0;
+const themeListeners = new Set<() => void>();
+/** The system scheme is read only when the app starts or the learner changes the setting: never mid-use. */
+export const resolveScheme = (choice: AppearanceChoice): Scheme => choice === 'system' ? (Appearance.getColorScheme() === 'dark' ? 'dark' : 'light') : choice;
+export const currentScheme = () => scheme;
+export function applyScheme(next: Scheme) {
+  if (next === scheme) return;
+  scheme = next;
+  Object.assign(color, next === 'dark' ? darkPalette : lightPalette);
+  themeVersion += 1;
+  themeListeners.forEach(l => l());
+}
+export function useThemeVersion(): number {
+  const [, refresh] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => { themeListeners.add(refresh); return () => { themeListeners.delete(refresh); }; }, []);
+  return themeVersion;
+}
+/** Wraps a module-level StyleSheet so it is rebuilt from the live palette after a theme change. */
+export function themed<T extends object>(factory: () => T): T {
+  let cache = factory(), built = themeVersion;
+  return new Proxy({} as T, {get: (_t, key) => { if (built !== themeVersion) { cache = factory(); built = themeVersion; } return (cache as Record<string | symbol, unknown>)[key]; }});
+}
+applyScheme(resolveScheme('system'));
 /** 8-point grid; 4 only for fine inner adjustments. */
 export const space = {xs: 4, sm: 8, md: 16, lg: 24, xl: 32, xxl: 40} as const;
 export const radius = {small: 8, button: 12, card: 16} as const;
@@ -72,7 +117,7 @@ export const makersUnboundLogo = require('./assets/v3/art/makers-unbound-officia
 type Variant = 'primary' | 'secondary' | 'quiet' | 'stop';
 export function Btn({label, onPress, variant = 'secondary', disabled = false, icon, hint, style, a11yLabel}:
   {label: string; onPress: () => void; variant?: Variant; disabled?: boolean; icon?: MumuIconName; hint?: string; style?: StyleProp<ViewStyle>; a11yLabel?: string}) {
-  const fg = disabled ? color.disabledText : variant === 'primary' ? color.onPrimary : variant === 'stop' ? color.stop : variant === 'quiet' ? color.primary : color.text;
+  const fg = disabled ? color.disabledText : variant === 'primary' ? color.onPrimary : variant === 'stop' ? color.stop : variant === 'quiet' ? color.accent : color.text;
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={a11yLabel} accessibilityHint={hint} accessibilityState={{disabled}} disabled={disabled} onPress={onPress}
       style={({pressed}) => [s.btn, s[variant], disabled && s.btnDisabled, pressed && !disabled && s.pressed, style]}>
@@ -222,17 +267,18 @@ export function PlanetScene({children, height = 190, style, bleed, label, lift =
   </View>;
   return <View style={[s.planetBleed, {height, marginHorizontal: -bleed}, style]}>
     <Image accessible={false} source={planetArt} resizeMode="cover" style={[StyleSheet.absoluteFill, {width: '100%', height: '100%'}]}/>
+    {scheme === 'dark' && <View pointerEvents="none" style={[StyleSheet.absoluteFill, {backgroundColor: color.sceneShade}]}/>}
     <View style={[s.planetStage, {marginBottom: 8 + lift}]}>{children}</View>
     {/* Soft ground fade: thin opaque-to-clear bands, so it works the same on every platform without a gradient library. */}
     <View pointerEvents="none" style={s.planetFade}>{fadeSteps.map(o => <View key={o} style={{flex: 1, backgroundColor: color.background, opacity: o}}/>)}</View>
-    {!!label && <Text style={s.planetLabel} numberOfLines={1}>{label}</Text>}
+    {!!label && <Text style={[s.planetLabel, scheme === 'dark' && {color: color.text}]} numberOfLines={1}>{label}</Text>}
   </View>;
 }
 const fadeSteps = [0.06, 0.14, 0.24, 0.36, 0.5, 0.64, 0.78, 0.9, 1];
 export const fill = (template: string, values: Readonly<Record<string, string | number>>) =>
   template.replace(/\{(\w+)\}/g, (m, k: string) => (k in values ? String(values[k]) : m));
 
-export const s = StyleSheet.create({
+export const s = themed(() => StyleSheet.create({
   btn: {minHeight: touch.button, paddingHorizontal:16, paddingVertical:12, borderRadius: radius.button, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap:8},
   primary: {backgroundColor: color.primary, borderColor: color.primary},
   secondary: {backgroundColor: color.surface, borderColor: color.border, minHeight: touch.secondary},
@@ -246,7 +292,7 @@ export const s = StyleSheet.create({
   screenHead: {gap:8},
   underline: {width: 44, height: 4, borderRadius: 2, backgroundColor: color.primary, marginTop:2, marginBottom:8},
   note: {backgroundColor: color.warningTint, borderLeftWidth: 3, borderLeftColor: color.primary, borderRadius: 6, paddingVertical:8, paddingHorizontal:12},
-  pill: {backgroundColor: '#EEF3F6', borderRadius:8, paddingHorizontal:8, paddingVertical:4, flexShrink: 0},
+  pill: {backgroundColor: color.tile, borderRadius:8, paddingHorizontal:8, paddingVertical:4, flexShrink: 0},
   listRow: {minHeight: touch.row, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical:8, paddingHorizontal:12, backgroundColor: color.rowFill, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.border},
   rowIcon: {width: 38, height: 38, borderRadius:8, backgroundColor: color.primaryTint, alignItems: 'center', justifyContent: 'center'},
   voiceLine: {flexDirection: 'row', gap:8, alignItems: 'center', justifyContent: 'center', paddingVertical:4},
@@ -255,7 +301,7 @@ export const s = StyleSheet.create({
   progressFill: {height: '100%', backgroundColor: color.skyStrong, borderRadius: 4},
   stopBar: {minHeight: touch.stop, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap:8, borderRadius: radius.button,
     borderWidth: 1.5, borderColor: color.stopBorder, backgroundColor: color.surface, paddingHorizontal:16},
-  switch:{width:48,height:28,borderRadius:14,backgroundColor:'#C9D4DD',padding:4, justifyContent: 'center'},
+  switch:{width:48,height:28,borderRadius:14,backgroundColor:color.switchOff,padding:4, justifyContent: 'center'},
   switchOn: {backgroundColor: color.skyStrong},
   knob:{width:20,height:20,borderRadius:10, backgroundColor: color.surface},
   knobOn: {alignSelf: 'flex-end'},
@@ -268,14 +314,14 @@ export const s = StyleSheet.create({
   planetMumu: {alignItems: 'center', justifyContent: 'flex-end', paddingBottom:8},
   panel: {borderRadius: radius.card, padding: 16, gap: 8, borderWidth: 1},
   // 88 % white keeps body text above 4.5:1 on any part of the art; the blur only exists on web.
-  glass: {backgroundColor: 'rgba(255,255,255,0.88)', borderColor: 'rgba(255,255,255,0.95)', ...(Platform.OS === 'web' ? {backdropFilter: 'blur(14px) saturate(140%)'} as object : {}),
-    shadowColor: '#182941', shadowOpacity: 0.08, shadowRadius: 16, shadowOffset: {width: 0, height: 4}, elevation: 2},
+  glass: {backgroundColor: color.glass, borderColor: color.glassEdge, ...(Platform.OS === 'web' ? {backdropFilter: 'blur(14px) saturate(140%)'} as object : {}),
+    shadowColor: color.shadow, shadowOpacity: 0.08, shadowRadius: 16, shadowOffset: {width: 0, height: 4}, elevation: 2},
   opaque: {backgroundColor: color.surface, borderColor: color.border},
   planetBleed: {overflow: 'hidden', backgroundColor: '#DDF2FC', justifyContent: 'flex-end', alignItems: 'center'},
   planetStage: {alignItems: 'center', justifyContent: 'flex-end', marginBottom: 8},
   planetFade: {position: 'absolute', left: 0, right: 0, bottom: 0, height: 56},
   // Centred on the sky: the art keeps its marks in the top corners.
   planetLabel: {position: 'absolute', top: 16, left: 0, right: 0, textAlign: 'center', ...type.kicker, color: color.secondaryText},
-});
+}));
 /** Web preview: there is no local speech recognition there, so the app never pretends to listen. */
 export const isWeb = Platform.OS === 'web';

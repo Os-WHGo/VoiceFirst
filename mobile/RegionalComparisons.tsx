@@ -7,16 +7,17 @@ import * as Speech from 'expo-speech';
 import Storage from 'expo-sqlite/kv-store';
 import {defaultRegionalPreferences,regionalExamplesFor,validateRegionalPreferences,variantsFor,practiceUi,practiceText,regionalIntentIn,regionalUsageNoteIn,type PracticeUiText,
   type LanguageVariant,type RegionalPreferences,type TargetLanguage} from '@voicefirst/core';
+import {themed, color} from './mumu-talk-ui';
 
 const key=(target:TargetLanguage)=>`voicefirst.regional.settings.v1.${target}`;
 const regionLabels=(u:PracticeUiText):Record<LanguageVariant,string>=>({
   'en-CA':'🇨🇦 '+u.regCanada,'en-US':'🇺🇸 '+u.regUS,'en-GB':'🇬🇧 '+u.regUK,
   'fr-CA':'🇨🇦 '+u.regQuebec,'fr-FR':'🇫🇷 '+u.regFrance,
 });
-const styles=StyleSheet.create({wrap:{backgroundColor:'#FFFFFF',borderRadius:13,borderColor:'#DCE6ED',borderWidth:1,padding:17,gap:12,marginTop:12},
-  title:{color:'#182941',fontSize:16,fontFamily:'Nunito-Bold'},sub:{color:'#53657A',fontSize:13,lineHeight:20,fontFamily:'DMSans-Regular'},
-  cue:{color:'#182941',fontSize:16,lineHeight:24,fontFamily:'Nunito-Bold'},region:{color:'#53657A',fontSize:13,fontFamily:'Nunito-Bold'},row:{flexDirection:'row',flexWrap:'wrap',gap:8},
-  item:{padding:12,borderWidth:1,borderColor:'#DCE6ED',borderRadius:12,gap:4},button:{borderWidth:1,borderColor:'#DCE6ED',borderRadius:12,padding:8,minHeight:44,justifyContent:'center'},buttonOn:{backgroundColor:'#D8F0FA'},primary:{backgroundColor:'#C84436',borderRadius:14,minHeight:56,paddingHorizontal:16,alignItems:'center',justifyContent:'center'},primaryText:{color:'#FFFFFF',fontFamily:'Nunito-Bold',fontSize:16,textAlign:'center'},btnText:{color:'#182941',fontSize:13,fontFamily:'Nunito-Bold'},warn:{color:'#754222',fontSize:13,fontFamily:'DMSans-Regular'}});
+const styles=themed(()=>StyleSheet.create({wrap:{backgroundColor:color.surface,borderRadius:13,borderColor:color.border,borderWidth:1,padding:17,gap:12,marginTop:12},
+  title:{color:color.text,fontSize:16,fontFamily:'Nunito-Bold'},sub:{color:color.secondaryText,fontSize:13,lineHeight:20,fontFamily:'DMSans-Regular'},
+  cue:{color:color.text,fontSize:16,lineHeight:24,fontFamily:'Nunito-Bold'},region:{color:color.secondaryText,fontSize:13,fontFamily:'Nunito-Bold'},row:{flexDirection:'row',flexWrap:'wrap',gap:8},
+  item:{padding:12,borderWidth:1,borderColor:color.border,borderRadius:12,gap:4},button:{borderWidth:1,borderColor:color.border,borderRadius:12,padding:8,minHeight:44,justifyContent:'center'},buttonOn:{backgroundColor:color.primaryTint},primary:{backgroundColor:color.primary,borderRadius:14,minHeight:56,paddingHorizontal:16,alignItems:'center',justifyContent:'center'},primaryText:{color:color.onPrimary,fontFamily:'Nunito-Bold',fontSize:16,textAlign:'center'},btnText:{color:color.text,fontSize:13,fontFamily:'Nunito-Bold'},warn:{color:color.warning,fontSize:13,fontFamily:'DMSans-Regular'}}));
 function Action({text,onPress,chosen=false}:{text:string;onPress:()=>void;chosen?:boolean}){
   return <Pressable accessibilityRole="button" accessibilityState={{selected:chosen}} onPress={onPress} style={[styles.button,chosen&&styles.buttonOn]}><Text style={styles.btnText}>{text}</Text></Pressable>;
 }

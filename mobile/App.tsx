@@ -3,7 +3,7 @@ import { ScrollView, SafeAreaView, StatusBar, StyleSheet, View, Text, Pressable,
 import { MumuTalkIntro } from './MumuTalkIntro';
 import { WelcomeFlow, LanguagePickers } from './WelcomeFlow';
 import { useMumuTalkPrefs } from './use-mumu-talk-prefs';
-import { BrandHeader, Btn, Card, Chip as UiChip, Kicker, ListRow, MumuIcon, Note, Pill, ScreenTitle, StopBar, SubHeader, color, fonts, setCalmVisual, type as typo, useMumuFonts, useWide, type MumuIconName } from './mumu-talk-ui';
+import { BrandHeader, Btn, Card, Chip as UiChip, Kicker, ListRow, MumuIcon, Note, Pill, ScreenTitle, StopBar, SubHeader, applyScheme, color, currentScheme, fonts, resolveScheme, setCalmVisual, useThemeVersion, type as typo, useMumuFonts, useWide, type MumuIconName, themed} from './mumu-talk-ui';
 import * as Speech from 'expo-speech';
 import { VoicePractice } from './VoicePractice';
 import { LearningSessionCourse as OfflineCourse } from './LearningSessionCourse';
@@ -38,7 +38,14 @@ const pendingA0Lessons: readonly A0LessonCandidate[] = a0Catalog.kind==='candida
 const a0CatalogPreflight={input:a0CandidateJson,previousLessons:pendingA0Lessons};
 const bands: CefrBand[] = ['A0','A1','A2','B1','B2','C1','C2'];
 const tabIcons:Record<Tab,MumuIconName>={today:'home',course:'book',practice:'practice',settings:'settings'};
-export default function App() {
+/** Where the learner is, kept across the remount that applies a newly chosen theme. */
+const kept:{tab:Tab;practiceView:PracticeView|null;settingsView:SettingsView|null;introDone:boolean}={tab:'today',practiceView:null,settingsView:null,introDone:false};
+/** Remounts the app when the theme changes so every stylesheet is rebuilt from the new palette. */
+export default function MumuTalkRoot() {
+  const version=useThemeVersion();
+  return <App key={version}/>;
+}
+function App() {
   const languages=useLanguageProfile();
   const {nativeLanguage,target,interfaceLanguage}=languages.profile;
   const t=uiText(interfaceLanguage);
@@ -47,10 +54,14 @@ export default function App() {
   const shell=useMumuTalkPrefs();
   const fontsReady=useMumuFonts();
   const wide=useWide();
-  const [introDone,setIntroDone]=useState(false);
-  const [tab,setTab]=useState<Tab>('today');
-  const [practiceView,setPracticeView]=useState<PracticeView|null>(null);
-  const [settingsView,setSettingsView]=useState<SettingsView|null>(null);
+  const [introDone,setIntroDone]=useState(kept.introDone);
+  const [tab,setTab]=useState<Tab>(kept.tab);
+  const [practiceView,setPracticeView]=useState<PracticeView|null>(kept.practiceView);
+  const [settingsView,setSettingsView]=useState<SettingsView|null>(kept.settingsView);
+  useEffect(()=>{Object.assign(kept,{tab,practiceView,settingsView,introDone});},[tab,practiceView,settingsView,introDone]);
+  // The chosen appearance is applied once prefs are read and whenever the learner changes it, never on its own.
+  useEffect(()=>{if(shell.loaded)applyScheme(resolveScheme(shell.prefs.appearance));},[shell.loaded,shell.prefs.appearance]);
+  const bar=currentScheme()==='dark'?'light-content':'dark-content';
   const [stopSignal,setStopSignal]=useState(0);
   const [primaryRegion,setPrimaryRegion]=useState<{target:TargetLanguage;locale:LanguageVariant}|null>(null);
   const onPrimaryRegion=useCallback((locale:LanguageVariant|null)=>{
@@ -90,10 +101,10 @@ export default function App() {
   };
   const go=(next:Tab)=>{stop();setTab(next);setPracticeView(null);setSettingsView(null);};
 
-  if(!shell.loaded||!languages.loaded||!fontsReady) return <SafeAreaView style={styles.safe}><StatusBar barStyle="dark-content" /></SafeAreaView>;
+  if(!shell.loaded||!languages.loaded||!fontsReady) return <SafeAreaView style={styles.safe}><StatusBar barStyle={bar} /></SafeAreaView>;
   // The intro is an overlay: the screens below are already mounted, so loading never waits for the animation.
   const intro=shell.prefs.intro&&!introDone&&<View style={StyleSheet.absoluteFill}><MumuTalkIntro language={interfaceLanguage} onDone={()=>setIntroDone(true)}/></View>;
-  if(!shell.prefs.welcomeDone) return <SafeAreaView style={styles.safe}><StatusBar barStyle="dark-content" />
+  if(!shell.prefs.welcomeDone) return <SafeAreaView style={styles.safe}><StatusBar barStyle={bar} />
     <WelcomeFlow profile={languages.profile} onProfile={languages.change} settings={experience} onSettings={learning.change}
       speaking={speaking} onListen={preview} onStop={stopAll} onDone={()=>{stop();shell.change({welcomeDone:true});setTab('today');}}
       onInstallVoices={()=>{shell.change({welcomeDone:true});setTab('settings');setSettingsView('voices');}}/>
@@ -200,6 +211,12 @@ export default function App() {
         <UiChip label={u.screenOffOn} active={shell.prefs.screenOff} onPress={()=>shell.change({screenOff:true})}/>
         <UiChip label={u.screenOffOff} active={!shell.prefs.screenOff} onPress={()=>{stopAll();shell.change({screenOff:false});}}/>
       </View>:<Note>{u.screenOffUnsupported}</Note>}
+      <Kicker>{u.appearanceTitle}</Kicker>
+      <View style={styles.row}>
+        {([['system',u.appearanceSystem],['light',u.appearanceLight],['dark',u.appearanceDark]] as const).map(([id,label])=>
+          <UiChip key={id} label={label} active={shell.prefs.appearance===id} onPress={()=>shell.change({appearance:id})}/>)}
+      </View>
+      <Text style={styles.small}>{u.appearanceNote}</Text>
       <Btn label={u.settingsWelcomeAgain} onPress={()=>{stopAll();setSettingsView(null);shell.change({welcomeDone:false});}}/>
     </>}
     {tab==='settings'&&settingsView==='voices'&&<VoicePackImporter target={target} ui={t}/>}
@@ -234,13 +251,13 @@ export default function App() {
 
   if(wide) return (
     <SafeAreaView style={styles.safe}>
-      <StatusBar barStyle="dark-content" />
+      <StatusBar barStyle={bar} />
       <View style={styles.wideRoot}>
         <View style={styles.rail}>
           <BrandHeader brand={u.brand} maker="Makers Unbound" beta={u.beta} pill={false}/>
           <View accessibilityRole="tablist" accessibilityLabel={u.tabsA11y} style={styles.railNav}>
             {tabs.map(([id,label])=><Pressable key={id} accessibilityRole="tab" accessibilityState={{selected:tab===id}} onPress={()=>go(id)} style={[styles.railItem,tab===id&&styles.railItemOn]}>
-              <MumuIcon name={tabIcons[id]} size={20} tint={tab===id?color.primary:color.text}/>
+              <MumuIcon name={tabIcons[id]} size={20} tint={tab===id?color.accent:color.text}/>
               <Text style={[styles.railText,tab===id&&styles.railTextOn]}>{label}</Text>
             </Pressable>)}
           </View>
@@ -273,7 +290,7 @@ export default function App() {
   );
   return (
     <SafeAreaView style={styles.safe}>
-      <StatusBar barStyle="dark-content" />
+      <StatusBar barStyle={bar} />
       <View style={styles.header}>
         {sub?<SubHeader title={sub.title} onBack={sub.back} backLabel={u.back} beta={u.betaShort}/>:<BrandHeader brand={u.brand} maker="Makers Unbound" beta={u.beta}/>}
       </View>
@@ -284,7 +301,7 @@ export default function App() {
         {stopBar}
         {!sub&&<View accessibilityRole="tablist" accessibilityLabel={u.tabsA11y} style={styles.tabbar}>
           {tabs.map(([id,label])=><Pressable key={id} accessibilityRole="tab" accessibilityState={{selected:tab===id}} onPress={()=>go(id)} style={styles.tab}>
-            <MumuIcon name={tabIcons[id]} size={22} tint={tab===id?color.primary:color.text}/>
+            <MumuIcon name={tabIcons[id]} size={22} tint={tab===id?color.accent:color.text}/>
             <Text style={[styles.tabText,tab===id&&styles.tabTextOn]} numberOfLines={1}>{label}</Text>
             <View style={[styles.tabLine,tab===id&&styles.tabLineOn]}/>
           </Pressable>)}
@@ -295,7 +312,7 @@ export default function App() {
   );
 }
 function Chip({label,active,onPress,disabled=false}:{label:string;active:boolean;onPress:()=>void;disabled?:boolean}) {return <Pressable accessibilityRole="button" accessibilityState={{selected:active,disabled}} disabled={disabled} onPress={onPress} style={[styles.chip,active&&styles.chipActive,disabled&&styles.chipDisabled]}><Text style={[styles.chipText,active&&styles.chipActiveText,disabled&&styles.chipDisabledText]}>{label}</Text></Pressable>}
-const styles=StyleSheet.create({
+const styles=themed(()=>StyleSheet.create({
   safe:{flex:1,backgroundColor:color.background},screen:{paddingHorizontal:24,paddingTop:8,paddingBottom:32,gap:16},
   header:{paddingHorizontal:24,paddingTop:12,paddingBottom:8,backgroundColor:color.background},
   footer:{paddingHorizontal:24,paddingTop:8,gap:8,borderTopWidth:StyleSheet.hairlineWidth,borderTopColor:color.border,backgroundColor:color.surface},
@@ -314,7 +331,7 @@ const styles=StyleSheet.create({
   rowTitle:{...typo.label,color:color.text},rowSub:{...typo.small,color:color.secondaryText},
   tabbar:{flexDirection:'row'},
   tab:{flex:1,minHeight:56,alignItems:'center',justifyContent:'center',gap:4,paddingHorizontal:2,paddingTop:8},
-  tabText:{...typo.caption,color:color.text},tabTextOn:{color:color.primary,fontFamily:fonts.regularBold},
+  tabText:{...typo.caption,color:color.text},tabTextOn:{color:color.accent,fontFamily:fonts.regularBold},
   tabLine:{height:3,width:'70%',borderRadius:2,backgroundColor:'transparent',marginTop:2},tabLineOn:{backgroundColor:color.primary},
   wideRoot:{flex:1,flexDirection:'row'},
   rail:{width:234,borderRightWidth:StyleSheet.hairlineWidth,borderRightColor:color.border,backgroundColor:color.surface,padding:16,gap:16},
@@ -331,4 +348,4 @@ const styles=StyleSheet.create({
   wideCols:{flexDirection:'row',gap:24,alignItems:'flex-start'},
   wideContent:{flex:1,maxWidth:720,gap:16},
   aside:{width:280,gap:24,paddingTop:8},asideNote:{gap:4,paddingTop:16,borderTopWidth:StyleSheet.hairlineWidth,borderTopColor:color.border},
-});
+}));

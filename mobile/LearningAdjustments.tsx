@@ -3,7 +3,7 @@
 import React from 'react';
 import {View,Text,Pressable,StyleSheet} from 'react-native';
 import {type ExperiencePreferences,type CorrectionTiming,type InstructionFormat,type UiText} from '@voicefirst/core';
-import {Chip,Kicker,SwitchMark,color,type as typo} from './mumu-talk-ui';
+import {Chip,Kicker,SwitchMark,color,type as typo, themed} from './mumu-talk-ui';
 
 /** Short group titles of the welcome (mockup 03). Settings keeps the full titles from UiText. */
 export type AdjustmentHeadings={corrections:string;instructions:string;visual:string;voice:string;turns:string};
@@ -33,6 +33,6 @@ export function LearningAdjustments({settings,onChange,ui,headings,showIntro=fal
   <Text style={[typo.small,{color:color.secondaryText}]}>{ui.prefsNote}</Text>
  </View>;
 }
-const s=StyleSheet.create({wrap:{gap:8},row:{flexDirection:'row',flexWrap:'wrap',gap:8,marginBottom:8},
+const s=themed(()=>StyleSheet.create({wrap:{gap:8},row:{flexDirection:'row',flexWrap:'wrap',gap:8,marginBottom:8},
  card:{backgroundColor:color.surface,borderColor:color.border,borderWidth:1,borderRadius:13,paddingHorizontal:16,marginTop:8},
- switchRow:{minHeight:56,flexDirection:'row',alignItems:'center',gap:12},sep:{height:StyleSheet.hairlineWidth,backgroundColor:color.border}});
+ switchRow:{minHeight:56,flexDirection:'row',alignItems:'center',gap:12},sep:{height:StyleSheet.hairlineWidth,backgroundColor:color.border}}));

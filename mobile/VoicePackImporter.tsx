@@ -5,6 +5,7 @@ import {selectAndInstallVoicePack,installVoicePackFromFolder,type VoicePackImpor
 import {inspectInstalledNarrations,type InstalledNarrationStatus} from './installed-voice-pack';
 import {playCuratedVoice,stopCuratedVoice} from './curated-voice-output';
 import {voiceCueById,type TargetLanguage,type UiText} from '@voicefirst/core';
+import {themed, color} from './mumu-talk-ui';
 export function VoicePackImporter({target,ui}:{target:TargetLanguage;ui:UiText}){
  const [working,setWorking]=useState(false);
  const [scanning,setScanning]=useState(false);
@@ -77,4 +78,4 @@ export function VoicePackImporter({target,ui}:{target:TargetLanguage;ui:UiText})
   <Text style={s.note}>{ui.packNote}</Text>
  </View>;
 }
-const s=StyleSheet.create({wrap:{borderRadius:13,borderColor:'#DCE6ED',borderWidth:1,padding:17,backgroundColor:'#FFFFFF',gap:12,marginTop:12},title:{fontSize:16,color:'#182941',fontFamily:'Nunito-Bold'},info:{fontSize:13,lineHeight:20,color:'#53657A',fontFamily:'DMSans-Regular'},warning:{fontSize:13,lineHeight:20,color:'#754222',fontFamily:'DMSans-Regular'},note:{fontSize:13,lineHeight:20,color:'#53657A',fontFamily:'DMSans-Regular'},button:{borderColor:'#DCE6ED',borderWidth:1,backgroundColor:'#D8F0FA',borderRadius:12,padding:12,minHeight:45},action:{color:'#182941',fontFamily:'Nunito-Bold'}});
+const s=themed(()=>StyleSheet.create({wrap:{borderRadius:13,borderColor:color.border,borderWidth:1,padding:17,backgroundColor:color.surface,gap:12,marginTop:12},title:{fontSize:16,color:color.text,fontFamily:'Nunito-Bold'},info:{fontSize:13,lineHeight:20,color:color.secondaryText,fontFamily:'DMSans-Regular'},warning:{fontSize:13,lineHeight:20,color:color.warning,fontFamily:'DMSans-Regular'},note:{fontSize:13,lineHeight:20,color:color.secondaryText,fontFamily:'DMSans-Regular'},button:{borderColor:color.border,borderWidth:1,backgroundColor:color.primaryTint,borderRadius:12,padding:12,minHeight:45},action:{color:color.text,fontFamily:'Nunito-Bold'}}));

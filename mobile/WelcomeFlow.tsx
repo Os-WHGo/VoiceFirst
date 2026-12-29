@@ -8,7 +8,7 @@ import {canSelectCourseLanguage, canSelectCoursePair, interfaceLanguageNames, in
   withInterfaceLanguage, withNativeLanguage, withTarget, type ExperiencePreferences, type LanguageProfile, type TargetLanguage} from '@voicefirst/core';
 import {MumuTutor} from './MumuTutor';
 import {LearningAdjustments} from './LearningAdjustments';
-import {BrandHeader, Btn, Chip, Kicker, MumuIcon, Note, PlanetScene, StopBar, SubHeader, color, fill, type, useWide} from './mumu-talk-ui';
+import {BrandHeader, Btn, Chip, Kicker, MumuIcon, Note, PlanetScene, StopBar, SubHeader, color, fill, type, useWide, themed} from './mumu-talk-ui';
 
 /** Chip names of the mockups: the language in its own name, with the variant code where the course has one. */
 const chipName: Readonly<Record<TargetLanguage, string>> = {es: 'Español', 'en-CA': 'English CA', 'fr-CA': 'Français CA', 'pt-BR': 'Português BR', de: 'Deutsch', it: 'Italiano'};
@@ -102,7 +102,7 @@ export function WelcomeFlow({profile, onProfile, settings, onSettings, speaking,
   );
 }
 
-const s = StyleSheet.create({
+const s=themed(()=>StyleSheet.create({
   root: {flex: 1, backgroundColor: color.background, alignItems: 'center'},
   column: {flex: 1, alignSelf: 'stretch'},
   columnWide: {alignSelf: 'center', width: 620, maxWidth: '100%'},
@@ -123,4 +123,4 @@ const s = StyleSheet.create({
   row: {flexDirection: 'row', flexWrap: 'wrap', gap:8},
   installRow: {minHeight:56, flexDirection: 'row', alignItems: 'center', gap:12, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: color.border, paddingVertical:8},
   footer: {paddingHorizontal:24, paddingTop:8, paddingBottom:16, gap:8, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.border, backgroundColor: color.surface},
-});
+}));

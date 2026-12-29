@@ -1,5 +1,6 @@
 /** Link-only directory: third-party audio/video is NEVER bundled into VoiceFirst. */
 import React,{useState} from 'react';
+import {themed, color} from './mumu-talk-ui';
 import{View,Text,TextInput,Pressable,StyleSheet,Linking}from 'react-native';
 import{findFreeResources,type TargetLanguage,type UiText}from '@voicefirst/core';
 export function FreeResources({target,ui}:{target:TargetLanguage;ui:UiText}){
@@ -16,4 +17,4 @@ export function FreeResources({target,ui}:{target:TargetLanguage;ui:UiText}){
     <Text style={s.note}>{ui.resYoutube}</Text>
   </View>;
 }
-const s=StyleSheet.create({wrap:{backgroundColor:'#FFFFFF',borderColor:'#DCE6ED',borderWidth:1,borderRadius:13,padding:16,gap:8,marginTop:12},title:{color:'#182941',fontSize:16,fontFamily:'Nunito-Bold'},note:{color:'#53657A',fontSize:13,lineHeight:20,fontFamily:'DMSans-Regular'},input:{borderRadius:11,borderColor:'#7A8CA0',borderWidth:1,padding:12,color:'#182941',minHeight:44,fontFamily:'DMSans-Regular'},item:{paddingVertical:8,borderBottomColor:'#DCE6ED',borderBottomWidth:1},link:{color:'#53657A',fontSize:13,fontFamily:'Nunito-Bold'}});
+const s=themed(()=>StyleSheet.create({wrap:{backgroundColor:color.surface,borderColor:color.border,borderWidth:1,borderRadius:13,padding:16,gap:8,marginTop:12},title:{color:color.text,fontSize:16,fontFamily:'Nunito-Bold'},note:{color:color.secondaryText,fontSize:13,lineHeight:20,fontFamily:'DMSans-Regular'},input:{borderRadius:11,borderColor:color.inputBorder,borderWidth:1,padding:12,color:color.text,minHeight:44,fontFamily:'DMSans-Regular'},item:{paddingVertical:8,borderBottomColor:color.border,borderBottomWidth:1},link:{color:color.secondaryText,fontSize:13,fontFamily:'Nunito-Bold'}}));

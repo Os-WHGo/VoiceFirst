@@ -5,15 +5,18 @@ import {useEffect, useRef, useState} from 'react';
 import Storage from 'expo-sqlite/kv-store';
 
 export const MUMU_TALK_PREFS_KEY = 'mumutalk.ui-prefs.v1';
-/** screenOff: explicit opt-in (default off) to keep a guided class running with the screen off on Android. */
-export interface MumuTalkPrefs {welcomeDone: boolean; intro: boolean; screenOff: boolean}
-const defaults: MumuTalkPrefs = {welcomeDone: false, intro: true, screenOff: false};
+/** screenOff: explicit opt-in (default off) to keep a guided class running with the screen off on Android.
+ * appearance: light, dark or the system scheme read at start-up (never switched automatically mid-use). */
+export type AppearancePref = 'system' | 'light' | 'dark';
+export interface MumuTalkPrefs {welcomeDone: boolean; intro: boolean; screenOff: boolean; appearance: AppearancePref}
+const defaults: MumuTalkPrefs = {welcomeDone: false, intro: true, screenOff: false, appearance: 'system'};
 
 export function parseMumuTalkPrefs(raw: string | null): MumuTalkPrefs {
   if (!raw) return defaults;
   try {
     const v = JSON.parse(raw) as Partial<MumuTalkPrefs>;
-    return {welcomeDone: v.welcomeDone === true, intro: v.intro !== false, screenOff: v.screenOff === true};
+    return {welcomeDone: v.welcomeDone === true, intro: v.intro !== false, screenOff: v.screenOff === true,
+      appearance: v.appearance === 'light' || v.appearance === 'dark' ? v.appearance : 'system'};
   } catch {
     return defaults;
   }

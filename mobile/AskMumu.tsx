@@ -5,7 +5,7 @@ import {useEffect, useMemo, useRef, useState} from 'react';
 import {View, Text, TextInput, StyleSheet} from 'react-native';
 import {askMumuUi, formatModelSize, lessonsFor, localTutorModels, localTutorCandidate, runLocalTutor, languageNameIn, mentionsHealthCondition,
   type LocalTutorModel, type TargetLanguage, type TutorCapability} from '@voicefirst/core';
-import {Btn, Card, Chip, Kicker, Note, color, fonts} from './mumu-talk-ui';
+import {Btn, Card, Chip, Kicker, Note, color, fonts, themed} from './mumu-talk-ui';
 import {availableMemoryMb, deleteModel, downloadModel, localTutorSupported, storedModel, type ModelDownload} from './local-tutor-store';
 import {closeLocalTutor, isLocalTutorOpen, openLocalTutor} from './local-tutor-runtime';
 
@@ -147,7 +147,7 @@ export default function AskMumu({target, nativeLanguage, interfaceLanguage, leve
   </View>;
 }
 
-const s = StyleSheet.create({
+const s=themed(()=>StyleSheet.create({
   stack: {gap:12},
   row: {flexDirection: 'row', flexWrap: 'wrap', gap:8},
   half: {flexGrow: 1, flexBasis: '40%'},
@@ -155,7 +155,7 @@ const s = StyleSheet.create({
   lesson: {color: color.text, fontSize:16,lineHeight:24, fontFamily: fonts.bold},
   small: {color: color.secondaryText, fontSize:13,lineHeight:20, fontFamily: fonts.regular},
   warn: {color: color.warning, fontSize:13,lineHeight:20, fontFamily: fonts.regular},
-  input: {borderColor: '#7A8CA0', borderWidth: 1, borderRadius: 12, padding:12, minHeight:72, color: '#182941', fontSize:16, fontFamily: fonts.regular, textAlignVertical: 'top'},
-  track: {height: 8, borderRadius: 4, backgroundColor: '#DCE6ED', overflow: 'hidden'},
+  input: {borderColor: color.inputBorder, borderWidth: 1, borderRadius: 12, padding:12, minHeight:72, color: color.text, fontSize:16, fontFamily: fonts.regular, textAlignVertical: 'top'},
+  track: {height: 8, borderRadius: 4, backgroundColor: color.border, overflow: 'hidden'},
   fill: {height: 8, backgroundColor: color.primary},
-});
+}));
