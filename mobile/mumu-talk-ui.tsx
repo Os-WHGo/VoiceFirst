@@ -190,12 +190,22 @@ export function SubHeader({title, onBack, backLabel, beta}: {title: string; onBa
   </View>;
 }
 /** The Planeta MUMU scene (welcome and Today only, never in class). MUMU stands free on the landscape: no circle. */
-export function PlanetScene({children, height = 190, style}: {children?: ReactNode; height?: number; style?: StyleProp<ViewStyle>}) {
-  return <View style={[s.planet, {height}, style]}>
+/** Planeta MUMU scene. With `bleed` it runs edge to edge (cancelling the screen's side padding), with no frame, and
+ * fades into the page so MUMU stands in the landscape instead of inside a card. `label` sits on the sky. */
+export function PlanetScene({children, height = 190, style, bleed, label}: {children?: ReactNode; height?: number; style?: StyleProp<ViewStyle>; bleed?: number; label?: string}) {
+  if (bleed === undefined) return <View style={[s.planet, {height}, style]}>
     <Image accessible={false} source={planetArt} resizeMode="cover" style={[StyleSheet.absoluteFill, {width: '100%', height: '100%'}]}/>
     <View style={s.planetMumu}>{children}</View>
   </View>;
+  return <View style={[s.planetBleed, {height, marginHorizontal: -bleed}, style]}>
+    <Image accessible={false} source={planetArt} resizeMode="cover" style={[StyleSheet.absoluteFill, {width: '100%', height: '100%'}]}/>
+    <View style={s.planetStage}>{children}</View>
+    {/* Soft ground fade: thin opaque-to-clear bands, so it works the same on every platform without a gradient library. */}
+    <View pointerEvents="none" style={s.planetFade}>{fadeSteps.map(o => <View key={o} style={{flex: 1, backgroundColor: color.background, opacity: o}}/>)}</View>
+    {!!label && <Text style={s.planetLabel} numberOfLines={1}>{label}</Text>}
+  </View>;
 }
+const fadeSteps = [0.06, 0.14, 0.24, 0.36, 0.5, 0.64, 0.78, 0.9, 1];
 export const fill = (template: string, values: Readonly<Record<string, string | number>>) =>
   template.replace(/\{(\w+)\}/g, (m, k: string) => (k in values ? String(values[k]) : m));
 
@@ -233,6 +243,11 @@ export const s = StyleSheet.create({
   square: {width: 48, height: 48, borderRadius:8, borderWidth: 1, borderColor: color.border, backgroundColor: color.surface, alignItems: 'center', justifyContent: 'center'},
   planet: {borderRadius: 16, overflow: 'hidden', backgroundColor: '#DDF2FC', justifyContent: 'flex-end', alignItems: 'center'},
   planetMumu: {alignItems: 'center', justifyContent: 'flex-end', paddingBottom:8},
+  planetBleed: {overflow: 'hidden', backgroundColor: '#DDF2FC', justifyContent: 'flex-end', alignItems: 'center'},
+  planetStage: {alignItems: 'center', justifyContent: 'flex-end', marginBottom: 8},
+  planetFade: {position: 'absolute', left: 0, right: 0, bottom: 0, height: 56},
+  // Centred on the sky: the art keeps its marks in the top corners.
+  planetLabel: {position: 'absolute', top: 16, left: 0, right: 0, textAlign: 'center', ...type.kicker, color: color.secondaryText},
 });
 /** Web preview: there is no local speech recognition there, so the app never pretends to listen. */
 export const isWeb = Platform.OS === 'web';

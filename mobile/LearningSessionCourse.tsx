@@ -599,8 +599,7 @@ export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLa
  const levelRows=focusLesson?courseIndex.order.filter(x=>x.unit.level===focusLesson.unit.level):[];
  const levelDone=levelRows.filter(x=>runtime.value?.progress.completed.includes(x.lesson.id)).length;
  const today=<View style={s.wrap}>
-  <PlanetScene height={wide?250:196}><MumuTutor state={mumuState} speaking={narrating} size={wide?200:160} language={ui}/></PlanetScene>
-  <Text style={s.planetLine}>{fill(u.planetLine,{language:languageNameIn[ui][target]})}</Text>
+  <PlanetScene height={wide?280:256} bleed={wide?0:24} label={fill(u.planetLine,{language:languageNameIn[ui][target]})}><MumuTutor state={mumuState} speaking={narrating} size={wide?208:184} language={ui}/></PlanetScene>
   {restoring}
   {runtime.value&&<View style={s.nextBox}>
    <Text style={s.kicker}>{paused?u.todayPaused:nextLesson?fill(u.nextLesson,{level:nextLesson.lesson.band}):u.lastSession}</Text>

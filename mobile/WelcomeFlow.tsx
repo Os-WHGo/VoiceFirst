@@ -66,7 +66,7 @@ export function WelcomeFlow({profile, onProfile, settings, onSettings, speaking,
             <View style={s.skyRule}/>
             <Text style={s.h2}>{u.w1Sub}</Text>
             <Text style={s.story}>{u.story}</Text>
-            <PlanetScene height={wide ? 240 : 196}>
+            <PlanetScene height={wide ? 280 : 248} bleed={24}>
               <MumuTutor state={speaking ? 'habla' : 'saludo'} speaking={speaking} size={wide ? 200 : 168} language={ui} />
             </PlanetScene>
             <Btn icon="sound" label={speaking ? t.stopAudio : u.exampleTitle} onPress={speaking ? onStop : onListen} />
