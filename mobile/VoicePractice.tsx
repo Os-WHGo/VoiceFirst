@@ -144,9 +144,9 @@ export function VoicePractice({nativeLanguage,target,level,rate,lowStim,experien
 }
 const styles=StyleSheet.create({
   container:{backgroundColor:colors.bg,borderWidth:1,borderColor:colors.border,borderRadius:18,padding:18,gap:12,marginTop:18},
-  header:{fontSize:18,color:colors.ink,fontFamily:'Nunito-Bold'},description:{color:colors.muted,fontSize:13,lineHeight:20,fontFamily:'DMSans-Regular'},
+  header:{fontSize:16,color:colors.ink,fontFamily:'Nunito-Bold'},description:{color:colors.muted,fontSize:13,lineHeight:20,fontFamily:'DMSans-Regular'},
   warning:{color:'#754222',fontSize:13,lineHeight:20,fontFamily:'DMSans-Regular'},input:{color:colors.ink,borderColor:colors.border,borderWidth:1,borderRadius:10,padding:12,minHeight:48,fontFamily:'DMSans-Regular'},
   cta:{borderRadius:13,backgroundColor:colors.accent,padding:14,minHeight:48,alignItems:'center',justifyContent:'center'},
-  ctaText:{color:'#FFFFFF',fontFamily:'Nunito-Bold'},result:{fontSize:14,lineHeight:21,color:colors.ink,fontFamily:'DMSans-Regular'},strong:{color:colors.accent,fontFamily:'Nunito-Bold'},
-  secondary:{minHeight:40,justifyContent:'center'},secondaryText:{color:colors.accent,fontSize:13,fontFamily:'DMSans-Regular'},note:{fontSize:12,lineHeight:18,color:colors.muted,fontFamily:'DMSans-Regular'},
+  ctaText:{color:'#FFFFFF',fontFamily:'Nunito-Bold'},result:{fontSize:13,lineHeight:20,color:colors.ink,fontFamily:'DMSans-Regular'},strong:{color:colors.accent,fontFamily:'Nunito-Bold'},
+  secondary:{minHeight:40,justifyContent:'center'},secondaryText:{color:colors.accent,fontSize:13,fontFamily:'DMSans-Regular'},note:{fontSize:13,lineHeight:20,color:colors.muted,fontFamily:'DMSans-Regular'},
 });

@@ -23,14 +23,19 @@ export const radius = {small: 8, button: 12, card: 16} as const;
 export const touch = {minimum: 48, secondary: 48, stop: 48, button: 56, row: 56, tab: 56} as const;
 export const fonts = {regular: 'DMSans-Regular', regularBold: 'DMSans-Bold', bold: 'Nunito-Bold', display: 'Nunito-Bold'} as const;
 export const type = {
-  caption: {fontSize: 12, lineHeight: 17, fontFamily: fonts.regular},
-  small: {fontSize: 13, lineHeight: 19, fontFamily: fonts.regular},
-  body: {fontSize: 15, lineHeight: 22, fontFamily: fonts.regular},
-  label: {fontSize: 15, lineHeight: 20, fontFamily: fonts.bold},
-  title: {fontSize: 22, lineHeight: 27, fontFamily: fonts.bold},
-  screen: {fontSize: 34, lineHeight: 38, fontFamily: fonts.bold, letterSpacing: -0.8},
-  phrase: {fontSize: 42, lineHeight: 48, fontFamily: fonts.bold},
-  kicker: {fontSize: 12, lineHeight: 16, fontFamily: fonts.regularBold, letterSpacing: 0.8, textTransform: 'uppercase'},
+  // Four size levels only (Nunito Bold for display and labels, DM Sans for reading text):
+  // 1 · frase 40/48 — the phrase being learned and the welcome greeting.
+  // 2 · título 28/34 — screen titles, next lesson, class instructions without a phrase.
+  // 3 · cuerpo 16/24 — reading text, buttons, rows and section labels.
+  // 4 · secundario 13/20 — translations, notes, captions, kickers and tab labels.
+  caption: {fontSize:13,lineHeight:20, fontFamily: fonts.regular},
+  small: {fontSize:13,lineHeight:20, fontFamily: fonts.regular},
+  body: {fontSize:16,lineHeight:24, fontFamily: fonts.regular},
+  label: {fontSize:16,lineHeight:24, fontFamily: fonts.bold},
+  title: {fontSize:28,lineHeight:34, fontFamily: fonts.bold, letterSpacing: -0.3},
+  screen: {fontSize:28,lineHeight:34, fontFamily: fonts.bold, letterSpacing: -0.3},
+  phrase: {fontSize:40,lineHeight:48, fontFamily: fonts.bold, letterSpacing: -0.5},
+  kicker: {fontSize:13,lineHeight:20, fontFamily: fonts.regularBold, letterSpacing: 0.6, textTransform: 'uppercase'},
 } as const satisfies Record<string, TextStyle>;
 /** Wide (tablet / desktop web) layout with the side rail, as in the 1440×900 mockups. */
 export const WIDE = 840;
@@ -112,7 +117,7 @@ export function Note({children, style}: {children: ReactNode; style?: StyleProp<
   return <View style={[s.note, style]}><Text style={[type.small, {color: color.warning}]}>{children}</Text></View>;
 }
 export function Pill({label}: {label: string}) {
-  return <View style={s.pill}><Text style={[type.caption, {fontFamily: fonts.regularBold, color: color.secondaryText, letterSpacing: 0.6, fontSize: 11}]} numberOfLines={1}>{label.toUpperCase()}</Text></View>;
+  return <View style={s.pill}><Text style={[type.caption, {fontFamily: fonts.regularBold, color: color.secondaryText, letterSpacing: 0.6, fontSize:13}]} numberOfLines={1}>{label.toUpperCase()}</Text></View>;
 }
 export function ListRow({title, subtitle, onPress, icon, disabled = false, external = false}:
   {title: string; subtitle?: string; onPress?: () => void; icon?: MumuIconName; disabled?: boolean; external?: boolean}) {
@@ -149,7 +154,7 @@ export function StopBar({label, hint, onPress, style}: {label: string; hint: str
   return (
     <Pressable accessibilityRole="button" accessibilityHint={hint} onPress={onPress} style={({pressed}) => [s.stopBar, style, pressed && s.pressed]}>
       <MumuIcon name="stop" size={14} tint={color.stop}/>
-      <Text style={[type.label, {color: color.stop, flexShrink: 1, textAlign: 'center', fontSize: 14}]}>{label}</Text>
+      <Text style={[type.label, {color: color.stop, flexShrink: 1, textAlign: 'center'}]}>{label}</Text>
     </Pressable>
   );
 }
@@ -162,10 +167,11 @@ export function BrandHeader({brand, maker, beta, pill = true}: {brand: string; m
   return <View style={s.brandRow}>
     <View style={{flexShrink: 1}}>
       <View style={{flexDirection: 'row', alignItems: 'flex-start', gap:4}}>
+        {/* Wordmark: part of the logo lockup, not a text level. */}
         <Text style={[type.title, {color: color.text, fontSize: 24, lineHeight: 30}]} numberOfLines={1}>{brand}</Text>
         <View style={s.dash}/>
       </View>
-      <Text style={[type.kicker, {color: color.secondaryText, fontSize: 10, letterSpacing: 1}]} numberOfLines={1}>{maker}</Text>
+      <Text style={[type.kicker, {color: color.secondaryText, fontSize:10, letterSpacing: 1}]} numberOfLines={1}>{maker}</Text>
     </View>
     {pill && <Pill label={beta}/>}
   </View>;
@@ -177,7 +183,7 @@ export function SubHeader({title, onBack, backLabel, beta}: {title: string; onBa
       <MumuIcon name="chevron" size={20} tint={color.text} style={{transform: [{rotate: '180deg'}]}}/>
     </Pressable>
     <View style={s.subTitleBox}>
-      <Text style={[type.label, {color: color.text, fontSize: 17, lineHeight: 22, textAlign: 'center', flexShrink: 1}]} numberOfLines={1}>{title}</Text>
+      <Text style={[type.label, {color: color.text, fontSize:16,lineHeight:24, textAlign: 'center', flexShrink: 1}]} numberOfLines={1}>{title}</Text>
       <View style={s.dash}/>
     </View>
     <Pill label={beta}/>

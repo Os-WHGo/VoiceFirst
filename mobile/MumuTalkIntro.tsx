@@ -91,7 +91,8 @@ const s = StyleSheet.create({
   band: {overflow: 'hidden', alignItems: 'center', justifyContent: 'flex-end'},
   abs: {position: 'absolute', bottom: 0},
   titles: {alignItems: 'center', gap: 2, paddingHorizontal: 24},
-  title: {...type.screen, color: color.text, textAlign: 'center'},
+  // The official intro keeps its approved lockup size.
+  title: {...type.screen, fontSize: 34, lineHeight: 38, letterSpacing: -0.8, color: color.text, textAlign: 'center'},
   byline: {...type.body, color: color.secondaryText, textAlign: 'center', fontFamily: fonts.regular},
   skip: {position: 'absolute', bottom: 34, alignSelf: 'center', ...type.body, minHeight: 44, paddingHorizontal: 20, paddingVertical: 12},
 });
