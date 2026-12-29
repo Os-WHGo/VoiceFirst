@@ -9,7 +9,7 @@ import {useOnDeviceAnswer} from './use-on-device-answer';
 import {playCuratedVoice,stopCuratedVoice} from './curated-voice-output';
 import {MumuTutor} from './MumuTutor';
 import {onScreenOffChange,onScreenOffStopRequested,screenOffRunning,startScreenOffClass,stopScreenOffClass} from './screen-off-class';
-import {color,fill,fonts,isWeb,MumuIcon,PlanetScene,ProgressBar,type,useWide,VoiceStatus,type MumuIconName,type VoiceTone} from './mumu-talk-ui';
+import {color,fill,fonts,GlassPanel,isWeb,MumuIcon,PlanetScene,ProgressBar,type,useWide,VoiceStatus,type MumuIconName,type VoiceTone} from './mumu-talk-ui';
 
 // Original draft UI copy, pending native-language review like the session engine's copy.
 const labels:Record<TargetLanguage,readonly string[]>={
@@ -599,25 +599,28 @@ export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLa
  const levelRows=focusLesson?courseIndex.order.filter(x=>x.unit.level===focusLesson.unit.level):[];
  const levelDone=levelRows.filter(x=>runtime.value?.progress.completed.includes(x.lesson.id)).length;
  const today=<View style={s.wrap}>
-  <PlanetScene height={wide?280:256} bleed={wide?0:24} label={fill(u.planetLine,{language:languageNameIn[ui][target]})}><MumuTutor state={mumuState} speaking={narrating} size={wide?208:184} language={ui}/></PlanetScene>
+  <PlanetScene height={wide?300:280} bleed={wide?0:24} lift={runtime.value?40:0} label={fill(u.planetLine,{language:languageNameIn[ui][target]})}><MumuTutor state={mumuState} speaking={narrating} size={wide?208:184} language={ui}/></PlanetScene>
   {restoring}
-  {runtime.value&&<View style={s.nextBox}>
-   <Text style={s.kicker}>{paused?u.todayPaused:nextLesson?fill(u.nextLesson,{level:nextLesson.lesson.band}):u.lastSession}</Text>
-   {paused&&classLesson?<Text style={s.nextTitle}>{classLesson.lesson.goal[nativeLanguage]}</Text>
-    :nextLesson?<Text style={s.nextTitle}>{nextLesson.lesson.goal[nativeLanguage]}</Text>:<Text style={s.text}>{u.allDone}</Text>}
-   {!paused&&nextLesson&&<Text style={s.sub}>{nextLesson.unit.title[nativeLanguage]} · {(n=>n===1?u.activitiesOne:fill(u.activities,{n}))(runtime.activities.filter(a=>a.lessonId===nextLesson.lesson.id).length)}</Text>}
-  </View>}
-  {focusLesson&&<View style={s.levelProgress}>
-   <View style={s.levelProgressHead}>
-    <Text style={s.levelProgressLabel}>{fill(u.levelTitle,{level:focusLesson.unit.level})}</Text>
-    <Text style={s.note}>{fill(u.unitProgress,{done:levelDone,total:levelRows.length})}</Text>
+  {/* The lesson panel rises over the bottom of the scene: frosted where glass helps, opaque in the calm view. */}
+  {runtime.value&&<GlassPanel style={[s.lessonPanel,wide&&s.lessonPanelWide]}>
+   <View style={s.nextBox}>
+    <Text style={s.kicker}>{paused?u.todayPaused:nextLesson?fill(u.nextLesson,{level:nextLesson.lesson.band}):u.lastSession}</Text>
+    {paused&&classLesson?<Text style={s.nextTitle}>{classLesson.lesson.goal[nativeLanguage]}</Text>
+     :nextLesson?<Text style={s.nextTitle}>{nextLesson.lesson.goal[nativeLanguage]}</Text>:<Text style={s.text}>{u.allDone}</Text>}
+    {!paused&&nextLesson&&<Text style={s.sub}>{nextLesson.unit.title[nativeLanguage]} · {(n=>n===1?u.activitiesOne:fill(u.activities,{n}))(runtime.activities.filter(a=>a.lessonId===nextLesson.lesson.id).length)}</Text>}
    </View>
-   <ProgressBar value={levelDone} total={levelRows.length} label={`${fill(u.levelTitle,{level:focusLesson.unit.level})}: ${fill(u.unitProgress,{done:levelDone,total:levelRows.length})}`}/>
-  </View>}
-  <View style={wide?s.startWide:undefined}>
-   {runtime.value&&(!session||session.status==='finished')&&action(c[1]!,()=>{stop();void runtime.transition('start');},notReady,'primary','play')}
-   {paused&&action(c[2]!,()=>{setPausedFor(session!.sessionId);send({type:'resume',day:deviceLocalDay()});},notReady,'primary','play')}
-  </View>
+   {focusLesson&&<View style={s.levelProgress}>
+    <View style={s.levelProgressHead}>
+     <Text style={s.levelProgressLabel}>{fill(u.levelTitle,{level:focusLesson.unit.level})}</Text>
+     <Text style={s.note}>{fill(u.unitProgress,{done:levelDone,total:levelRows.length})}</Text>
+    </View>
+    <ProgressBar value={levelDone} total={levelRows.length} label={`${fill(u.levelTitle,{level:focusLesson.unit.level})}: ${fill(u.unitProgress,{done:levelDone,total:levelRows.length})}`}/>
+   </View>}
+   <View style={wide?s.startWide:undefined}>
+    {(!session||session.status==='finished')&&action(c[1]!,()=>{stop();void runtime.transition('start');},notReady,'primary','play')}
+    {paused&&action(c[2]!,()=>{setPausedFor(session!.sessionId);send({type:'resume',day:deviceLocalDay()});},notReady,'primary','play')}
+   </View>
+  </GlassPanel>}
   {runtime.value&&<Text style={s.note}>{u.statLessons}: {runtime.value.progress.completed.length}/{totalLessons} · {u.statReviews}: {due}</Text>}
   {runtime.value&&<Pressable accessibilityRole="switch" accessibilityState={{checked:guided,disabled:notReady}} disabled={notReady} accessibilityHint={u.guideSub} onPress={toggleGuide} style={s.guideRow}>
    <Text style={[s.guideTitle]}>{guided?guideCopy[ui].disable:guideCopy[ui].enable}</Text>
@@ -761,7 +764,7 @@ const s=StyleSheet.create({
  sayPhrase:{...type.label,color:color.text},
  summaryBody:{padding:24,gap:16,paddingTop:32},
  planetLine:{...type.caption,fontFamily:fonts.regularBold,color:color.secondaryText,marginTop:-6},
- nextBox:{gap:4},nextTitle:{...type.title,fontSize:28,lineHeight:34,color:color.text},
+ nextBox:{gap:4},lessonPanel:{marginTop:-56,gap:16},lessonPanelWide:{marginHorizontal:24},nextTitle:{...type.title,fontSize:28,lineHeight:34,color:color.text},
  startWide:{alignSelf:'flex-start',minWidth:240},
  stats:{flexDirection:'row',borderTopWidth:StyleSheet.hairlineWidth,borderBottomWidth:StyleSheet.hairlineWidth,borderColor:color.border,paddingVertical:8},
  stat:{flex:1,gap:2},statSep:{borderLeftWidth:StyleSheet.hairlineWidth,borderLeftColor:color.border,paddingLeft:16},

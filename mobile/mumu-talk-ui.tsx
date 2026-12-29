@@ -3,8 +3,8 @@
  * bundled locally (Nunito Bold, DM Sans — SIL OFL 1.1, licences in assets/v3/fonts). Presentation only: nothing
  * here opens audio or the microphone.
  */
-import React, {type ReactNode} from 'react';
-import {Image, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type ImageSourcePropType, type ImageStyle, type StyleProp, type TextStyle, type ViewStyle} from 'react-native';
+import React, {useEffect, useReducer, useState, type ReactNode} from 'react';
+import {AccessibilityInfo, Image, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type ImageSourcePropType, type ImageStyle, type StyleProp, type TextStyle, type ViewStyle} from 'react-native';
 import {useFonts} from 'expo-font';
 
 export const color = {
@@ -88,6 +88,29 @@ export function Chip({label, active, onPress, disabled = false}: {label: string;
       <Text style={[active ? type.label : type.body, {color: disabled ? color.disabledText : color.text}]}>{label}</Text>
     </Pressable>
   );
+}
+/** Glass is used only where text sits over the Planeta MUMU art. It turns opaque under the low-stimulation view
+ * (set by the app from the learner's choice) and when the system asks for reduced transparency. */
+let calmVisual = false;
+const calmListeners = new Set<() => void>();
+export function setCalmVisual(on: boolean) { if (on !== calmVisual) { calmVisual = on; calmListeners.forEach(l => l()); } }
+const webReducedTransparency = () => Platform.OS === 'web' && typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-transparency: reduce)').matches;
+export function useGlass(): boolean {
+  const [, refresh] = useReducer((n: number) => n + 1, 0);
+  const [reduced, setReduced] = useState(webReducedTransparency);
+  useEffect(() => {
+    calmListeners.add(refresh);
+    let alive = true;
+    if (Platform.OS === 'ios') AccessibilityInfo.isReduceTransparencyEnabled?.().then(on => { if (alive) setReduced(on); }).catch(() => undefined);
+    const sub = Platform.OS === 'ios' ? AccessibilityInfo.addEventListener?.('reduceTransparencyChanged', setReduced) : undefined;
+    return () => { alive = false; calmListeners.delete(refresh); sub?.remove?.(); };
+  }, []);
+  return !calmVisual && !reduced;
+}
+/** Frosted panel for text over the scene; an opaque surface with a border when glass is off. */
+export function GlassPanel({children, style}: {children: ReactNode; style?: StyleProp<ViewStyle>}) {
+  const glass = useGlass();
+  return <View style={[s.panel, glass ? s.glass : s.opaque, style]}>{children}</View>;
 }
 export function Card({children, style}: {children: ReactNode; style?: StyleProp<ViewStyle>}) {
   return <View style={[s.card, style]}>{children}</View>;
@@ -192,14 +215,14 @@ export function SubHeader({title, onBack, backLabel, beta}: {title: string; onBa
 /** The Planeta MUMU scene (welcome and Today only, never in class). MUMU stands free on the landscape: no circle. */
 /** Planeta MUMU scene. With `bleed` it runs edge to edge (cancelling the screen's side padding), with no frame, and
  * fades into the page so MUMU stands in the landscape instead of inside a card. `label` sits on the sky. */
-export function PlanetScene({children, height = 190, style, bleed, label}: {children?: ReactNode; height?: number; style?: StyleProp<ViewStyle>; bleed?: number; label?: string}) {
+export function PlanetScene({children, height = 190, style, bleed, label, lift = 0}: {children?: ReactNode; height?: number; style?: StyleProp<ViewStyle>; bleed?: number; label?: string; lift?: number}) {
   if (bleed === undefined) return <View style={[s.planet, {height}, style]}>
     <Image accessible={false} source={planetArt} resizeMode="cover" style={[StyleSheet.absoluteFill, {width: '100%', height: '100%'}]}/>
     <View style={s.planetMumu}>{children}</View>
   </View>;
   return <View style={[s.planetBleed, {height, marginHorizontal: -bleed}, style]}>
     <Image accessible={false} source={planetArt} resizeMode="cover" style={[StyleSheet.absoluteFill, {width: '100%', height: '100%'}]}/>
-    <View style={s.planetStage}>{children}</View>
+    <View style={[s.planetStage, {marginBottom: 8 + lift}]}>{children}</View>
     {/* Soft ground fade: thin opaque-to-clear bands, so it works the same on every platform without a gradient library. */}
     <View pointerEvents="none" style={s.planetFade}>{fadeSteps.map(o => <View key={o} style={{flex: 1, backgroundColor: color.background, opacity: o}}/>)}</View>
     {!!label && <Text style={s.planetLabel} numberOfLines={1}>{label}</Text>}
@@ -243,6 +266,11 @@ export const s = StyleSheet.create({
   square: {width: 48, height: 48, borderRadius:8, borderWidth: 1, borderColor: color.border, backgroundColor: color.surface, alignItems: 'center', justifyContent: 'center'},
   planet: {borderRadius: 16, overflow: 'hidden', backgroundColor: '#DDF2FC', justifyContent: 'flex-end', alignItems: 'center'},
   planetMumu: {alignItems: 'center', justifyContent: 'flex-end', paddingBottom:8},
+  panel: {borderRadius: radius.card, padding: 16, gap: 8, borderWidth: 1},
+  // 88 % white keeps body text above 4.5:1 on any part of the art; the blur only exists on web.
+  glass: {backgroundColor: 'rgba(255,255,255,0.88)', borderColor: 'rgba(255,255,255,0.95)', ...(Platform.OS === 'web' ? {backdropFilter: 'blur(14px) saturate(140%)'} as object : {}),
+    shadowColor: '#182941', shadowOpacity: 0.08, shadowRadius: 16, shadowOffset: {width: 0, height: 4}, elevation: 2},
+  opaque: {backgroundColor: color.surface, borderColor: color.border},
   planetBleed: {overflow: 'hidden', backgroundColor: '#DDF2FC', justifyContent: 'flex-end', alignItems: 'center'},
   planetStage: {alignItems: 'center', justifyContent: 'flex-end', marginBottom: 8},
   planetFade: {position: 'absolute', left: 0, right: 0, bottom: 0, height: 56},

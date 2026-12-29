@@ -3,7 +3,7 @@ import { ScrollView, SafeAreaView, StatusBar, StyleSheet, View, Text, Pressable,
 import { MumuTalkIntro } from './MumuTalkIntro';
 import { WelcomeFlow, LanguagePickers } from './WelcomeFlow';
 import { useMumuTalkPrefs } from './use-mumu-talk-prefs';
-import { BrandHeader, Btn, Card, Chip as UiChip, Kicker, ListRow, MumuIcon, Note, Pill, ScreenTitle, StopBar, SubHeader, color, fonts, type as typo, useMumuFonts, useWide, type MumuIconName } from './mumu-talk-ui';
+import { BrandHeader, Btn, Card, Chip as UiChip, Kicker, ListRow, MumuIcon, Note, Pill, ScreenTitle, StopBar, SubHeader, color, fonts, setCalmVisual, type as typo, useMumuFonts, useWide, type MumuIconName } from './mumu-talk-ui';
 import * as Speech from 'expo-speech';
 import { VoicePractice } from './VoicePractice';
 import { LearningSessionCourse as OfflineCourse } from './LearningSessionCourse';
@@ -63,6 +63,7 @@ export default function App() {
   const experience=learning.settings;
   const rate=experience.speechRate;
   const lowStim=experience.sensoryPresentation==='calm';
+  setCalmVisual(lowStim);
   const [focus,setFocus]=useState<LearningFocus>('balanced');
   const [speaking, setSpeaking] = useState(false);
   const mission = missionsFor(target, level)[0];
@@ -225,8 +226,9 @@ export default function App() {
     screen={tab==='today'?'today':tab==='course'?'course':tab==='settings'&&settingsView==='models'?'models':'hidden'} stopSignal={stopSignal} showStop={false} extra={exampleRow} screenOff={shell.prefs.screenOff&&screenOffSupported()}
     onClassChange={visible=>{if(visible)stop();}}/>;
   const aside=wide&&(tab==='today'||tab==='practice'||tab==='settings')&&<View style={styles.aside}>
-    <Card><Kicker>{u.asideKicker}</Kicker><Text style={styles.cardTitle}>{tab==='today'?u.asideOwnTitle:tab==='practice'?u.pDialogueSub:u.brand}</Text><Text style={styles.small}>{tab==='practice'?u.practiceSub:u.asideOwn}</Text></Card>
-    <Card><Text style={styles.cardTitle}>{u.asideBetaTitle}</Text><Text style={styles.small}>{u.asideBeta}</Text></Card>
+    {/* Plain notes, not floating cards: they support the main column and must not compete with it. */}
+    <View style={styles.asideNote}><Kicker>{u.asideKicker}</Kicker><Text style={styles.cardTitle}>{tab==='today'?u.asideOwnTitle:tab==='practice'?u.pDialogueSub:u.brand}</Text><Text style={styles.small}>{tab==='practice'?u.practiceSub:u.asideOwn}</Text></View>
+    <View style={styles.asideNote}><Text style={styles.cardTitle}>{u.asideBetaTitle}</Text><Text style={styles.small}>{u.asideBeta}</Text></View>
   </View>;
   const stopBar=<StopBar label={u.stopAll} hint={u.stopAllA11y} onPress={stopAll}/>;
 
@@ -328,5 +330,5 @@ const styles=StyleSheet.create({
   wideScroll:{padding:32,paddingBottom:40},
   wideCols:{flexDirection:'row',gap:24,alignItems:'flex-start'},
   wideContent:{flex:1,maxWidth:720,gap:16},
-  aside:{width:280,gap:16},
+  aside:{width:280,gap:24,paddingTop:8},asideNote:{gap:4,paddingTop:16,borderTopWidth:StyleSheet.hairlineWidth,borderTopColor:color.border},
 });
