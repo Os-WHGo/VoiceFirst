@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ScrollView, SafeAreaView, StatusBar, StyleSheet, View, Text, Pressable, AppState } from 'react-native';
+import { ActivityIndicator, ScrollView, SafeAreaView, StatusBar, StyleSheet, View, Text, Pressable, AppState } from 'react-native';
 import { MumuTalkIntro } from './MumuTalkIntro';
 import { WelcomeFlow, LanguagePickers } from './WelcomeFlow';
 import { useMumuTalkPrefs } from './use-mumu-talk-prefs';
@@ -101,7 +101,8 @@ function App() {
   };
   const go=(next:Tab)=>{stop();setTab(next);setPracticeView(null);setSettingsView(null);};
 
-  if(!shell.loaded||!languages.loaded||!fontsReady) return <SafeAreaView style={styles.safe}><StatusBar barStyle={bar} /></SafeAreaView>;
+  if(!shell.loaded||!languages.loaded||!fontsReady) return <SafeAreaView style={styles.safe}><StatusBar barStyle={bar} />
+    <View style={styles.loading}><ActivityIndicator size="large" color={color.skyStrong} accessibilityLabel={t.loadingSettings}/></View></SafeAreaView>;
   // The intro is an overlay: the screens below are already mounted, so loading never waits for the animation.
   const intro=shell.prefs.intro&&!introDone&&<View style={StyleSheet.absoluteFill}><MumuTalkIntro language={interfaceLanguage} onDone={()=>setIntroDone(true)}/></View>;
   if(!shell.prefs.welcomeDone) return <SafeAreaView style={styles.safe}><StatusBar barStyle={bar} />
@@ -313,7 +314,7 @@ function App() {
 }
 function Chip({label,active,onPress,disabled=false}:{label:string;active:boolean;onPress:()=>void;disabled?:boolean}) {return <Pressable accessibilityRole="button" accessibilityState={{selected:active,disabled}} disabled={disabled} onPress={onPress} style={[styles.chip,active&&styles.chipActive,disabled&&styles.chipDisabled]}><Text style={[styles.chipText,active&&styles.chipActiveText,disabled&&styles.chipDisabledText]}>{label}</Text></Pressable>}
 const styles=themed(()=>StyleSheet.create({
-  safe:{flex:1,backgroundColor:color.background},screen:{paddingHorizontal:24,paddingTop:8,paddingBottom:32,gap:16},
+  safe:{flex:1,backgroundColor:color.background},loading:{flex:1,alignItems:'center',justifyContent:'center'},screen:{paddingHorizontal:24,paddingTop:8,paddingBottom:32,gap:16},
   header:{paddingHorizontal:24,paddingTop:12,paddingBottom:8,backgroundColor:color.background},
   footer:{paddingHorizontal:24,paddingTop:8,gap:8,borderTopWidth:StyleSheet.hairlineWidth,borderTopColor:color.border,backgroundColor:color.surface},
   stack:{gap:16},hidden:{display:'none'},list:{borderRadius:8,overflow:'hidden'},

@@ -4,7 +4,7 @@
  * here opens audio or the microphone.
  */
 import React, {useEffect, useReducer, useState, type ReactNode} from 'react';
-import {AccessibilityInfo, Appearance, Image, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type ImageSourcePropType, type ImageStyle, type StyleProp, type TextStyle, type ViewStyle} from 'react-native';
+import {AccessibilityInfo, ActivityIndicator, Appearance, Image, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type ImageSourcePropType, type ImageStyle, type StyleProp, type TextStyle, type ViewStyle} from 'react-native';
 import {useFonts} from 'expo-font';
 
 const lightPalette = {
@@ -214,6 +214,13 @@ export function VoiceStatus({tone, label}: {tone: VoiceTone; label: string}) {
     <Text style={[type.label, {color: color.text, flexShrink: 1}]}>{label}</Text>
   </View>;
 }
+/** Loading or waiting line: a system spinner (it stops under reduced motion on each platform) plus words. */
+export function LoadingLine({label}: {label: string}) {
+  return <View accessible accessibilityLiveRegion="polite" accessibilityLabel={label} style={s.loadingLine}>
+    <ActivityIndicator size="small" color={color.skyStrong}/>
+    <Text style={[type.body, {color: color.secondaryText, flexShrink: 1}]}>{label}</Text>
+  </View>;
+}
 export function ProgressBar({value, total, label, style}: {value: number; total: number; label?: string; style?: StyleProp<ViewStyle>}) {
   const max = Math.max(1, total), now = Math.max(0, Math.min(value, max));
   return <View accessible accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{min: 0, max, now}} style={[s.progress, style]}>
@@ -300,6 +307,7 @@ export const s = themed(() => StyleSheet.create({
   rowIcon: {width: 38, height: 38, borderRadius:8, backgroundColor: color.primaryTint, alignItems: 'center', justifyContent: 'center'},
   voiceLine: {flexDirection: 'row', gap:8, alignItems: 'center', justifyContent: 'center', paddingVertical:4},
   dot: {width: 9, height: 9, borderRadius: 5},
+  loadingLine: {flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48},
   voicePill: {alignSelf: 'center', borderRadius: 999, paddingVertical: 4, paddingHorizontal: 12, minHeight: 32},
   progress: {height: 6, backgroundColor: color.border, borderRadius: 4, overflow: 'hidden'},
   progressFill: {height: '100%', backgroundColor: color.skyStrong, borderRadius: 4},

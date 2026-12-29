@@ -9,7 +9,7 @@ import {useOnDeviceAnswer} from './use-on-device-answer';
 import {playCuratedVoice,stopCuratedVoice} from './curated-voice-output';
 import {MumuTutor} from './MumuTutor';
 import {onScreenOffChange,onScreenOffStopRequested,screenOffRunning,startScreenOffClass,stopScreenOffClass} from './screen-off-class';
-import {color,fill,fonts,GlassPanel,isWeb,MumuIcon,PlanetScene,ProgressBar,type,useWide,VoiceStatus,type MumuIconName,type VoiceTone, themed} from './mumu-talk-ui';
+import {color,fill,fonts,GlassPanel,isWeb,LoadingLine,MumuIcon,PlanetScene,ProgressBar,type,useWide,VoiceStatus,type MumuIconName,type VoiceTone, themed} from './mumu-talk-ui';
 
 // Original draft UI copy, pending native-language review like the session engine's copy.
 const labels:Record<TargetLanguage,readonly string[]>={
@@ -388,8 +388,8 @@ export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLa
  const modelNeedsAttention=mic.model==='missing'||(known!==target&&commandMic.model==='missing')||!!mic.issue||(known!==target&&!!commandMic.issue);
  const legal=<Text style={s.note}>{c[21]}</Text>;
  const restoring=<>
-  {!runtime.value&&!runtime.blocked&&<Text style={s.text}>{c[20]}</Text>}
-  {runtime.blocked&&<Text accessibilityRole="alert" style={s.warning}>{c[19]}</Text>}
+  {!runtime.value&&!runtime.blocked&&<LoadingLine label={c[20]!}/>}
+  {runtime.blocked&&<View accessibilityRole="alert" style={s.noteBox}><Text style={s.noteWarn}>{c[19]}</Text></View>}
  </>;
  const toggleGuide=()=>{if(guided){halt();return;}stop();guidedRef.current=true;setGuided(true);};
  const guideButton=runtime.value&&action(guided?guideCopy[ui].disable:guideCopy[ui].enable,toggleGuide);
@@ -476,7 +476,7 @@ export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLa
   {!paused&&activity?.kind==='choice'&&<Text style={s.note}>{voiceChoiceCommandHint(known)}</Text>}
   {proposedChoice&&proposedChoice.sessionId===session.sessionId&&proposedChoice.revision===session.revision&&
    activity?.id===proposedChoice.activityId&&<View style={s.confirmBox}>
-    <Text style={s.kicker}>{u.proposedLabel}</Text>
+    <View style={s.msgTag}><MumuIcon name="chat" size={16} tint={color.skyText}/><Text style={[s.kicker,{color:color.skyText}]}>{u.proposedLabel}</Text></View>
     <Text accessibilityLiveRegion="polite" style={s.proposal}>{voiceChoiceConfirmation(known,proposedChoice.index,proposedChoice.optionText)}</Text>
     <View style={s.col}>
      {action(c[14]!,()=>send({type:'choose',optionId:proposedChoice.optionId}),!ready,'primary','check')}
@@ -484,7 +484,7 @@ export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLa
     </View>
    </View>}
   {session.current?.pendingConfirmation&&<View style={s.confirmBox}>
-   <Text style={s.kicker}>{u.proposedLabel}</Text>
+   <View style={s.msgTag}><MumuIcon name="chat" size={16} tint={color.skyText}/><Text style={[s.kicker,{color:color.skyText}]}>{u.proposedLabel}</Text></View>
    <Text style={s.proposal}>{session.current.pendingConfirmation}</Text>
    <Text style={s.note}>{answerConfirmationCopy[known]}</Text>
    <View style={s.col}>{action(c[14]!,()=>send({type:'confirm'}),notReady,'primary','check')}{action(c[15]!,()=>send({type:'reject'}),undefined,'normal','repeat')}</View>
@@ -596,20 +596,25 @@ export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLa
   </>}
  </View>;
 
- const summaryScreen=showSummary&&session&&summary&&<ScrollView style={s.classRoot} contentContainerStyle={[s.summaryBody,wide&&s.panelWide]}>
-  <Text style={[s.kicker,{textAlign:'center'}]}>{u.summaryKicker}</Text>
-  <View style={s.mumu}><MumuTutor state="despedida" speaking={narrating} size={wide?190:160} language={ui}/></View>
-  <Text accessibilityRole="header" style={[s.panelTitle,{textAlign:'center'}]}>{u.summaryTitle}</Text>
-  <View style={s.cardBox}>
-   <Text style={s.kicker}>{u.summaryPracticed}</Text>
-   {summary.statements.map((text,i)=><Text style={s.text} key={i}>{text}</Text>)}
+ // Completed class: a saved-state line with icon and words, what was practised, and one main action kept in view.
+ const summaryScreen=showSummary&&session&&summary&&<View style={s.classRoot}>
+  <ScrollView style={s.flex} contentContainerStyle={[s.summaryBody,wide&&s.panelWide]}>
+   <View style={s.mumu}><MumuTutor state="despedida" speaking={narrating} size={wide?190:160} language={ui}/></View>
+   <VoiceStatus tone="correct" label={u.summaryKicker}/>
+   <Text accessibilityRole="header" style={[s.panelTitle,{textAlign:'center'}]}>{u.summaryTitle}</Text>
+   <View style={s.cardBox}>
+    <Text style={s.kicker}>{u.summaryPracticed}</Text>
+    {summary.statements.map((text,i)=><Text style={s.text} key={i}>{text}</Text>)}
+   </View>
+   {messageCards}
+   {action(c[18]!,()=>play(summary.statements.join(' '),session.known),undefined,'normal','sound')}
+   <View style={s.noteBox}><Text style={s.noteWarn}>{u.summaryCefr} {c[21]}</Text></View>
+  </ScrollView>
+  <View style={[s.dock,wide&&s.panelWide]}>
+   {action(u.summaryBack,()=>{halt();setSummaryFor(null);},false,'primary','arrow')}
+   {stopBar}
   </View>
-  {messageCards}
-  {action(c[18]!,()=>play(summary.statements.join(' '),session.known),undefined,'normal','sound')}
-  <View style={s.noteBox}><Text style={s.noteWarn}>{u.summaryCefr} {c[21]}</Text></View>
-  {action(u.summaryBack,()=>{halt();setSummaryFor(null);},false,'primary','arrow')}
-  {stopBar}
- </ScrollView>;
+ </View>;
 
  // ---- Today (mockup 04): Planeta MUMU scene, next lesson and its level progress, one main action, then secondary items.
  const focusLesson=paused?classLesson:nextLesson;
@@ -755,7 +760,7 @@ const s=themed(()=>StyleSheet.create({
  micState:{...type.small,color:color.secondaryText,textAlign:'center'},half:{flex:1},
  input:{flex:1,borderColor:color.inputBorder,borderWidth:1,borderRadius:12,paddingHorizontal:16,minHeight:56,color:color.text,...type.body,backgroundColor:color.surface},
  answerRow:{flexDirection:'row',gap:8,alignSelf:'stretch',alignItems:'center'},
- confirmBox:{gap:8,alignSelf:'stretch',borderColor:color.border,borderWidth:1,borderRadius:16,padding:16,backgroundColor:color.surface},
+ confirmBox:{gap:8,alignSelf:'stretch',borderColor:color.border,borderWidth:1,borderLeftWidth:3,borderLeftColor:color.skyStrong,borderRadius:12,padding:16,backgroundColor:color.surface},
  modal:{flex:1,backgroundColor:color.background},classRoot:{flex:1,backgroundColor:color.background},
  classHead:{paddingHorizontal:24,paddingTop:16,gap:8},classHeadWide:{paddingHorizontal:40,paddingTop:24},
  topBar:{flexDirection:'row',alignItems:'center',gap:12},
