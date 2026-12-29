@@ -452,6 +452,11 @@ export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLa
   <View style={s.stepPill}><Text style={s.stepText}>{fill(u.classStep,{n:Math.min(session.position+1,session.queue.length),total:session.queue.length})}</Text></View>
  </View>;
  const track=session&&<View accessibilityRole="progressbar" accessibilityValue={{min:0,max:session.queue.length,now:session.position+1}} style={s.track}><View style={[s.trackFill,{width:`${Math.round((session.position+1)/Math.max(1,session.queue.length)*100)}%`}]}/></View>;
+ // One main action per class state: resume, confirm (in the body), listen first, speak (in the body) or continue.
+ const needsCue=activity?.kind==='choice'&&heardActivity!==activity.id&&!audioIssue;
+ const speakFirst=!!activity&&activity.kind!=='listen'&&activity.kind!=='choice'&&mic.available&&mic.model!=='missing';
+ const typedReady=!!activity&&activity.kind!=='listen'&&!!answer.trim();
+ const bodyLeads=confirming||speakFirst||typedReady||activity?.kind==='choice'&&!needsCue;
  const phraseShown=!paused&&(activity?.kind==='listen'||activity?.kind==='repeat')&&!session?.current?.pendingConfirmation&&!audioIssue;
  const classBody=session&&inClass&&<>
   <View style={s.mumu}><MumuTutor state={mumuState} speaking={narrating} size={wide?176:150} language={ui}/></View>
@@ -488,15 +493,15 @@ export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLa
    <Pressable accessibilityRole="button" accessibilityState={{disabled:!ready||!mic.available||mic.model==='missing'}}
      disabled={!ready||!mic.available||mic.model==='missing'}
      onPress={()=>{if(mic.listening){stop();return;}stop();void mic.start(`${activity.id}:${session.revision}`);}}
-     style={[s.micBtn,mic.listening&&s.micOn,(!ready||!mic.available||mic.model==='missing')&&s.disabled]}>
-    <MumuIcon name={mic.listening?'mic_off':'mic'} size={20} tint={mic.listening?color.onPrimary:(!ready||!mic.available||mic.model==='missing')?color.disabledText:color.text}/>
-    <Text style={[s.btnText,{color:mic.listening?color.onPrimary:color.text}]}>{mic.listening?c[8]!:c[7]!}</Text>
+     style={[s.micBtn,speakFirst&&!mic.listening&&s.micPrimary,mic.listening&&s.micOn,(!ready||!mic.available||mic.model==='missing')&&s.disabled]}>
+    <MumuIcon name={mic.listening?'mic_off':'mic'} size={20} tint={mic.listening||speakFirst?color.onPrimary:(!ready||!mic.available||mic.model==='missing')?color.disabledText:color.text}/>
+    <Text style={[s.btnText,{color:mic.listening||speakFirst?color.onPrimary:color.text}]}>{mic.listening?c[8]!:c[7]!}</Text>
    </Pressable>
    <Text accessibilityLiveRegion="polite" style={s.micState}>{micLabel}</Text>
   </View>}
   {!paused&&activity&&activity.kind!=='listen'&&<View style={s.answerRow}>
    <TextInput accessibilityLabel={c[5]} placeholder={u.typeHere} placeholderTextColor={color.secondaryText} style={s.input} value={answer} onChangeText={text=>{setAnswer(text);setSpeechAnswer(false);}} autoCorrect={false}/>
-   {action(c[6]!,()=>send({type:'answer',response:answer,source:speechAnswer?{kind:'speech',confidence:'unknown'}:{kind:'typed'}}),!ready||!answer.trim()||activity.kind==='choice'&&heardActivity!==activity.id)}
+   {action(c[6]!,()=>send({type:'answer',response:answer,source:speechAnswer?{kind:'speech',confidence:'unknown'}:{kind:'typed'}}),!ready||!answer.trim()||activity.kind==='choice'&&heardActivity!==activity.id,answer.trim()&&!speakFirst?'primary':'normal')}
   </View>}
   {!paused&&!!audioIssue&&!guided&&action(u.reactivateGuide,toggleGuide)}
   {messageCards}
@@ -511,18 +516,19 @@ export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLa
   {session.known!==nativeLanguage&&<Text style={s.warning}>{c[27]}: {session.known}</Text>}
   {!!mic.issue&&<Text accessibilityRole="alert" style={s.warning}>{mic.issue}</Text>}
  </>;
+ const dockPrimary=session&&(paused?action(c[2]!,()=>{setPausedFor(session.sessionId);send({type:'resume',day:deviceLocalDay()});},notReady,'primary','play')
+  :needsCue&&activity?.cue?action(u.listenNow,()=>play(activity.cue!,target),notReady,'primary','sound')
+  :action(c[4]!,()=>send({type:'continue'}),notReady||confirming,bodyLeads?'normal':'primary','arrow'));
  const controls=session&&inClass&&<>
   <View style={s.tiles}>
    {narration?tile(c[9]!,'repeat',()=>play(narration.text,narration.language),notReady||paused):tile(c[16]!,'sound',()=>play(instruction,known),notReady||paused)}
    {narration&&tile(c[10]!,'speed',()=>play(narration.text,narration.language,true),notReady||paused)}
    {paused?tile(c[2]!,'play',()=>{setPausedFor(null);send({type:'resume',day:deviceLocalDay()});},notReady):tile(c[3]!,'pause',()=>send({type:'pause'}),notReady)}
+   {tile(u.moreTitle,'folder',()=>{stop();setPanel('more');},paused)}
   </View>
-  <View style={wide?s.col:s.dockRow}>
-   <View style={wide?undefined:s.half}>{action(u.moreTitle,()=>{stop();setPanel('more');},paused)}</View>
-   {commandButton&&<View style={wide?undefined:s.half}>{commandButton}</View>}
-  </View>
-  {paused?action(c[2]!,()=>{setPausedFor(session.sessionId);send({type:'resume',day:deviceLocalDay()});},notReady,'primary','play')
-   :action(c[4]!,()=>send({type:'continue'}),notReady||confirming,'primary','arrow')}
+  {/* No voice commands on the web preview: the button only appears where local recognition can exist. */}
+  {!isWeb&&commandButton}
+  {dockPrimary}
   {stopBar}
  </>;
  const morePanel=session&&<ScrollView style={s.flex} contentContainerStyle={s.panelBody}>
@@ -745,7 +751,7 @@ const s=themed(()=>StyleSheet.create({
  tileOff:{backgroundColor:color.disabled},tileText:{...type.label,fontSize:13,lineHeight:20,color:color.text,textAlign:'center'},
  micRow:{alignItems:'center',gap:8,alignSelf:'stretch'},
  micBtn:{minHeight:56,borderRadius:12,borderWidth:1,borderColor:color.border,backgroundColor:color.surface,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8,paddingHorizontal:24,alignSelf:'stretch'},
- micOn:{backgroundColor:color.correct,borderColor:color.correct},
+ micPrimary:{backgroundColor:color.primary,borderColor:color.primary},micOn:{backgroundColor:color.correct,borderColor:color.correct},
  micState:{...type.small,color:color.secondaryText,textAlign:'center'},half:{flex:1},
  input:{flex:1,borderColor:color.inputBorder,borderWidth:1,borderRadius:12,paddingHorizontal:16,minHeight:56,color:color.text,...type.body,backgroundColor:color.surface},
  answerRow:{flexDirection:'row',gap:8,alignSelf:'stretch',alignItems:'center'},
