@@ -201,13 +201,16 @@ export function ListRow({title, subtitle, onPress, icon, disabled = false, exter
     ? <Pressable accessibilityRole={external ? 'link' : 'button'} accessibilityState={{disabled}} disabled={disabled} onPress={onPress} style={({pressed}) => [s.listRow, pressed && !disabled && s.pressed]}>{body}</Pressable>
     : <View style={s.listRow}>{body}</View>;
 }
-export type VoiceTone = 'speaking' | 'listening' | 'processing' | 'paused' | 'unavailable' | 'idle' | 'correct';
-export const voiceDot = (tone: VoiceTone) => tone === 'listening' || tone === 'correct' ? color.correct : tone === 'speaking' ? color.skyStrong
-  : tone === 'processing' || tone === 'unavailable' ? '#C77A2E' : color.secondaryText;
-/** Voice state is explicit text, never colour alone. */
+export type VoiceTone = 'speaking' | 'listening' | 'processing' | 'paused' | 'unavailable' | 'idle' | 'correct' | 'retry' | 'hint';
+export const voiceDot = (tone: VoiceTone) => tone === 'listening' || tone === 'correct' ? color.correct : tone === 'speaking' || tone === 'hint' ? color.skyStrong
+  : tone === 'processing' || tone === 'unavailable' || tone === 'retry' ? color.warning : color.secondaryText;
+/** Each state has its own icon and words, so it never depends on colour alone. */
+const toneIcon: Record<VoiceTone, MumuIconName> = {speaking: 'sound', listening: 'mic', processing: 'chat', paused: 'pause', unavailable: 'mic_off', idle: 'arrow', correct: 'check', retry: 'repeat', hint: 'chat'};
+const toneFill = (tone: VoiceTone) => tone === 'listening' || tone === 'correct' ? color.correctTint : tone === 'speaking' || tone === 'hint' ? color.primaryTint
+  : tone === 'processing' || tone === 'retry' || tone === 'unavailable' ? color.warningTint : color.rowFill;
 export function VoiceStatus({tone, label}: {tone: VoiceTone; label: string}) {
-  return <View accessibilityLiveRegion="polite" style={s.voiceLine}>
-    <View style={[s.dot, {backgroundColor: voiceDot(tone)}]}/>
+  return <View accessibilityLiveRegion="polite" style={[s.voiceLine, s.voicePill, {backgroundColor: toneFill(tone)}]}>
+    <MumuIcon name={toneIcon[tone]} size={16} tint={voiceDot(tone)}/>
     <Text style={[type.label, {color: color.text, flexShrink: 1}]}>{label}</Text>
   </View>;
 }
@@ -290,13 +293,14 @@ export const s = themed(() => StyleSheet.create({
   chipOn: {borderColor: color.skyStrong, backgroundColor: color.primaryTint},
   card: {backgroundColor: color.surface, borderColor: color.border, borderWidth: 1, borderRadius: radius.card, padding: space.md, gap: space.sm},
   screenHead: {gap:8},
-  underline: {width: 44, height: 4, borderRadius: 2, backgroundColor: color.primary, marginTop:2, marginBottom:8},
-  note: {backgroundColor: color.warningTint, borderLeftWidth: 3, borderLeftColor: color.primary, borderRadius: 6, paddingVertical:8, paddingHorizontal:12},
+  underline: {width: 44, height: 4, borderRadius: 2, backgroundColor: color.skyStrong, marginTop:2, marginBottom:8},
+  note: {backgroundColor: color.warningTint, borderLeftWidth: 3, borderLeftColor: color.warning, borderRadius: 6, paddingVertical:8, paddingHorizontal:12},
   pill: {backgroundColor: color.tile, borderRadius:8, paddingHorizontal:8, paddingVertical:4, flexShrink: 0},
   listRow: {minHeight: touch.row, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical:8, paddingHorizontal:12, backgroundColor: color.rowFill, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.border},
   rowIcon: {width: 38, height: 38, borderRadius:8, backgroundColor: color.primaryTint, alignItems: 'center', justifyContent: 'center'},
   voiceLine: {flexDirection: 'row', gap:8, alignItems: 'center', justifyContent: 'center', paddingVertical:4},
   dot: {width: 9, height: 9, borderRadius: 5},
+  voicePill: {alignSelf: 'center', borderRadius: 999, paddingVertical: 4, paddingHorizontal: 12, minHeight: 32},
   progress: {height: 6, backgroundColor: color.border, borderRadius: 4, overflow: 'hidden'},
   progressFill: {height: '100%', backgroundColor: color.skyStrong, borderRadius: 4},
   stopBar: {minHeight: touch.stop, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap:8, borderRadius: radius.button,

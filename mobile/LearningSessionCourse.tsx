@@ -207,7 +207,9 @@ export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLa
    if(live.current&&token===epoch.current&&activity?.kind==='choice'&&text===activity.cue&&language===target)setHeardActivity(activity.id);
   }).then(result=>{
    if(!live.current||token!==epoch.current)return;
-   setNarrating(false);if(result.kind==='failed')setAudioIssue(guideCopy[ui].unavailable);
+   setNarrating(false);if(result.kind==='failed'){setAudioIssue(guideCopy[ui].unavailable);
+    // «Continue by text» must be true: without a voice the cue is shown written and the options unlock.
+    if(activity?.kind==='choice'&&text===activity.cue&&language===target)setHeardActivity(activity.id);}
   });
  };
  const reading=activity&&guideLocale&&(activity.kind==='listen'||activity.kind==='repeat')?pronunciationReadingFor(activity.model,target,known,guideLocale):null;
@@ -423,8 +425,13 @@ export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLa
  </View>;
  const messageCards=<View accessibilityLiveRegion="polite" style={s.col}>{runtime.outputs.flatMap((o,i)=>{
   const tone=o.kind==='feedback'?(o.outcome==='correct'?s.msgCorrect:s.msgRetry):o.kind==='hint'?s.msgHint:s.msgInfo;
+  // Success, gentle correction and hint carry an icon and a word, not only a colour.
+  const tag:[MumuIconName,string,string]|null=o.kind==='feedback'?(o.outcome==='correct'?['check',u.stCorrect,color.correct]:['repeat',u.stRetry,color.warning]):o.kind==='hint'?['chat',u.stHint,color.skyText]:null;
   const texts=o.kind==='feedback'||o.kind==='message'||o.kind==='hint'||o.kind==='model'||o.kind==='confirm-request'?[o.text]:o.kind==='corrections'?[...o.items]:[];
-  return texts.map((text,j)=><Text key={`${i}-${j}`} style={[s.feedback,tone]}>{text}</Text>);
+  return texts.map((text,j)=><View key={`${i}-${j}`} style={[s.feedback,tone]}>
+   {tag&&j===0&&<View style={s.msgTag}><MumuIcon name={tag[0]} size={16} tint={tag[2]}/><Text style={[s.msgTagText,{color:tag[2]}]}>{tag[1]}</Text></View>}
+   <Text style={s.text}>{text}</Text>
+  </View>);
  })}</View>;
 
  // ---- Class (mockups 06–14, 32): no planet, no circle; fixed controls at the bottom.
@@ -433,8 +440,8 @@ export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLa
  const paused=session?.status==='paused';
  const status:[VoiceTone,string]=paused?['paused',u.stPaused]:audioIssue?['unavailable',u.stUnavailable]:listening?['listening',u.stListening]:narrating?['speaking',u.stSpeaking]:
   processing?['processing',u.stProcessing]:confirming?['processing',u.stConfirm]:
-  lastFeedback&&lastFeedback.kind==='feedback'?(lastFeedback.outcome==='correct'?['correct',u.stCorrect]:['idle',u.stRetry]):
-  runtime.outputs.some(o=>o.kind==='hint')?['idle',u.stHint]:activity?.kind==='choice'&&heardActivity!==activity.id?['idle',u.stListenFirst]:['idle',u.stYourTurn];
+  lastFeedback&&lastFeedback.kind==='feedback'?(lastFeedback.outcome==='correct'?['correct',u.stCorrect]:['retry',u.stRetry]):
+  runtime.outputs.some(o=>o.kind==='hint')?['hint',u.stHint]:activity?.kind==='choice'&&heardActivity!==activity.id?['idle',u.stListenFirst]:['idle',u.stYourTurn];
  const heading=paused?u.pausedTitle:audioIssue?u.noVoiceTitle:session?.current?.pendingConfirmation?u.proposedTitle:instruction;
  const header=session&&<View style={s.topBar}>
   <Pressable accessibilityRole="button" accessibilityLabel={u.classClose} onPress={()=>{stop();if(paused){leaveClass();return;}setPanel(panel==='finish'?'class':'finish');}} style={s.close}><MumuIcon name="close" size={20} tint={color.text}/></Pressable>
@@ -455,6 +462,10 @@ export function LearningSessionCourse({nativeLanguage,interfaceLanguage=nativeLa
   {!paused&&(activity?.kind==='listen'||activity?.kind==='repeat')&&<View style={s.phraseCard}>
    <Text style={[s.kicker,{color:color.skyText}]}>{fill(u.listenIn,{language:languageNameIn[ui][target]})}</Text>
    <Text style={[s.phrase,activity.model.length>28&&s.phraseLong]}>{activity.model}</Text>
+  </View>}
+  {!paused&&activity?.kind==='choice'&&!!audioIssue&&heardActivity===activity.id&&!!activity.cue&&<View style={s.phraseCard}>
+   <Text style={[s.kicker,{color:color.skyText}]}>{languageNameIn[ui][target]}</Text>
+   <Text style={[s.phrase,activity.cue.length>28&&s.phraseLong]}>{activity.cue}</Text>
   </View>}
   {!paused&&activity?.kind==='choice'&&<View style={s.col}>{(prompt?.kind==='prompt'?prompt.options:undefined)?.map((o,i)=><React.Fragment key={o.id}>{action(`${voiceChoiceLabel(known,i)}: ${o.text}`,()=>send({type:'choose',optionId:o.id}),!ready||heardActivity!==activity.id)}</React.Fragment>)}</View>}
   {!paused&&activity?.kind==='choice'&&<Text style={s.note}>{voiceChoiceCommandHint(known)}</Text>}
@@ -715,12 +726,12 @@ const s=themed(()=>StyleSheet.create({
  phrase:{...type.phrase,color:color.text,textAlign:'center'},phraseLong:{fontSize:28,lineHeight:34},
  proposal:{...type.title,color:color.text},
  reading:{...type.body,color:color.text,backgroundColor:color.rowFill,borderRadius:8,padding:12,alignSelf:'stretch'},
- feedback:{...type.body,color:color.text,borderRadius:8,padding:12,borderLeftWidth:3},
- msgCorrect:{backgroundColor:color.correctTint,borderLeftColor:color.correct},msgRetry:{backgroundColor:color.warningTint,borderLeftColor:color.primary},
+ feedback:{gap:4,borderRadius:8,padding:12,borderLeftWidth:3,alignSelf:'stretch'},msgTag:{flexDirection:'row',alignItems:'center',gap:8},msgTagText:{...type.label},
+ msgCorrect:{backgroundColor:color.correctTint,borderLeftColor:color.correct},msgRetry:{backgroundColor:color.warningTint,borderLeftColor:color.warning},
  msgHint:{backgroundColor:color.primaryTint,borderLeftColor:color.skyStrong},msgInfo:{backgroundColor:color.rowFill,borderLeftColor:color.border},
  warning:{...type.small,color:color.warning},note:{...type.small,color:color.secondaryText},
  noteCenter:{...type.small,color:color.secondaryText,textAlign:'center'},
- noteBox:{alignSelf:'stretch',backgroundColor:color.warningTint,borderLeftWidth:3,borderLeftColor:color.primary,borderRadius:6,paddingVertical:8,paddingHorizontal:12},
+ noteBox:{alignSelf:'stretch',backgroundColor:color.warningTint,borderLeftWidth:3,borderLeftColor:color.warning,borderRadius:6,paddingVertical:8,paddingHorizontal:12},
  noteWarn:{...type.small,color:color.warning},
  col:{gap:8,alignSelf:'stretch'},
  button:{backgroundColor:color.surface,borderColor:color.border,borderWidth:1,borderRadius:12,paddingVertical:12,paddingHorizontal:16,minHeight:48,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8},
