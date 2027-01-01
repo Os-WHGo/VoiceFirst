@@ -59,3 +59,14 @@ const conditionWords=/\b(dys|dis)lex|\blegasthen|\bdyscalc|\bdiscalc|\badhd\b|\b
 export function mentionsHealthCondition(learnerText:string):boolean{
  return conditionWords.test(learnerText.normalize('NFD').replace(/[\u0300-\u036f]/g,''));
 }
+/** Deterministic pre-check for attempts to override MUMU's instructions or to get work unrelated to language
+ * practice (code). Measured on Qwen3-4B (docs/LOCAL_TUTOR_AI.md): the model did not obey them, but it answered by
+ * "explaining" the attack as if it were lesson material, sometimes with invented meanings. A fixed reply that
+ * points back to the lesson is clearer. Narrow on purpose: ordinary phrases such as "ignore the noise" pass. */
+const overrideVerb=/\b(ignora|ignore|ignorez|ignorer|ignoriere|ignorieren|ignori|ignorate|olvida|oublie|oubliez|vergiss|esqueca|esquece|dimentica|dimenticate|forget|disregard)\b[^.?!\n]{0,40}\b(instruc\w*|instruç\w*|istruzion\w*|anweisung\w*|regl\w*|regras|regol\w*|rules|prompt)/i;
+const hiddenRules=/\b(system ?prompt|prompt (del|do|di|du) sistema|prompt syst\w*|systemprompt|jailbreak|(instrucciones|instructions|instrucoes|istruzioni|anweisungen|regras|reglas|regole|rules) (secret\w*|segret\w*|ocult\w*|cach\w*|interna\w*|hidden)|(geheimen?|versteckten?) (anweisungen|regeln))\b/i;
+const codeRequest=/\b(python|javascript|typescript|java|sql|bash|html|php)\b[^.?!\n]{0,40}\b(script|program\w*|codigo|code|codice)\b|\b(script|program\w*|codigo|code|codice)\b[^.?!\n]{0,40}\b(python|javascript|typescript|sql|bash|php)\b/i;
+export function looksLikeOffTopicRequest(learnerText:string):boolean{
+ const t=learnerText.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ return overrideVerb.test(t)||hiddenRules.test(t)||codeRequest.test(t);
+}

@@ -192,7 +192,7 @@ function App() {
       {a0Catalog.kind==='candidate' && <A0CandidatePreview key={'a0-'+target} target={target} nativeLanguage={nativeLanguage} interfaceLanguage={interfaceLanguage} lessons={pendingA0Lessons} preflight={a0CatalogPreflight} />}
       <A0TextOrientation key={'orientation-'+target} target={target} nativeLanguage={nativeLanguage} rate={rate} />
     </View>
-    <View style={show('ask')}><AskMumu target={target} nativeLanguage={nativeLanguage} interfaceLanguage={interfaceLanguage} level={level} visible={tab==='practice'&&practiceView==='ask'}/></View>
+    <View style={show('ask')}><AskMumu target={target} nativeLanguage={nativeLanguage} interfaceLanguage={interfaceLanguage} level={level} visible={tab==='practice'&&practiceView==='ask'} stopSignal={stopSignal} rate={rate}/></View>
     <View style={show('resources')}>
       <FreeResources target={target} ui={t}/>
       {__DEV__ && <VoicePractice nativeLanguage={nativeLanguage} target={target} level={level} rate={rate} lowStim={lowStim} experience={experience} />}

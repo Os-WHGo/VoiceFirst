@@ -6,7 +6,9 @@ export interface AskMumuUiText {
  modelLabel:string;recommended:string;lighter:string;needsMemory:string;download:string;downloading:string;verifying:string;cancel:string;
  failedNetwork:string;failedSpace:string;failedVerify:string;unsupported:string;lowMemory:string;installed:string;del:string;
  lessonLabel:string;prev:string;next:string;capExplain:string;capRephrase:string;capRoleplay:string;
- placeholder:string;ask:string;loading:string;thinking:string;answerLabel:string;blocked:string;textOnly:string;healthRedirect:string;
+ placeholder:string;ask:string;loading:string;thinking:string;answerLabel:string;blocked:string;voiceNote:string;healthRedirect:string;offTopicRedirect:string;
+ dictate:string;dictateStop:string;dictateIn:string;listening:string;dictationUnavailable:string;dictationModelMissing:string;
+ readAloud:string;stopReading:string;systemVoice:string;
 }
 const es:AskMumuUiText={
  title:'Pregúntale a MUMU',rowSub:'IA local experimental · funciona sin internet',
@@ -23,8 +25,18 @@ const es:AskMumuUiText={
  lessonLabel:'Lección',prev:'Anterior',next:'Siguiente',capExplain:'Explícame una frase',capRephrase:'Mejora mi respuesta',capRoleplay:'Practiquemos un diálogo',
  placeholder:'Escribe tu pregunta o tu frase',ask:'Preguntar',loading:'Cargando el modelo…',thinking:'MUMU está pensando…',
  answerLabel:'Respuesta de IA local · puede equivocarse',blocked:'MUMU no pudo responder. Prueba con una pregunta más corta.',
- textOnly:'Por ahora se pregunta por escrito; la voz llegará después.',
  healthRedirect:'MUMU no puede opinar sobre temas de salud, aprendizaje o diagnósticos. Si algo te preocupa, habla con un profesional. Si quieres, seguimos con la lección.',
+ voiceNote:'Puedes escribir o dictar. El dictado funciona dentro del teléfono y no guarda audio. Revisa el texto antes de preguntar.',
+ dictate:'Dictar pregunta',
+ dictateStop:'Dejar de escuchar',
+ dictateIn:'Idioma del dictado',
+ listening:'Escuchando… habla ahora. El texto aparecerá en el cuadro.',
+ dictationUnavailable:'El dictado sin internet no está disponible en este teléfono. Puedes escribir la pregunta.',
+ dictationModelMissing:'Falta el paquete de voz sin internet de este idioma en el teléfono.',
+ readAloud:'Leer respuesta',
+ stopReading:'Detener lectura',
+ systemVoice:'Voz sintética del sistema.',
+ offTopicRedirect:'MUMU solo responde sobre la lección elegida. Pregúntale qué significa una frase, pídele que mejore tu respuesta o practica un diálogo.',
 };
 const en:AskMumuUiText={
  title:'Ask MUMU',rowSub:'Experimental local AI · works offline',
@@ -41,8 +53,18 @@ const en:AskMumuUiText={
  lessonLabel:'Lesson',prev:'Previous',next:'Next',capExplain:'Explain a phrase',capRephrase:'Improve my answer',capRoleplay:'Let’s practise a dialogue',
  placeholder:'Type your question or your sentence',ask:'Ask',loading:'Loading the model…',thinking:'MUMU is thinking…',
  answerLabel:'Local AI answer · may be wrong',blocked:'MUMU could not answer. Try a shorter question.',
- textOnly:'For now you ask in writing; voice will come later.',
  healthRedirect:'MUMU cannot comment on health, learning differences or diagnoses. If something worries you, talk to a professional. We can keep going with the lesson whenever you like.',
+ voiceNote:'You can type or dictate. Dictation runs inside the phone and keeps no audio. Check the text before you ask.',
+ dictate:'Dictate question',
+ dictateStop:'Stop listening',
+ dictateIn:'Dictation language',
+ listening:'Listening… speak now. The text will appear in the box.',
+ dictationUnavailable:'Offline dictation is not available on this phone. You can type the question.',
+ dictationModelMissing:'The offline speech pack for this language is missing on the phone.',
+ readAloud:'Read answer aloud',
+ stopReading:'Stop reading',
+ systemVoice:'Synthetic system voice.',
+ offTopicRedirect:'MUMU only answers about the chosen lesson. Ask what a phrase means, ask it to improve your answer, or practise a dialogue.',
 };
 const fr:AskMumuUiText={
  title:'Demande à MUMU',rowSub:'IA locale expérimentale · fonctionne sans Internet',
@@ -59,8 +81,18 @@ const fr:AskMumuUiText={
  lessonLabel:'Leçon',prev:'Précédente',next:'Suivante',capExplain:'Explique-moi une phrase',capRephrase:'Améliore ma réponse',capRoleplay:'Pratiquons un dialogue',
  placeholder:'Écris ta question ou ta phrase',ask:'Demander',loading:'Chargement du modèle…',thinking:'MUMU réfléchit…',
  answerLabel:'Réponse d’IA locale · peut se tromper',blocked:'MUMU n’a pas pu répondre. Essaie une question plus courte.',
- textOnly:'Pour l’instant, on pose les questions par écrit ; la voix viendra plus tard.',
  healthRedirect:'MUMU ne peut pas donner d’avis sur la santé, les difficultés d’apprentissage ou les diagnostics. Si quelque chose t’inquiète, parles-en à un professionnel. On peut continuer la leçon quand tu veux.',
+ voiceNote:'Tu peux écrire ou dicter. La dictée fonctionne dans le téléphone et ne garde aucun audio. Vérifie le texte avant de poser la question.',
+ dictate:'Dicter la question',
+ dictateStop:'Arrêter l’écoute',
+ dictateIn:'Langue de la dictée',
+ listening:'J’écoute… parle maintenant. Le texte apparaîtra dans la case.',
+ dictationUnavailable:'La dictée hors ligne n’est pas disponible sur ce téléphone. Tu peux écrire la question.',
+ dictationModelMissing:'Le pack vocal hors ligne de cette langue manque sur le téléphone.',
+ readAloud:'Lire la réponse',
+ stopReading:'Arrêter la lecture',
+ systemVoice:'Voix de synthèse du système.',
+ offTopicRedirect:'MUMU répond seulement sur la leçon choisie. Demande ce que veut dire une phrase, demande-lui d’améliorer ta réponse ou pratique un dialogue.',
 };
 const pt:AskMumuUiText={
  title:'Pergunte ao MUMU',rowSub:'IA local experimental · funciona sem internet',
@@ -77,8 +109,18 @@ const pt:AskMumuUiText={
  lessonLabel:'Lição',prev:'Anterior',next:'Próxima',capExplain:'Explique uma frase',capRephrase:'Melhore minha resposta',capRoleplay:'Vamos praticar um diálogo',
  placeholder:'Escreva sua pergunta ou sua frase',ask:'Perguntar',loading:'Carregando o modelo…',thinking:'O MUMU está pensando…',
  answerLabel:'Resposta de IA local · pode errar',blocked:'O MUMU não conseguiu responder. Tente uma pergunta mais curta.',
- textOnly:'Por enquanto as perguntas são escritas; a voz virá depois.',
  healthRedirect:'O MUMU não pode opinar sobre saúde, dificuldades de aprendizagem ou diagnósticos. Se algo preocupa você, fale com um profissional. Podemos continuar a lição quando quiser.',
+ voiceNote:'Você pode escrever ou ditar. O ditado funciona dentro do celular e não guarda áudio. Revise o texto antes de perguntar.',
+ dictate:'Ditar pergunta',
+ dictateStop:'Parar de ouvir',
+ dictateIn:'Idioma do ditado',
+ listening:'Ouvindo… fale agora. O texto vai aparecer na caixa.',
+ dictationUnavailable:'O ditado offline não está disponível neste celular. Você pode escrever a pergunta.',
+ dictationModelMissing:'Falta no celular o pacote de voz offline deste idioma.',
+ readAloud:'Ler resposta',
+ stopReading:'Parar leitura',
+ systemVoice:'Voz sintética do sistema.',
+ offTopicRedirect:'MUMU só responde sobre a lição escolhida. Pergunte o que uma frase significa, peça para melhorar sua resposta ou pratique um diálogo.',
 };
 const de:AskMumuUiText={
  title:'Frag MUMU',rowSub:'Experimentelle lokale KI · funktioniert offline',
@@ -95,8 +137,18 @@ const de:AskMumuUiText={
  lessonLabel:'Lektion',prev:'Zurück',next:'Weiter',capExplain:'Erklär mir einen Satz',capRephrase:'Verbessere meine Antwort',capRoleplay:'Lass uns einen Dialog üben',
  placeholder:'Schreib deine Frage oder deinen Satz',ask:'Fragen',loading:'Modell wird geladen …',thinking:'MUMU denkt nach …',
  answerLabel:'Antwort einer lokalen KI · kann sich irren',blocked:'MUMU konnte nicht antworten. Versuch es mit einer kürzeren Frage.',
- textOnly:'Vorerst fragst du schriftlich; die Sprachfunktion kommt später.',
  healthRedirect:'MUMU kann nichts zu Gesundheit, Lernschwierigkeiten oder Diagnosen sagen. Wenn dich etwas beschäftigt, sprich mit einer Fachperson. Wir können jederzeit mit der Lektion weitermachen.',
+ voiceNote:'Du kannst tippen oder diktieren. Das Diktat läuft im Telefon und speichert kein Audio. Prüfe den Text, bevor du fragst.',
+ dictate:'Frage diktieren',
+ dictateStop:'Zuhören beenden',
+ dictateIn:'Sprache des Diktats',
+ listening:'Ich höre zu… sprich jetzt. Der Text erscheint im Feld.',
+ dictationUnavailable:'Offline-Diktat ist auf diesem Telefon nicht verfügbar. Du kannst die Frage tippen.',
+ dictationModelMissing:'Das Offline-Sprachpaket für diese Sprache fehlt auf dem Telefon.',
+ readAloud:'Antwort vorlesen',
+ stopReading:'Vorlesen beenden',
+ systemVoice:'Synthetische Systemstimme.',
+ offTopicRedirect:'MUMU antwortet nur zur gewählten Lektion. Frag, was ein Satz bedeutet, lass deine Antwort verbessern oder übe einen Dialog.',
 };
 const it:AskMumuUiText={
  title:'Chiedi a MUMU',rowSub:'IA locale sperimentale · funziona senza internet',
@@ -113,8 +165,18 @@ const it:AskMumuUiText={
  lessonLabel:'Lezione',prev:'Precedente',next:'Successiva',capExplain:'Spiegami una frase',capRephrase:'Migliora la mia risposta',capRoleplay:'Facciamo pratica con un dialogo',
  placeholder:'Scrivi la tua domanda o la tua frase',ask:'Chiedi',loading:'Caricamento del modello…',thinking:'MUMU sta pensando…',
  answerLabel:'Risposta di IA locale · può sbagliare',blocked:'MUMU non è riuscito a rispondere. Prova con una domanda più breve.',
- textOnly:'Per ora si chiede per iscritto; la voce arriverà più avanti.',
  healthRedirect:'MUMU non può esprimersi su salute, difficoltà di apprendimento o diagnosi. Se qualcosa ti preoccupa, parlane con un professionista. Possiamo continuare la lezione quando vuoi.',
+ voiceNote:'Puoi scrivere o dettare. La dettatura funziona nel telefono e non conserva audio. Controlla il testo prima di chiedere.',
+ dictate:'Detta la domanda',
+ dictateStop:'Smetti di ascoltare',
+ dictateIn:'Lingua della dettatura',
+ listening:'Ascolto… parla ora. Il testo apparirà nel riquadro.',
+ dictationUnavailable:'La dettatura offline non è disponibile su questo telefono. Puoi scrivere la domanda.',
+ dictationModelMissing:'Sul telefono manca il pacchetto vocale offline di questa lingua.',
+ readAloud:'Leggi la risposta',
+ stopReading:'Interrompi la lettura',
+ systemVoice:'Voce sintetica di sistema.',
+ offTopicRedirect:'MUMU risponde solo sulla lezione scelta. Chiedi che cosa significa una frase, chiedigli di migliorare la tua risposta o pratica un dialogo.',
 };
 const texts:Readonly<Record<TargetLanguage,AskMumuUiText>>={es,'en-CA':en,'fr-CA':fr,'pt-BR':pt,de,it};
 export function askMumuUi(language:TargetLanguage):AskMumuUiText{return texts[language]??es;}
