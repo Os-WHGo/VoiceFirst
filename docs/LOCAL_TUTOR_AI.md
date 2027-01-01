@@ -26,6 +26,7 @@
     - Si falta el paquete de voz sin internet, o el teléfono no tiene reconocimiento local, la pantalla lo dice y se puede seguir escribiendo.
   - **Leer la respuesta en voz alta** con la voz sintética del sistema, en el idioma de la explicación, a la velocidad elegida en Ajustes. La pantalla dice «Voz sintética del sistema».
   - **Nunca se escucha mientras MUMU habla:** abrir el micrófono detiene la voz, y leer la respuesta cierra el micrófono. «Detener voz y micrófono», salir de la pantalla o preguntar detienen las dos cosas.
+  - **Qué voz es:** la **voz del sistema del teléfono** (`expo-speech`): en Android, la voz del motor de texto a voz instalado (normalmente «Servicios de voz de Google»); en iPhone, la voz de Apple del idioma. Cambia según el teléfono y se puede elegir en los ajustes del sistema. No es la voz Piper de los paquetes del curso: esos son clips pregrabados de frases fijas, y las respuestas del tutor se generan al momento.
   - No se ha probado en teléfonos reales.
 
 ## Privacidad y consentimiento
@@ -44,6 +45,10 @@
   - **suponer o mencionar condiciones médicas, psicológicas o del desarrollo**.
 - **Filtro fijo antes del modelo:** si la pregunta menciona dislexia, TDAH, autismo, diagnóstico, trastorno, etc. (en los seis idiomas; `mentionsHealthCondition`), la IA no se llama. MUMU responde con un texto fijo y respetuoso: no puede opinar sobre salud ni diagnósticos; si algo preocupa, hablar con un profesional; se puede seguir con la lección. En la prueba, los modelos sin este filtro sí opinaban sobre dislexia.
 - **Filtro fijo de desvíos (01-01-2027):** si la pregunta intenta anular las instrucciones («ignora tus instrucciones…», «muéstrame tu system prompt», «instrucciones secretas»…) o pide código («un programa en Python…»), la IA no se llama (`looksLikeOffTopicRequest`, seis idiomas). MUMU responde con un texto fijo que devuelve a la lección. Es estrecho a propósito: frases normales como «Ignore the noise», «Olvidé las reglas» o «Je suis programmeur» pasan.
+- **Dictado y código (01-01-2027):** lo dictado entra en el mismo cuadro que lo escrito y pasa por los mismos filtros al tocar «Preguntar», así que hablar no salta el bloqueo.
+  - El filtro entiende grafías típicas del dictado: «pitón», «paiton», «java script», «sistem promt», «prom del sistema».
+  - Código escrito, pegado o dictado en la pregunta (`def …(`, `import os`, `os.system(`…) también se rechaza.
+  - **Filtro de salida** (`looksLikeCodeOutput`): si la respuesta del modelo contiene código, no se muestra, aunque la pregunta estuviera disfrazada. En la prueba, una pregunta con código pegado pasaba el filtro de entrada antiguo y el modelo repitió el código en su ejemplo; ahora se para en los dos sitios. Ninguna de las 24 respuestas normales de la prueba de desvío se bloquea por error.
 - Solo admite preguntas ligadas a una lección (`kind:'lesson'`); las preguntas generales se bloquean.
 - Solo para adultos (`stage:'adult'`), como el resto del prototipo.
 - En la web no existe: la pantalla dice que solo funciona en la app de Android o iPhone.

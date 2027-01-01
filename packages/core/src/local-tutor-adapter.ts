@@ -4,6 +4,7 @@ import type {TargetLanguage} from './types.js';
 import type {AgeStage} from './learning-paths.js';
 import type {TutorRequest,TutorLanguageFrame} from './local-tutor-scope.js';
 import {authorizeTutorInference} from './tutor-inference-gate.js';
+import {looksLikeCodeOutput} from './local-tutor-scope.js';
 import {selectLocalTextModel,type LocalTextCandidate} from './local-inference-selection.js';
 export interface NativeLocalTutor {modelId:string;infer(prompt:string,input:string,limitTokens:number):Promise<string>}
 export type LocalTutorResult={status:'blocked';reason:string}|{status:'answered';text:string;modelId:string};
@@ -21,6 +22,7 @@ export async function runLocalTutor(args:{target:TargetLanguage;stage:AgeStage;r
   if(typeof response!=='string'||!response.trim()||response.length>4000)return {status:'blocked',reason:'invalid-model-response'};
   const text=cleanModelText(response);
   if(!text)return {status:'blocked',reason:'invalid-model-response'};
+  if(looksLikeCodeOutput(text))return {status:'blocked',reason:'off-topic-output'};
   return {status:'answered',text,modelId:selection.candidate.id};
  }catch{return {status:'blocked',reason:'native-inference-failed'};}
 }

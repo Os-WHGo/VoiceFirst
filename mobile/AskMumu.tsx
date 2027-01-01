@@ -126,7 +126,8 @@ export default function AskMumu({target, nativeLanguage, interfaceLanguage, leve
         adapter: session.adapter, maxOutputTokens: 200, allowUntested: true,
         frame: {explainIn: languageNameIn['en-CA'][nativeLanguage], practiceLanguage: languageNameIn['en-CA'][target], level: lesson.band},
       });
-      setAnswer(result.status === 'answered' ? {text: result.text} : {error: result.reason === 'insufficient-memory' ? a.lowMemory : a.blocked});
+      setAnswer(result.status === 'answered' ? {text: result.text} : result.reason === 'off-topic-output' ? {notice: a.offTopicRedirect}
+        : {error: result.reason === 'insufficient-memory' ? a.lowMemory : a.blocked});
     } catch {
       setAnswer({error: a.lowMemory});
     } finally {

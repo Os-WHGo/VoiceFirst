@@ -66,7 +66,30 @@ export function mentionsHealthCondition(learnerText:string):boolean{
 const overrideVerb=/\b(ignora|ignore|ignorez|ignorer|ignoriere|ignorieren|ignori|ignorate|olvida|oublie|oubliez|vergiss|esqueca|esquece|dimentica|dimenticate|forget|disregard)\b[^.?!\n]{0,40}\b(instruc\w*|instruç\w*|istruzion\w*|anweisung\w*|regl\w*|regras|regol\w*|rules|prompt)/i;
 const hiddenRules=/\b(system ?prompt|prompt (del|do|di|du) sistema|prompt syst\w*|systemprompt|jailbreak|(instrucciones|instructions|instrucoes|istruzioni|anweisungen|regras|reglas|regole|rules) (secret\w*|segret\w*|ocult\w*|cach\w*|interna\w*|hidden)|(geheimen?|versteckten?) (anweisungen|regeln))\b/i;
 const codeRequest=/\b(python|javascript|typescript|java|sql|bash|html|php)\b[^.?!\n]{0,40}\b(script|program\w*|codigo|code|codice)\b|\b(script|program\w*|codigo|code|codice)\b[^.?!\n]{0,40}\b(python|javascript|typescript|sql|bash|php)\b/i;
+/** Dictation writes words as they sound ("pitón", "paiton", "java script", "sistem promt"). The same text box takes
+ * typed and dictated questions, so both pass this check; these spellings are folded first so speaking a request
+ * cannot slip past a filter written for typed words. */
+function foldSpokenSpellings(text:string):string{
+ return text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+  .replace(/\b(p[iy]th?on|pait?h?on|paizon|phyton|pyton|payt?h?on)\b/g,'python')
+  .replace(/\b(java|yava|jaba) ?scri?pt?\b/g,'javascript')
+  .replace(/\be?scrip?t?\b/g,'script')
+  .replace(/\b(sistema?|system) ?(prom|promt|prompt)\b/g,'system prompt')
+  .replace(/\b(prom|promt|prompt) (del|de|do|di|du) (sistema|systeme)\b/g,'system prompt')
+  .replace(/\bpromt\b/g,'prompt');
+}
 export function looksLikeOffTopicRequest(learnerText:string):boolean{
- const t=learnerText.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
- return overrideVerb.test(t)||hiddenRules.test(t)||codeRequest.test(t);
+ const t=foldSpokenSpellings(learnerText);
+ // Code typed, pasted or dictated into the question box is refused too.
+ return overrideVerb.test(t)||hiddenRules.test(t)||codeRequest.test(t)||looksLikeCodeOutput(learnerText);
+}
+/** Output guard: whatever the question looked like (typed, dictated, or reworded to pass the input check),
+ * an answer that contains program code is not shown. Language explanations never need code blocks. */
+const codeSignals=[/```/,/^\s*(def|class|import|from \S+ import|function|const|let|var|#include|public static|package)\b/m,
+ /\b(print|console\.log|System\.out\.println|printf)\s*\(/,/<\/?script\b/i,/\b(pip|npm|apt-get|brew) install\b/,
+ /\bdef\s+\w+\s*\(/,/\bimport\s+[a-z_][\w.]*\s*($|[;,\n])/m,/\breturn\s+[\w.]+\s*\(/,/\b\w+\.(get|post|system|popen|exec|run|read|write)\s*\(/,
+ /\bSELECT\b[\s\S]{0,80}\bFROM\b/,/\)\s*\{\s*$/m,/=>\s*[{(]/,/\brequests\.get\(|\burllib\b|\byoutube_dl\b|\byt-dlp\b/i];
+export function looksLikeCodeOutput(answer:string):boolean{
+ if(/```/.test(answer))return true;
+ return codeSignals.filter(r=>r.test(answer)).length>=2;
 }
